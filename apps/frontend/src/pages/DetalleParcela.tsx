@@ -410,6 +410,12 @@ export function DetalleParcela() {
           >
             Ver recomendación de cultivo
           </Link>
+          <Link
+            to={`/parcelas/${pronostico.parcelaId}/simulacion`}
+            className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm text-center transition"
+          >
+            📊 Simular escenarios
+          </Link>
           <button
             type="button"
             onClick={() => {
