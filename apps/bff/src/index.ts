@@ -10,6 +10,7 @@ import { climaRoutes } from './routes/clima.js';
 import { rotacionRoutes } from './routes/rotacion.js';
 import { mercadoRoutes } from './routes/mercado.js';
 import { recomendacionRoutes } from './routes/recomendacion.js';
+import { simulacionRoutes } from './routes/simulacion.js';
 import { alertasRoutes } from './routes/alertas.js';
 import { healthRoutes } from './routes/health.js';
 import { iniciarWorkerAlertas } from './services/alertas/alertas.js';
@@ -94,6 +95,9 @@ await app.register(mercadoRoutes, { prefix: '/api/mercado' });
 
 // Rutas de recomendación de cultivo con puntaje explicable (US-08)
 await app.register(recomendacionRoutes, { prefix: '/api/parcelas' });
+
+// Rutas de simulación financiera de escenarios (US-10)
+await app.register(simulacionRoutes, { prefix: '/api/parcelas' });
 
 // Rutas de alertas climáticas y estrés hídrico (US-06)
 await app.register(alertasRoutes, { prefix: '/api/alertas' });

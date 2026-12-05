@@ -9,6 +9,7 @@ import { MercadoView } from './views/MercadoView';
 import { NuevaParcela } from './pages/NuevaParcela';
 import { DetalleParcela } from './pages/DetalleParcela';
 import { RecomendacionParcela } from './pages/RecomendacionParcela';
+import { SimulacionParcela } from './pages/SimulacionParcela';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
 export const AppRouter: React.FC = () => {
@@ -59,6 +60,14 @@ export const AppRouter: React.FC = () => {
             element={
               <ProtectedRoute>
                 <RecomendacionParcela />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/parcelas/:id/simulacion"
+            element={
+              <ProtectedRoute>
+                <SimulacionParcela />
               </ProtectedRoute>
             }
           />
