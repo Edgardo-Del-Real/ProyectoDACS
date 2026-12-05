@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../db.js';
+import { getKeycloakConfig } from '../services/keycloak.js';
 
 interface RegisterBody {
   email: string;
@@ -15,6 +16,31 @@ interface LoginBody {
 }
 
 export const authRoutes: FastifyPluginAsync = async (app) => {
+  // Configuración pública de autenticación (permite inspeccionar si corre OIDC con Keycloak)
+  app.get(
+    '/config',
+    {
+      schema: {
+        tags: ['Auth'],
+        summary: 'Obtener proveedor de autenticación activo (Keycloak OIDC o local)',
+      },
+    },
+    async (_request, reply) => {
+      const kc = getKeycloakConfig();
+      if (kc) {
+        return reply.code(200).send({
+          provider: 'keycloak',
+          keycloak: {
+            url: kc.url,
+            realm: kc.realm,
+            clientId: kc.clientId,
+          },
+        });
+      }
+      return reply.code(200).send({ provider: 'local' });
+    },
+  );
+
   // US-02: Registro de usuario
   app.post<{ Body: RegisterBody }>(
     '/register',

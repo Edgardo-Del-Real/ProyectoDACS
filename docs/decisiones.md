@@ -67,3 +67,23 @@ de arriba se conservan como registro histórico: no se reescriben.
 6. **Entorno:** ¿qué esquema de archivos `.env` se adopta? Los `env.development` y
    `env.production` de la raíz están mal ubicados, incluyen `/api` en `VITE_API_URL` y no están
    cubiertos por `.gitignore`.
+
+---
+
+## D7 — Autenticación federada con Keycloak (OIDC + PKCE + JWKS)
+
+- **Decisión:** incorporar **Keycloak 26** como proveedor de identidad (IdP) OIDC en
+  `docker-compose.yml` con importación automática del realm `dacs` (`infra/keycloak/realm-dacs.json`),
+  cliente público SPA `dacs-frontend` con flujo Authorization Code + PKCE (`S256`) vía `keycloak-js`
+  en el frontend, y validación de tokens RS256 por JWKS (`jose`) con sincronización *Just-In-Time*
+  (JIT) hacia la tabla `Usuario` de Prisma en el BFF.
+- **Por qué:** requisito de la cátedra para centralizar identidad, SSO y gestión de roles
+  (`AGRICULTOR`, `COOPERATIVA`, `TECNICO`). La sincronización JIT en `apps/bff/src/services/keycloak.ts`
+  conserva intactas las claves foráneas existentes (`Parcela.userId`, `Alerta.userId`) sin romper
+  el esquema de base de datos ni las rutas de dominio.
+- **Seguridad:** el autorregistro en el realm `dacs` asigna únicamente el rol por defecto
+  `AGRICULTOR`; los roles `TECNICO` y `COOPERATIVA` se asignan desde la consola de administración de
+  Keycloak o en el realm seedeado (`tecnico@dacs.com`, `cooperativa@dacs.com`).
+- **Compatibilidad:** si `KEYCLOAK_URL` / `KEYCLOAK_REALM` no están definidos en el entorno, el BFF
+  y el frontend mantienen el modo JWT local como respaldo para entornos de prueba sin contenedor de
+  Keycloak.
