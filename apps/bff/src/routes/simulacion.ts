@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync } from 'fastify';
+import type { FastifyBaseLogger, FastifyPluginAsync } from 'fastify';
 import { prisma } from '../db.js';
 import {
   FUENTE_BOLSA,
@@ -71,7 +71,7 @@ interface PrecioFobSimulacion {
  * Ejecuta como máximo UNA sincronización lazy de la Bolsa por ventana de 6 h (con backoff
  * ante fallas) en lugar de disparar `obtenerCotizacionesMercado` 6 veces por request.
  */
-async function asegurarPreciosBolsaActualizados(): Promise<string[]> {
+async function asegurarPreciosBolsaActualizados(logger: FastifyBaseLogger): Promise<string[]> {
   try {
     const ultimoSincronizado = await prisma.precio.findFirst({
       where: { fuente: FUENTE_BOLSA },
@@ -96,10 +96,9 @@ async function asegurarPreciosBolsaActualizados(): Promise<string[]> {
     return res.advertencias;
   } catch (err) {
     ultimaFallaSyncBolsaAt = Date.now();
+    logger.warn({ err }, '[simulacion] Error al sincronizar precios desde la Bolsa de Cereales');
     return [
-      `No se pudo actualizar desde la Bolsa de Cereales: ${
-        err instanceof Error ? err.message : String(err)
-      }`,
+      'No se pudo actualizar desde la Bolsa de Cereales; se utilizan los últimos precios disponibles.',
     ];
   }
 }
@@ -179,13 +178,16 @@ interface CatalogoEconomicoResultado {
  * Combina el catálogo de cultivos, `ParametroEconomico`, historial de rindes de la parcela
  * (normalizados de `qq/ha` a `tn/ha`) y últimos precios spot FOB de la tabla `Precio`.
  */
-async function cargarCatalogoEconomico(parcelaId: string): Promise<CatalogoEconomicoResultado> {
+async function cargarCatalogoEconomico(
+  parcelaId: string,
+  logger: FastifyBaseLogger,
+): Promise<CatalogoEconomicoResultado> {
   const advertenciasGenerales: string[] = [];
   const advertenciasPorCultivo = new Map<string, string[]>();
   const fechaReferencia = new Date();
 
   const [advBolsa, cultivosDb, parametrosDb, campaniasConRinde] = await Promise.all([
-    asegurarPreciosBolsaActualizados(),
+    asegurarPreciosBolsaActualizados(logger),
     prisma.cultivo.findMany({
       orderBy: { nombre: 'asc' },
       select: { nombre: true, familiaBotanica: true },
@@ -320,7 +322,7 @@ export const simulacionRoutes: FastifyPluginAsync = async (app) => {
 
         const [{ catalogo, advertenciasGenerales, advertenciasPorCultivo }, tipoCambio] =
           await Promise.all([
-            cargarCatalogoEconomico(parcela.id),
+            cargarCatalogoEconomico(parcela.id, request.log),
             obtenerTipoCambioVigente(),
           ]);
 
@@ -441,7 +443,7 @@ export const simulacionRoutes: FastifyPluginAsync = async (app) => {
         const { horizonteAnios, tipoCambioOverride, escenarios } = request.body;
 
         const { catalogo, advertenciasGenerales, advertenciasPorCultivo } =
-          await cargarCatalogoEconomico(parcela.id);
+          await cargarCatalogoEconomico(parcela.id, request.log);
 
         let tipoCambioUtilizado: Omit<TipoCambioResultado, 'fuente'> & {
           fuente: TipoCambioResultado['fuente'] | 'manual';
