@@ -17,10 +17,11 @@
 - **Persistencia:** **Prisma 7.10** con `@prisma/adapter-pg` y `pg` sobre **PostgreSQL 16 +
   PostGIS 3.4** (D2). El polígono se guarda como GeoJSON en una columna `Json`; las áreas se
   calculan con Turf en JS y PostGIS queda disponible vía `$queryRaw` para `ST_Area`/`ST_Contains`.
-- **Mensajería:** **RabbitMQ 3** está declarado en `docker-compose.yml` y el contenedor corre,
-  pero **no hay cliente AMQP ni código que lo use** (D3 no implementado).
+- **Mensajería:** se retiró **RabbitMQ 3** de `docker-compose.yml` (KAN-24, ver
+  [`decisiones.md`](./decisiones.md) D3). Los jobs periódicos (alertas US-06 y cotizaciones US-07)
+  corren *in-process* dentro del BFF.
 - **Estilos:** **Tailwind CSS 3.4** en el frontend (D6).
-- **Infraestructura:** **Docker Compose** para la base de datos y el broker; el compose también
+- **Infraestructura:** **Docker Compose** para la base de datos (`db`); el compose también
   define los servicios `bff` y `frontend`, que publican los puertos de host 8090 y 5173.
 - **Deploy:** se descartó **GitHub Pages**. El destino de producción sigue sin definirse.
 
@@ -56,7 +57,7 @@ El contrato con el frontend es una sola URL base: `VITE_API_URL` → **BFF**.
 | **BFF** | Fastify 5.12. Única API del navegador. Concentra auth JWT, CRUD de parcelas, campañas, clima y rotación. | Implementado (monolito) |
 | **Motor de rotación** | Lógica de dominio dentro del BFF (`apps/bff/src/services/rotacion.ts`), apoyada en los catálogos `Cultivo` y `ReglaRotacion`. | Implementado en proceso |
 | **Persistencia** | PostgreSQL 16 + PostGIS 3.4 vía Prisma 7.10 y `@prisma/adapter-pg`. Cuatro migraciones y un seed de catálogos agronómicos. | Implementado |
-| **Broker** | RabbitMQ 3 con consola de administración (`5672` / `15672`). | Declarado, sin uso |
+| **Broker** | RabbitMQ 3 (D3). | Retirado del compose (KAN-24) |
 | **Integración Open-Meteo** | Pronóstico por parcela, con cache en `PronosticoClima` (TTL 3 h). | Implementado |
 | **Otras integraciones** | Matba Rofex/Remarkets, AgroMonitoring (NDVI) y scraping de la Bolsa de Cereales. | No implementadas |
 | **Documentación de API** | OpenAPI 3 + Swagger UI montada en `/docs`. | Implementado |
@@ -151,6 +152,6 @@ aporta nada y hoy no existe.
    cuándo dividir y en cuántas piezas (¿3–4 servicios agrupados o los 7 del documento?).
 2. **Fuente de datos de mercado (US-02):** Remarkets, scraping de la Bolsa o ambos. La rama
    `feature/KAN-33-mercado-cotizaciones-futuros` no está mergeada.
-3. **Uso real de RabbitMQ:** definir si se implementa como canal de jobs async (precios, alertas)
-   o se retira del compose. Hoy no hay cliente AMQP ni código que publique o consuma.
+3. ~~**Uso real de RabbitMQ:**~~ resuelto en KAN-24 — retirado del compose y documentado en
+   [`decisiones.md`](./decisiones.md).
 4. **Deploy de producción:** plataforma, gestión de secretos y ejecución de migraciones.
