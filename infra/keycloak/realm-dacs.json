@@ -1,0 +1,123 @@
+{
+  "realm": "dacs",
+  "displayName": "ProyectoDACS — Agro AR",
+  "enabled": true,
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "sslRequired": "none",
+  "accessTokenLifespan": 1800,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800,
+  "roles": {
+    "realm": [
+      {
+        "name": "AGRICULTOR",
+        "description": "Pequeño productor agropecuario (rol por defecto)"
+      },
+      {
+        "name": "COOPERATIVA",
+        "description": "Cooperativa agrícola"
+      },
+      {
+        "name": "TECNICO",
+        "description": "Técnico extensionista / agrónomo"
+      }
+    ]
+  },
+  "defaultRoles": [
+    "AGRICULTOR"
+  ],
+  "clients": [
+    {
+      "clientId": "dacs-frontend",
+      "name": "ProyectoDACS SPA Frontend",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "http://localhost:5173",
+      "baseUrl": "http://localhost:5173",
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://127.0.0.1:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*##http://127.0.0.1:5173/*"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "roles",
+        "profile",
+        "email"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "productor@dacs.com",
+      "email": "productor@dacs.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Juan",
+      "lastName": "Productor",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "12345678",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "AGRICULTOR"
+      ]
+    },
+    {
+      "username": "cooperativa@dacs.com",
+      "email": "cooperativa@dacs.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Cooperativa",
+      "lastName": "Pampeana",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "12345678",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "COOPERATIVA"
+      ]
+    },
+    {
+      "username": "tecnico@dacs.com",
+      "email": "tecnico@dacs.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Ing. María",
+      "lastName": "Extensionista",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "12345678",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "TECNICO"
+      ]
+    }
+  ]
+}

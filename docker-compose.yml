@@ -17,6 +17,19 @@ services:
       timeout: 5s
       retries: 5
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: "${KEYCLOAK_ADMIN:-admin}"
+      KEYCLOAK_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD:-admin}"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "${KEYCLOAK_PORT:-8081}:8080"
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
+
   bff:
     image: node:24
     working_dir: /app
@@ -32,10 +45,16 @@ services:
       HOST: "0.0.0.0"
       DATABASE_URL: "postgres://dacs:dacs@db:5432/dacs"
       JWT_SECRET: "${JWT_SECRET:-dev-only-jwt-secret-change-me}"
+      KEYCLOAK_URL: "${KEYCLOAK_URL:-http://localhost:8081}"
+      KEYCLOAK_INTERNAL_URL: "http://keycloak:8080"
+      KEYCLOAK_REALM: "${KEYCLOAK_REALM:-dacs}"
+      KEYCLOAK_CLIENT_ID: "${KEYCLOAK_CLIENT_ID:-dacs-frontend}"
     command: sh -c "npm install --no-audit --no-fund && npm run dev --workspace @proyectodacs/bff"
     depends_on:
       db:
         condition: service_healthy
+      keycloak:
+        condition: service_started
 
   frontend:
     image: node:24
@@ -47,6 +66,9 @@ services:
     environment:
       # Base SIN /api: las vistas arman las rutas como `${VITE_API_URL}/api/...`
       VITE_API_URL: "http://localhost:8090"
+      VITE_KEYCLOAK_URL: "${VITE_KEYCLOAK_URL:-http://localhost:8081}"
+      VITE_KEYCLOAK_REALM: "${VITE_KEYCLOAK_REALM:-dacs}"
+      VITE_KEYCLOAK_CLIENT_ID: "${VITE_KEYCLOAK_CLIENT_ID:-dacs-frontend}"
     command: sh -c "npm run dev -- --host 0.0.0.0 --port 5173"
     depends_on:
       - bff

@@ -18,6 +18,9 @@ describe('ProtectedRoute', () => {
       login: vi.fn(),
       logout: vi.fn(),
       register: vi.fn(),
+      authMode: 'local',
+      loginWithKeycloak: vi.fn(),
+      registerWithKeycloak: vi.fn(),
     });
 
     render(
@@ -41,6 +44,9 @@ describe('ProtectedRoute', () => {
       login: vi.fn(),
       logout: vi.fn(),
       register: vi.fn(),
+      authMode: 'local',
+      loginWithKeycloak: vi.fn(),
+      registerWithKeycloak: vi.fn(),
     });
 
     render(
@@ -72,6 +78,9 @@ describe('ProtectedRoute', () => {
       login: vi.fn(),
       logout: vi.fn(),
       register: vi.fn(),
+      authMode: 'local',
+      loginWithKeycloak: vi.fn(),
+      registerWithKeycloak: vi.fn(),
     });
 
     render(

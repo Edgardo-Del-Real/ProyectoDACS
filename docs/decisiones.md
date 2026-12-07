@@ -86,3 +86,33 @@ de arriba se conservan como registro histórico: no se reescriben.
   microservicios independientes que requieran colas distribuidas con entrega garantizada, se puede
   reintroducir un broker AMQP (o equivalente gestionado) detrás de los mismos servicios de dominio sin
   alterar el contrato HTTP `/api`.
+
+---
+
+## D7 — Autenticación federada con Keycloak (OIDC + PKCE + JWKS)
+
+- **Decisión:** incorporar **Keycloak 26** como proveedor de identidad (IdP) OIDC en
+  `docker-compose.yml` con importación automática del realm `dacs` (`infra/keycloak/realm-dacs.json`),
+  cliente público SPA `dacs-frontend` con flujo Authorization Code + PKCE (`S256`) vía `keycloak-js`
+  en el frontend, y validación de tokens RS256 por JWKS (`jose`) con sincronización *Just-In-Time*
+  (JIT) hacia la tabla `Usuario` de Prisma en el BFF.
+- **Por qué:** requisito de la cátedra para centralizar identidad, SSO y gestión de roles
+  (`AGRICULTOR`, `COOPERATIVA`, `TECNICO`). La sincronización JIT en `apps/bff/src/services/keycloak.ts`
+  conserva intactas las claves foráneas existentes (`Parcela.userId`, `Alerta.userId`) sin romper
+  el esquema de base de datos ni las rutas de dominio.
+- **Seguridad:** el autorregistro en el realm `dacs` asigna únicamente el rol por defecto
+  `AGRICULTOR`; los roles `TECNICO` y `COOPERATIVA` se asignan desde la consola de administración de
+  Keycloak o en el realm seedeado (`tecnico@dacs.com`, `cooperativa@dacs.com`).
+- **Compatibilidad:** si `KEYCLOAK_URL` / `KEYCLOAK_REALM` no están definidos en el entorno, el BFF
+  y el frontend mantienen el modo JWT local como respaldo para entornos de prueba sin contenedor de
+  Keycloak.
+- **Validación de tokens:** el BFF exige firma RS256 del JWKS del realm, `iss` del realm y
+  `azp = KEYCLOAK_CLIENT_ID`. Con Keycloak activo **no** se aceptan tokens locales firmados con
+  `JWT_SECRET` ni se habilitan `/api/auth/register` y `/api/auth/login`, salvo
+  `AUTH_ALLOW_LOCAL_JWT=true` (solo para una ventana de migración).
+- **Vinculación de cuentas:** la sincronización JIT vincula por el claim `email`. Una cuenta local
+  preexistente (con contraseña propia) solo se vincula si el token trae `email_verified: true`; así
+  nadie puede autorregistrarse en Keycloak con un email ajeno y heredar sus parcelas.
+- **Realm de desarrollo:** `infra/keycloak/realm-dacs.json` (usuarios con contraseña `12345678`,
+  `sslRequired: none`, admin `admin/admin` por defecto) es **solo para desarrollo** y no debe
+  importarse en producción.

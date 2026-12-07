@@ -132,7 +132,7 @@ ProyectoDACS/
 ├── docs/                  # documentación
 ├── odd/tasks/             # fichas de trabajo por rama/tarea
 ├── .github/workflows/     # ci.yml
-├── docker-compose.yml     # db, broker, bff, frontend
+├── docker-compose.yml     # db, keycloak, bff, frontend
 ├── package.json           # raíz de npm workspaces
 └── package-lock.json
 ```

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 
 export const LoginView: React.FC = () => {
-  const { login } = useAuth();
+  const { login, loginWithKeycloak, authMode, isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -13,6 +13,24 @@ export const LoginView: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/panel';
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(from, { replace: true });
+    }
+  }, [isAuthenticated, from, navigate]);
+
+  const handleKeycloakLogin = async () => {
+    setError(null);
+    setCargando(true);
+    try {
+      await loginWithKeycloak(from);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo conectar con Keycloak.';
+      setError(message);
+      setCargando(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,47 +73,63 @@ export const LoginView: React.FC = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-xs font-semibold uppercase text-slate-700 mb-1">
-              Correo Electrónico
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="productor@ejemplo.com"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm transition"
-            />
+        {authMode === 'keycloak' ? (
+          <div className="space-y-4">
+            <p className="text-xs text-slate-500 text-center">
+              Autenticación federada mediante OpenID Connect (PKCE) con Keycloak.
+            </p>
+            <button
+              type="button"
+              onClick={handleKeycloakLogin}
+              disabled={cargando || isLoading}
+              className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+            >
+              {cargando || isLoading ? 'Redirigiendo a Keycloak...' : 'Iniciar sesión con Keycloak'}
+            </button>
           </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label htmlFor="email" className="block text-xs font-semibold uppercase text-slate-700 mb-1">
+                Correo Electrónico
+              </label>
+              <input
+                id="email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="productor@ejemplo.com"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm transition"
+              />
+            </div>
 
-          <div>
-            <label htmlFor="password" className="block text-xs font-semibold uppercase text-slate-700 mb-1">
-              Contraseña
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm transition"
-            />
-          </div>
+            <div>
+              <label htmlFor="password" className="block text-xs font-semibold uppercase text-slate-700 mb-1">
+                Contraseña
+              </label>
+              <input
+                id="password"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm transition"
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={cargando}
-            className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2"
-          >
-            {cargando ? 'Ingresando...' : 'Iniciar Sesión'}
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={cargando}
+              className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+            >
+              {cargando ? 'Ingresando...' : 'Iniciar Sesión'}
+            </button>
+          </form>
+        )}
 
         <div className="text-center pt-2 border-t border-slate-100">
           <p className="text-xs text-slate-500">

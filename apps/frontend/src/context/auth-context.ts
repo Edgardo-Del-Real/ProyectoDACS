@@ -21,13 +21,18 @@ export interface RegisterData {
   rol?: 'AGRICULTOR' | 'COOPERATIVA' | 'TECNICO';
 }
 
+export type AuthMode = 'keycloak' | 'local';
+
 export interface AuthContextType {
   user: UserProfile | null;
   token: string | null;
+  authMode: AuthMode;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
+  loginWithKeycloak: (redirectPath?: string) => Promise<void>;
+  registerWithKeycloak: (redirectPath?: string) => Promise<void>;
   logout: () => void;
 }
 
