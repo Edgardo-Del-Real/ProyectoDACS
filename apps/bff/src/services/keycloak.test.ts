@@ -8,7 +8,7 @@ import {
   getKeycloakConfig,
   resolveRoleFromKeycloakClaims,
   syncKeycloakUser,
-  type AuthenticatedUser,
+  type SyncedUsuario,
   type KeycloakConfig,
   type UsuarioSyncRepository,
 } from './keycloak.js';
@@ -89,7 +89,7 @@ describe('services/keycloak — Resolución de roles e identidad', () => {
     assert.deepEqual(id, { email: 'productor@dacs.com', nombre: 'Juan Pérez' });
   });
 
-  it('lanza error si el token no trae email ni preferred_username', () => {
+  it('lanza error si el token no trae el claim email', () => {
     assert.throws(() => extractIdentityFromKeycloakClaims({ sub: 'kc-empty' }), /email/);
   });
 });
@@ -101,12 +101,7 @@ describe('services/keycloak — Sincronización JIT de Usuario en Prisma', () =>
       findUnique: async () => null,
       create: async (args) => {
         createdPayload = args.data;
-        return {
-          id: 'usr-nuevo-1',
-          email: args.data.email,
-          nombre: args.data.nombre,
-          rol: args.data.rol,
-        };
+        return { id: 'usr-nuevo-1', ...args.data };
       },
       update: async () => {
         throw new Error('No debería llamar a update');
@@ -135,11 +130,12 @@ describe('services/keycloak — Sincronización JIT de Usuario en Prisma', () =>
   });
 
   it('actualiza el rol o nombre del usuario existente si cambió en Keycloak', async () => {
-    const existing: AuthenticatedUser = {
+    const existing: SyncedUsuario = {
       id: 'usr-1',
       email: 'tecnico@dacs.com',
       nombre: 'Nombre Viejo',
       rol: 'AGRICULTOR',
+      passwordHash: KEYCLOAK_MANAGED_PASSWORD_HASH,
     };
     let updatedData: unknown = null;
 
@@ -151,8 +147,7 @@ describe('services/keycloak — Sincronización JIT de Usuario en Prisma', () =>
       update: async (args) => {
         updatedData = args.data;
         return {
-          id: existing.id,
-          email: existing.email,
+          ...existing,
           nombre: args.data.nombre ?? existing.nombre,
           rol: args.data.rol ?? existing.rol,
         };
@@ -176,11 +171,12 @@ describe('services/keycloak — Sincronización JIT de Usuario en Prisma', () =>
   });
 
   it('devuelve el usuario existente sin escribir en DB si rol y nombre ya coinciden', async () => {
-    const existing: AuthenticatedUser = {
+    const existing: SyncedUsuario = {
       id: 'usr-2',
       email: 'ok@dacs.com',
       nombre: 'Juan',
       rol: 'AGRICULTOR',
+      passwordHash: KEYCLOAK_MANAGED_PASSWORD_HASH,
     };
     const repo: UsuarioSyncRepository = {
       findUnique: async () => existing,
@@ -203,6 +199,11 @@ describe('services/keycloak — Sincronización JIT de Usuario en Prisma', () =>
       repo,
     );
 
-    assert.deepEqual(user, existing);
+    assert.deepEqual(user, {
+      id: existing.id,
+      email: existing.email,
+      nombre: existing.nombre,
+      rol: existing.rol,
+    });
   });
 });

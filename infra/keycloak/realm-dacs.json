@@ -40,7 +40,7 @@
       "publicClient": true,
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
-      "directAccessGrantsEnabled": true,
+      "directAccessGrantsEnabled": false,
       "rootUrl": "http://localhost:5173",
       "baseUrl": "http://localhost:5173",
       "redirectUris": [

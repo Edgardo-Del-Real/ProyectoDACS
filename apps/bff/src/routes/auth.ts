@@ -2,6 +2,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../db.js';
 import { getKeycloakConfig } from '../services/keycloak.js';
+import { isLocalJwtEnabled } from '../plugins/auth.js';
 
 interface RegisterBody {
   email: string;
@@ -16,6 +17,20 @@ interface LoginBody {
 }
 
 export const authRoutes: FastifyPluginAsync = async (app) => {
+  // With Keycloak active, local credentials would only mint tokens that authenticate() rejects,
+  // and local sign-ups could squat emails of future Keycloak users: disable both endpoints.
+  const rejectWhenKeycloakOnly = async (
+    _request: unknown,
+    reply: { code: (n: number) => { send: (b: unknown) => unknown } },
+  ) => {
+    if (getKeycloakConfig() && !isLocalJwtEnabled()) {
+      return reply.code(403).send({
+        error: 'Forbidden',
+        message: 'La autenticación local está deshabilitada: iniciá sesión con Keycloak.',
+      });
+    }
+  };
+
   // Configuración pública de autenticación (permite inspeccionar si corre OIDC con Keycloak)
   app.get(
     '/config',
@@ -45,6 +60,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
   app.post<{ Body: RegisterBody }>(
     '/register',
     {
+      preHandler: rejectWhenKeycloakOnly,
       schema: {
         tags: ['Auth'],
         summary: 'Registro de nuevo usuario (US-02)',
@@ -116,6 +132,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
   app.post<{ Body: LoginBody }>(
     '/login',
     {
+      preHandler: rejectWhenKeycloakOnly,
       schema: {
         tags: ['Auth'],
         summary: 'Inicio de sesión con credenciales (US-03)',

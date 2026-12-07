@@ -106,3 +106,13 @@ de arriba se conservan como registro histórico: no se reescriben.
 - **Compatibilidad:** si `KEYCLOAK_URL` / `KEYCLOAK_REALM` no están definidos en el entorno, el BFF
   y el frontend mantienen el modo JWT local como respaldo para entornos de prueba sin contenedor de
   Keycloak.
+- **Validación de tokens:** el BFF exige firma RS256 del JWKS del realm, `iss` del realm y
+  `azp = KEYCLOAK_CLIENT_ID`. Con Keycloak activo **no** se aceptan tokens locales firmados con
+  `JWT_SECRET` ni se habilitan `/api/auth/register` y `/api/auth/login`, salvo
+  `AUTH_ALLOW_LOCAL_JWT=true` (solo para una ventana de migración).
+- **Vinculación de cuentas:** la sincronización JIT vincula por el claim `email`. Una cuenta local
+  preexistente (con contraseña propia) solo se vincula si el token trae `email_verified: true`; así
+  nadie puede autorregistrarse en Keycloak con un email ajeno y heredar sus parcelas.
+- **Realm de desarrollo:** `infra/keycloak/realm-dacs.json` (usuarios con contraseña `12345678`,
+  `sslRequired: none`, admin `admin/admin` por defecto) es **solo para desarrollo** y no debe
+  importarse en producción.
