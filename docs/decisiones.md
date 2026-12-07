@@ -67,3 +67,22 @@ de arriba se conservan como registro histórico: no se reescriben.
 6. **Entorno:** ¿qué esquema de archivos `.env` se adopta? Los `env.development` y
    `env.production` de la raíz están mal ubicados, incluyen `/api` en `VITE_API_URL` y no están
    cubiertos por `.gitignore`.
+
+---
+
+## Actualización 2026-12-05 — Retiro de RabbitMQ (KAN-24)
+
+- **Decisión:** retirar el servicio `broker` (RabbitMQ 3), el volumen `rabbitdata` y la variable
+  `RABBITMQ_URL` de `docker-compose.yml` y `apps/bff/.env.example`. Se cierra la pregunta abierta #3
+  y se actualiza el estado de **D3** a **Descartada para el MVP**.
+- **Motivos:**
+  1. Los trabajos periódicos previstos en D3 ya fueron implementados y verificados *in-process*
+     dentro del BFF: el worker de alertas climáticas (US-06, con control de concurrencia, reclamo
+     atómico y backoff ante fallas SMTP) y la sincronización de cotizaciones de mercado (US-07).
+  2. Mantener un broker AMQP sin productores ni consumidores agregaba consumo innecesario de memoria
+     (~250 MB), demora en el arranque del BFF (por `depends_on` con healthcheck) y complejidad extra
+     de infraestructura para el despliegue a producción.
+- **Cuándo reconsiderarlo:** si en una fase posterior se separa el BFF en múltiples réplicas o
+  microservicios independientes que requieran colas distribuidas con entrega garantizada, se puede
+  reintroducir un broker AMQP (o equivalente gestionado) detrás de los mismos servicios de dominio sin
+  alterar el contrato HTTP `/api`.
