@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   frontend:
-    name: Frontend — typecheck, build y lint
+    name: Frontend — typecheck, build, lint y tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -44,6 +44,9 @@ jobs:
       # (tsconfig.app.json y tsconfig.node.json) antes de bundlear.
       - name: Build (typecheck + Vite)
         run: npm run build --workspace apps/frontend
+
+      - name: Tests
+        run: npm run test --workspace apps/frontend
 
   bff:
     name: BFF — prisma generate, typecheck, lint y validate
