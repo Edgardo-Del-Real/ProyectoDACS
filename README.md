@@ -32,7 +32,7 @@ apps/
 docs/              documentación del proyecto
 odd/tasks/         fichas de trabajo por rama/tarea
 .github/workflows/ CI de GitHub Actions
-docker-compose.yml PostgreSQL/PostGIS + RabbitMQ
+docker-compose.yml PostgreSQL/PostGIS (+ servicios bff y frontend)
 package.json       raíz de npm workspaces
 ```
 
@@ -44,11 +44,11 @@ recién cuando se extraiga el primer servicio o se necesite código compartido.
 - **Node.js 20 o superior**. La CI y el `docker-compose.yml` usan Node 24; el host de referencia
   probó `v25.8.1`.
 - **npm 11 o superior**, porque el repo usa **npm workspaces** (probado con `11.11.0`).
-- **Docker con Compose v2**, para la base de datos y el broker.
+- **Docker con Compose v2**, para la base de datos.
 
 ## Puesta en marcha (modo híbrido)
 
-Modo de trabajo adoptado: **`db` y `broker` en Docker; BFF y frontend con npm en el host**. Así se
+Modo de trabajo adoptado: **`db` en Docker; BFF y frontend con npm en el host**. Así se
 evita reconstruir imágenes en cada cambio de código.
 
 ### 1. Instalar dependencias
@@ -84,11 +84,10 @@ Dos reglas que ya causaron problemas:
 ### 3. Levantar la infraestructura
 
 ```bash
-docker compose up -d db broker
+docker compose up -d db
 ```
 
 - `db`: PostgreSQL 16 con PostGIS 3.4, en `localhost:5432` (`dacs` / `dacs` / base `dacs`).
-- `broker`: RabbitMQ 3 con consola de administración en `http://localhost:15672`.
 
 ### 4. Aplicar migraciones y catálogos
 
@@ -178,7 +177,7 @@ npm run build --workspace @proyectodacs/bff
 - ✅ **US-05 (pronóstico)**: clima por parcela con Open-Meteo y cache en base de datos.
 - ✅ Dashboard con datos reales e historial de campañas.
 - ✅ Swagger UI, endpoints `health`/`ready` y CORS con whitelist.
-- ✅ `docker-compose.yml` con PostgreSQL/PostGIS y RabbitMQ.
+- ✅ `docker-compose.yml` con PostgreSQL/PostGIS (RabbitMQ retirado en KAN-24).
 - ✅ CI en GitHub Actions: jobs `frontend` y `bff` sobre Node 24.
 
 ### Pendiente
@@ -187,7 +186,7 @@ npm run build --workspace @proyectodacs/bff
 - ⬜ **US-03** (simulación de rentabilidad): no existe rama; depende de US-02.
 - ⬜ Alertas de heladas y sequías con notificación por email: rama sin mergear.
 - ⬜ Separación en microservicios: hoy el BFF es un monolito que concentra el dominio.
-- ⬜ Uso real de RabbitMQ: el broker está declarado y corre, pero no hay cliente AMQP ni código que lo use.
+- ✅ Retiro de RabbitMQ sin uso (KAN-24): documentado en `docs/decisiones.md`.
 - ⬜ Tests de frontend y pruebas end-to-end: el BFF solo tiene dos suites unitarias.
 - ⬜ Deploy a producción.
 - ⬜ Ordenar los archivos de entorno (hoy mal ubicados en la raíz).
