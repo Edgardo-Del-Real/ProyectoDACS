@@ -217,10 +217,13 @@ No hay que "completar" servicios existentes: hay que **extraerlos** desde el mon
 
 ### Frente C — Verificación y calidad
 
-- ⬜ **Verificar Keycloak de punta a punta.** La integración existe y el código está mergeado, pero
-  no hay una prueba end-to-end del flujo completo (login federado → token → BFF → recurso
-  protegido) contra un Keycloak real.
-- ⬜ **Tests end-to-end:** no hay ninguno y no están en CI.
+- ✅ **Keycloak verificado de punta a punta** con `npm run test:e2e:keycloak
+  --workspace @proyectodacs/bff`: discovery → token → JWKS → sync JIT → recurso protegido, más el
+  rechazo de tokens locales. En la verificación se encontró y corrigió un defecto del realm: al
+  cliente le faltaba el client scope `basic`, así que los access tokens **no traían `sub`** y el BFF
+  los rechazaba con 401.
+- ⬜ **Tests end-to-end de navegador:** el e2e de Keycloak cubre el circuito HTTP completo, pero no
+  hay automatización de la UI (Playwright/Cypress).
 - ⬜ **Cerrar o aceptar los 6 advisories de `npm audit`.** Quedan `prisma` / `@prisma/config` /
   `effect` (high), `nodemailer` (high) y `glob` / `minimatch` (moderate). Las sugerencias de npm son
   semver-major y engañosas: propone bajar Prisma a 6.12.0 y subir `nodemailer` a 10.x. No se

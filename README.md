@@ -209,12 +209,34 @@ npm run build --workspace @proyectodacs/bff
 | Workspace | Runner | Volumen |
 | --------- | ------ | ------- |
 | `apps/bff` | Runner nativo de Node (`node --import tsx --test`) | **151 tests** en **34 suites** |
-| `apps/frontend` | **Vitest 5** + Testing Library + jsdom | **24 tests** en **5 archivos** |
+| `apps/frontend` | **Vitest 5** + Testing Library + jsdom | **29 tests** en **7 archivos** (unitarios + integración) |
 
 La CI (`.github/workflows/ci.yml`) corre ambos: el job `bff` ejecuta lint, build, tests y
 `prisma validate`; el job `frontend` ejecuta lint, build y tests. El workflow se dispara en `push` a
-`main`, en pull requests y de forma manual. **No hay tests end-to-end**: la cobertura es de
-unitarios e integración.
+`main`, en pull requests y de forma manual. **No hay tests end-to-end de navegador**: la cobertura es
+de unitarios e integración.
+
+### Verificación end-to-end de Keycloak
+
+Existe un script que valida el circuito federado completo contra un Keycloak real:
+
+```bash
+docker compose up -d db keycloak
+
+# BFF en modo Keycloak (en otra terminal)
+KEYCLOAK_URL=http://localhost:8081 \
+KEYCLOAK_INTERNAL_URL=http://localhost:8081 \
+KEYCLOAK_REALM=dacs \
+KEYCLOAK_CLIENT_ID=dacs-frontend \
+npm run dev --workspace @proyectodacs/bff
+
+# Verificación
+npm run test:e2e:keycloak --workspace @proyectodacs/bff
+```
+
+Comprueba seis pasos: discovery del realm, obtención de token, validación JWKS + sync JIT del
+usuario, acceso a un recurso respaldado por Postgres, rechazo de un JWT local y deshabilitación del
+login local. Ver [`infra/keycloak/README.md`](./infra/keycloak/README.md).
 
 ## CI
 
