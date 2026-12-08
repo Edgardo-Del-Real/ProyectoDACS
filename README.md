@@ -19,6 +19,8 @@ Toda la documentación del proyecto está en [`docs/`](./docs/):
 | Documento | Contenido |
 | --------- | --------- |
 | [`docs/punto-de-partida.md`](./docs/punto-de-partida.md) | Estado verificado, decisiones tomadas y abiertas, por dónde arrancar |
+| [`docs/deploy.md`](./docs/deploy.md) | Estado y plan de deploy: opciones, faltantes, variables y checklist de release |
+| [`docs/microservicios.md`](./docs/microservicios.md) | Monolito actual, arquitectura objetivo y orden de extracción |
 | [`docs/arquitectura.md`](./docs/arquitectura.md) | Componentes, flujo de una request y estructura del monorepo |
 | [`docs/decisiones.md`](./docs/decisiones.md) | Registro histórico D1–D7 y su estado de implementación |
 | [`docs/definicion-mvp.md`](./docs/definicion-mvp.md) | Definición funcional del MVP: APIs, requisitos e historias de usuario |
@@ -149,7 +151,8 @@ La documentación OpenAPI interactiva queda en `http://localhost:8080/docs`.
 
 ## Autenticación: con y sin Keycloak
 
-La autenticación federada está **integrada pero todavía no verificada de punta a punta**.
+La autenticación federada está **integrada y verificada de punta a punta** contra un Keycloak real
+(ver [Verificación end-to-end de Keycloak](#verificación-end-to-end-de-keycloak)).
 
 **Con Keycloak.** El frontend usa OIDC + PKCE (`keycloak-js`, configuración en
 `apps/frontend/src/config/keycloak.ts`); el BFF valida los tokens contra el JWKS del realm
@@ -251,7 +254,7 @@ solo valida lint, build, tests y el schema de Prisma.
 - ✅ **Todas las historias de usuario, US-01 a US-11**, incluida la fase 2: simulación de
   rentabilidad (US-10) e informe en PDF (US-11).
 - ✅ Alta de parcela dibujada en el mapa, cálculo de superficie y CRUD completo.
-- ✅ Autenticación: JWT local y, además, OIDC + PKCE con Keycloak (integrado, no verificado e2e).
+- ✅ Autenticación: JWT local y, además, OIDC + PKCE con Keycloak (verificado end-to-end).
 - ✅ Catálogo y plan de rotación de cultivos, recomendación agronómica por parcela.
 - ✅ Clima por parcela con Open-Meteo y cache en base de datos.
 - ✅ Mercado y cotizaciones, alertas climáticas y reportes.
@@ -263,11 +266,12 @@ solo valida lint, build, tests y el schema de Prisma.
 ### Deuda pendiente
 
 - ⬜ **Separación en microservicios:** `services/` y `packages/` están vacíos; mientras el BFF sea
-  un monolito, RNF-04, RNF-11 y RNF-12 no se pueden defender.
-- ⬜ **Deploy:** no existe workflow de deploy, entorno de producción ni hosting.
+  un monolito, RNF-04, RNF-11 y RNF-12 no se pueden defender. El estado y el plan de extracción están
+  en [`docs/microservicios.md`](./docs/microservicios.md).
+- ⬜ **Deploy:** no existe workflow de deploy, entorno de producción ni hosting. Opciones, faltantes
+  y checklist de release en [`docs/deploy.md`](./docs/deploy.md).
 - ⬜ **Tests end-to-end:** no hay ninguno; solo unitarios e integración.
 - ⬜ **Advisories de `npm audit`:** quedan 6 (ver abajo).
-- ⬜ **Keycloak:** integrado, sin verificación end-to-end.
 
 ### Seguridad de dependencias
 

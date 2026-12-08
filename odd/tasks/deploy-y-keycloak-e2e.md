@@ -32,8 +32,10 @@ sin navegador. Está documentado como exclusivo de desarrollo en `infra/keycloak
 - [x] **T3** — Corregir el realm y documentar la causa.
 - [x] **T4** — Script `apps/bff/scripts/e2e-keycloak.mjs` + `npm run test:e2e:keycloak`.
 - [x] **T5** — Verificación manual completa (6 pasos) y documentación en README/punto de partida.
-- [ ] **T6** — Deploy: decisión de plataforma, imágenes de producción y workflow.
-- [ ] **T7** — Runbook de deploy (variables, secretos, migraciones `migrate deploy`).
+- [ ] **T6** — **Pendiente.** Deploy: imágenes de producción y workflow. Plan y faltantes en
+  [`docs/deploy.md`](../../docs/deploy.md).
+- [ ] **T7** — **Pendiente.** Runbook de deploy (variables, secretos, migraciones `migrate deploy`).
+  Procedimiento propuesto en [`docs/deploy.md`](../../docs/deploy.md).
 
 ## Evidencia
 
@@ -51,5 +53,6 @@ Keycloak e2e · realm=dacs · client=dacs-frontend
 
 ## Pendiente de decisión
 
-La plataforma de deploy: VPS con Docker Compose, Render/Railway + Neon/Supabase, o Fly.io. Cada una
-cambia el workflow, el manejo de secretos y la ejecución de migraciones.
+La plataforma de deploy (VPS con Docker Compose, Render/Railway + Neon/Supabase, o Fly.io) **queda
+diferida al equipo**: cada una cambia el workflow, el manejo de secretos y la ejecución de
+migraciones. Las tres opciones, con tradeoffs, están en [`docs/deploy.md`](../../docs/deploy.md).

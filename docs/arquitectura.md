@@ -60,7 +60,7 @@ El contrato con el frontend es una sola URL base: `VITE_API_URL` → **BFF**.
 | **Frontend (SPA)** | React 19 + Vite 8 + TypeScript + Tailwind. Rutas públicas (`/`, `/login`, `/registro`), protegidas con `<ProtectedRoute>` (`/panel`, `/mercado`, `/parcelas/nueva`, `/parcelas/:id`, `/parcelas/:id/recomendacion`, `/parcelas/:id/simulacion`) y `*` → `/`. | Implementado |
 | **BFF** | Fastify 5.12. Única API del navegador. Registra `/api/auth`, `/api/parcelas`, `/api/mercado`, `/api/alertas` y `/api/reportes`, más health/ready. | Implementado (monolito) |
 | **Autenticación local** | `@fastify/jwt` + `bcryptjs`: `register`, `login`, `me` con `JWT_SECRET`. Actúa como respaldo cuando no hay Keycloak. | Implementado |
-| **Keycloak** | IdP OIDC 26 (`quay.io/keycloak/keycloak:26.0`), `start-dev --import-realm`, realm `dacs` importado desde `infra/keycloak/realm-dacs.json`. Cliente público SPA `dacs-frontend` con PKCE. | Integrado, no verificado end-to-end |
+| **Keycloak** | IdP OIDC 26 (`quay.io/keycloak/keycloak:26.0`), `start-dev --import-realm`, realm `dacs` importado desde `infra/keycloak/realm-dacs.json`. Cliente público SPA `dacs-frontend` con PKCE. | Integrado y verificado end-to-end |
 | **Validación de identidad en el BFF** | `apps/bff/src/services/keycloak.ts`: valida firma RS256 por JWKS, `iss` del realm y `azp`; vincula/sincroniza el usuario en `Usuario`. | Implementado |
 | **Motor de rotación** | Lógica de dominio dentro del BFF (`apps/bff/src/services/rotacion.ts`), apoyada en los catálogos `Cultivo` y `ReglaRotacion`. | Implementado en proceso |
 | **Recomendación agronómica** | Servicio de dominio del BFF sobre la rotación y los datos de la parcela. | Implementado |

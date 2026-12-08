@@ -29,7 +29,7 @@ ninguna historia pendiente. Las de fase 2 son **US-10 (simulación de rentabilid
 | Área funcional | Qué resuelve | Estado |
 | -------------- | ------------ | ------ |
 | **Parcelas** | Dibujar la parcela en un mapa, calcular hectáreas y CRUD completo | ✅ Implementada |
-| **Autenticación** | Registro/login local y OIDC + PKCE con Keycloak | ✅ Implementada (Keycloak sin verificar e2e) |
+| **Autenticación** | Registro/login local y OIDC + PKCE con Keycloak | ✅ Implementada y verificada end-to-end |
 | **Clima** | Pronóstico por parcela con cache en base de datos | ✅ Implementada |
 | **Rotación** | Catálogo, plan de rotación y recomendación agronómica | ✅ Implementada |
 | **Mercado** | Cotizaciones y precios de referencia | ✅ Implementada |
@@ -43,7 +43,7 @@ ninguna historia pendiente. Las de fase 2 son **US-10 (simulación de rentabilid
 | ----------- | ------ |
 | **Open-Meteo** (pronóstico por parcela) | ✅ Implementada, con cache en base de datos |
 | **Leaflet + OpenStreetMap** (mapa) | ✅ Implementada |
-| **Keycloak** (identidad OIDC) | ✅ Integrada, ⬜ no verificada end-to-end |
+| **Keycloak** (identidad OIDC) | ✅ Integrada y verificada end-to-end |
 | **BCRA** (tipo de cambio para simulaciones) | ✅ Integrada, con valor de respaldo |
 | **Bolsa de Cereales** (cotizaciones de mercado) | ✅ Implementada (`apps/bff/src/services/bolsaCereales.ts`) |
 | **Matba Rofex / Remarkets** (futuros agrícolas) | ⬜ No integrada |
@@ -199,21 +199,17 @@ historias de usuario.
 
 ### Frente A — Separar microservicios (prioridad de defensa)
 
-No hay que "completar" servicios existentes: hay que **extraerlos** desde el monolito.
-
-- ⬜ Definir la granularidad (D4) y el contrato interno.
-- ⬜ Crear `services/` y el primer servicio extraído, con su `package.json`.
-- ⬜ Definir la comunicación entre piezas (REST interno).
-- ⬜ Mover la lógica desde `apps/bff/src/services/` sin romper el contrato `/api` que consume el
-      frontend.
+⬜ No hay que "completar" servicios existentes: hay que **extraerlos** desde el monolito. El plan
+propuesto (`packages/contratos` → mercado → agro → parcelas/usuarios → BFF de composición), con
+criterios de entrada/salida y riesgos, está en [`microservicios.md`](./microservicios.md).
 
 > Mientras esto no avance, el TP no puede defender los RNF asociados a arquitectura distribuida.
 
 ### Frente B — Deploy
 
-- ⬜ Elegir plataforma y definir variables de entorno y secretos.
-- ⬜ Definir cómo se ejecutan las migraciones (`prisma migrate deploy`) en el entorno destino.
-- ⬜ Agregar el workflow de deploy a `.github/workflows/`, hoy inexistente.
+⬜ No existe deploy. Las opciones (VPS + Compose, Render + Neon, Fly.io), los faltantes por
+aplicación, infraestructura y seguridad, y el procedimiento de migraciones están en
+[`deploy.md`](./deploy.md).
 
 ### Frente C — Verificación y calidad
 
@@ -347,6 +343,8 @@ npm run dev --workspace @proyectodacs/bff     # http://localhost:8080
 | [`../README.md`](../README.md) | Visión del monorepo y puesta en marcha |
 | [`../apps/frontend/README.md`](../apps/frontend/README.md) | Detalle del workspace frontend |
 | [`definicion-mvp.md`](./definicion-mvp.md) | Definición funcional del MVP: APIs, requisitos e historias de usuario |
+| [`deploy.md`](./deploy.md) | Estado y plan de deploy: opciones, faltantes, variables y checklist |
+| [`microservicios.md`](./microservicios.md) | Monolito actual, arquitectura objetivo y orden de extracción |
 | [`arquitectura.md`](./arquitectura.md) | Componentes, flujo de una request y estructura |
 | [`decisiones.md`](./decisiones.md) | Registro D1–D7 y estado de implementación |
 | [`../odd/tasks/`](../odd/tasks/) | Fichas de trabajo por rama/tarea |

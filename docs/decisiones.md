@@ -153,8 +153,11 @@ completa. Resumen:
 - **Variables:** `KEYCLOAK_URL`, `KEYCLOAK_INTERNAL_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`,
   `AUTH_ALLOW_LOCAL_JWT`. El realm de desarrollo está en `infra/keycloak/realm-dacs.json` y se
   importa con `start-dev --import-realm`.
-- **Estado:** integrado y mergeado, pero **no verificado end-to-end**: no hay prueba automática del
-  flujo completo contra un Keycloak real.
+- **Estado:** integrado, mergeado y **verificado end-to-end** con
+  `npm run test:e2e:keycloak --workspace @proyectodacs/bff` (6 pasos: discovery, token, JWKS + sync
+  JIT, recurso protegido, rechazo de JWT local y bloqueo del login local). La verificación encontró
+  que el cliente del realm no incluía el client scope `basic`, por lo que los access tokens salían
+  sin `sub`; corregido en `infra/keycloak/realm-dacs.json`.
 
 ### Testing del frontend: Vitest
 
