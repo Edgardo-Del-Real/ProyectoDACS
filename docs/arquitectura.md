@@ -1,7 +1,7 @@
 # Arquitectura
 
 > **Estado:** documento de arquitectura del sistema en su implementación actual.
-> **Última actualización:** 2026-11-09 (commit `46786e3`).
+> **Última actualización:** 2026-12-07 (commit `7d1e57b`).
 
 ---
 
@@ -14,15 +14,19 @@
 - **BFF (Backend For Frontend):** el frontend **no** habla con servicios de dominio; habla contra
   una única API, el BFF.
 - **BFF framework:** **Fastify 5.12** (ver [`decisiones.md`](./decisiones.md) D1).
-- **Persistencia:** **Prisma 7.10** con `@prisma/adapter-pg` y `pg` sobre **PostgreSQL 16 +
+- **Persistencia:** **Prisma 7.10.1** con `@prisma/adapter-pg` y `pg` sobre **PostgreSQL 16 +
   PostGIS 3.4** (D2). El polígono se guarda como GeoJSON en una columna `Json`; las áreas se
   calculan con Turf en JS y PostGIS queda disponible vía `$queryRaw` para `ST_Area`/`ST_Contains`.
-- **Mensajería:** se retiró **RabbitMQ 3** de `docker-compose.yml` (KAN-24, ver
-  [`decisiones.md`](./decisiones.md) D3). Los jobs periódicos (alertas US-06 y cotizaciones US-07)
-  corren *in-process* dentro del BFF.
+- **Identidad:** **Keycloak 26** como IdP OIDC (D7). El frontend usa Authorization Code + PKCE con
+  `keycloak-js`; el BFF valida tokens RS256 contra el JWKS del realm y sincroniza usuarios en la
+  tabla `Usuario`. Si Keycloak no está configurado, el BFF mantiene el **JWT local** como respaldo.
+- **Mensajería:** se retiró **RabbitMQ** de `docker-compose.yml` (KAN-24, ver
+  [`decisiones.md`](./decisiones.md) D3). Los jobs periódicos (alertas y cotizaciones) corren
+  *in-process* dentro del BFF.
 - **Estilos:** **Tailwind CSS 3.4** en el frontend (D6).
-- **Infraestructura:** **Docker Compose** para la base de datos (`db`); el compose también
-  define los servicios `bff` y `frontend`, que publican los puertos de host 8090 y 5173.
+- **Infraestructura:** **Docker Compose** para `db` y `keycloak`; el compose también define los
+  servicios `bff` y `frontend`, que publican los puertos de host 8090 y 5173.
+- **Tests del frontend:** **Vitest 5** + Testing Library + jsdom.
 - **Deploy:** se descartó **GitHub Pages**. El destino de producción sigue sin definirse.
 
 ---
@@ -53,20 +57,29 @@ El contrato con el frontend es una sola URL base: `VITE_API_URL` → **BFF**.
 
 | Componente | Rol | Estado |
 | ---------- | --- | ------ |
-| **Frontend (SPA)** | React 19.2 + Vite 8.2 + TypeScript + Tailwind. Rutas públicas (`/`, `/login`, `/registro`), protegidas (`/panel`, `/parcelas/nueva`, `/parcelas/:id`) y `*` → `/`. | Implementado |
-| **BFF** | Fastify 5.12. Única API del navegador. Concentra auth JWT, CRUD de parcelas, campañas, clima y rotación. | Implementado (monolito) |
+| **Frontend (SPA)** | React 19 + Vite 8 + TypeScript + Tailwind. Rutas públicas (`/`, `/login`, `/registro`), protegidas con `<ProtectedRoute>` (`/panel`, `/mercado`, `/parcelas/nueva`, `/parcelas/:id`, `/parcelas/:id/recomendacion`, `/parcelas/:id/simulacion`) y `*` → `/`. | Implementado |
+| **BFF** | Fastify 5.12. Única API del navegador. Registra `/api/auth`, `/api/parcelas`, `/api/mercado`, `/api/alertas` y `/api/reportes`, más health/ready. | Implementado (monolito) |
+| **Autenticación local** | `@fastify/jwt` + `bcryptjs`: `register`, `login`, `me` con `JWT_SECRET`. Actúa como respaldo cuando no hay Keycloak. | Implementado |
+| **Keycloak** | IdP OIDC 26 (`quay.io/keycloak/keycloak:26.0`), `start-dev --import-realm`, realm `dacs` importado desde `infra/keycloak/realm-dacs.json`. Cliente público SPA `dacs-frontend` con PKCE. | Integrado, no verificado end-to-end |
+| **Validación de identidad en el BFF** | `apps/bff/src/services/keycloak.ts`: valida firma RS256 por JWKS, `iss` del realm y `azp`; vincula/sincroniza el usuario en `Usuario`. | Implementado |
 | **Motor de rotación** | Lógica de dominio dentro del BFF (`apps/bff/src/services/rotacion.ts`), apoyada en los catálogos `Cultivo` y `ReglaRotacion`. | Implementado en proceso |
-| **Persistencia** | PostgreSQL 16 + PostGIS 3.4 vía Prisma 7.10 y `@prisma/adapter-pg`. Cuatro migraciones y un seed de catálogos agronómicos. | Implementado |
-| **Broker** | RabbitMQ 3 (D3). | Retirado del compose (KAN-24) |
-| **Integración Open-Meteo** | Pronóstico por parcela, con cache en `PronosticoClima` (TTL 3 h). | Implementado |
-| **Otras integraciones** | Matba Rofex/Remarkets, AgroMonitoring (NDVI) y scraping de la Bolsa de Cereales. | No implementadas |
+| **Recomendación agronómica** | Servicio de dominio del BFF sobre la rotación y los datos de la parcela. | Implementado |
+| **Mercado** | Cotizaciones y precios de referencia (`/api/mercado`), con el servicio `bolsaCereales.ts`. | Implementado |
+| **Alertas** | Riesgo climático por parcela (`/api/alertas`), con notificación por email vía Nodemailer y ejecución *in-process*. | Implementado |
+| **Simulación (US-10)** | Cálculo de rentabilidad por parcela; usa el tipo de cambio del BCRA con valor de respaldo. | Implementado |
+| **Reportes (US-11)** | Informe descargable en PDF (`/api/reportes`) y asociación de productor. | Implementado |
+| **Persistencia** | PostgreSQL 16 + PostGIS 3.4 vía Prisma 7.10.1 y `@prisma/adapter-pg`. **Siete migraciones** y un seed de catálogos agronómicos. | Implementado |
+| **Integración Open-Meteo** | Pronóstico por parcela, con cache en `PronosticoClima`. | Implementado |
 | **Documentación de API** | OpenAPI 3 + Swagger UI montada en `/docs`. | Implementado |
-| **CI** | GitHub Actions con dos jobs sobre Node 24: `frontend` (lint + build) y `bff` (lint + build + tests + `prisma validate`). | Implementado |
+| **CI** | GitHub Actions con dos jobs sobre Node 24: `frontend` (lint + build + tests) y `bff` (lint + build + tests + `prisma validate`). Sin deploy. | Implementado |
+| **Broker de mensajería** | RabbitMQ (D3). | Retirado del compose (KAN-24) |
 
 ### Exposición de red
 
-Hoy solo quedan expuestos el **BFF** y el **frontend**. No hay red interna de microservicios
-porque no existen servicios: el BFF accede directamente a PostgreSQL y a Open-Meteo.
+Hay tres piezas con puerto de host: el **BFF** (8090 → 8080 en el compose, 8080 en modo híbrido), el
+**frontend** (5173) y **Keycloak** (`${KEYCLOAK_PORT:-8081}` → 8080). PostgreSQL publica
+`${DB_PORT:-5432}` → 5432. No hay red interna de microservicios porque no existen servicios: el BFF
+accede directamente a PostgreSQL, a Open-Meteo y al JWKS de Keycloak.
 
 ---
 
@@ -78,10 +91,10 @@ El BFF expone estos grupos de endpoints:
 | ----- | --------- |
 | Sistema | `GET /health`, `GET /api/health`, `GET /ready`, `GET /api/ready` |
 | Auth | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` |
-| Parcelas | `POST /api/parcelas`, `GET /api/parcelas`, `GET /api/parcelas/:id`, `PUT /api/parcelas/:id`, `DELETE /api/parcelas/:id` |
-| Campañas | `GET`/`POST` `/api/parcelas/:id/campanias`, `PUT`/`DELETE` `/api/parcelas/:id/campanias/:campaniaId` |
-| Clima | `GET /api/parcelas/:id/clima` |
-| Rotación | `GET /api/parcelas/:id/rotacion`, `GET /api/parcelas/catalogo-rotacion` |
+| Parcelas | CRUD de `/api/parcelas`, campañas, clima, rotación, recomendación y simulación |
+| Mercado | `/api/mercado` |
+| Alertas | `/api/alertas` |
+| Reportes | `/api/reportes` |
 | Documentación | `GET /docs` |
 
 ### Ejemplo real: consultar el clima de una parcela
@@ -89,7 +102,7 @@ El BFF expone estos grupos de endpoints:
 ```
 Navegador ──(JWT)──▶ BFF  GET /api/parcelas/:id/clima
                         ├─▶ Prisma → PronosticoClima (cache, uno por parcela)
-                        ├─ cache vigente (< 3 h) ──▶ responde
+                        ├─ cache vigente ──▶ responde
                         └─ cache vencido o ausente
                              ├─▶ Open-Meteo (pronóstico por coordenadas)
                              ├─▶ upsert del cache en PostgreSQL
@@ -97,8 +110,23 @@ Navegador ──(JWT)──▶ BFF  GET /api/parcelas/:id/clima
 ```
 
 El frontend hace **una** llamada y no sabe que existe un proveedor externo ni un cache. Ese es el
-valor del BFF. El endpoint `GET /api/parcelas/:id/rotacion` sigue el mismo patrón: el BFF resuelve
+valor del BFF. La rotación, la recomendación y la simulación siguen el mismo patrón: el BFF resuelve
 todo en proceso contra los catálogos de la base y devuelve una respuesta ya armada para la UI.
+
+### Flujo de autenticación
+
+```
+Navegador ──(PKCE)──▶ Keycloak  /realms/dacs/protocol/openid-connect/auth
+                          └─▶ redirige con authorization code
+Navegador ──(code)──▶ Keycloak  /token ──▶ access token (RS256)
+Navegador ──(Bearer)──▶ BFF
+                          ├─▶ JWKS del realm (cache de claves)
+                          ├─▶ valida firma, iss y azp
+                          └─▶ sincroniza el usuario en Prisma (JIT)
+```
+
+Sin Keycloak configurado, el BFF emite y valida sus propios tokens con `JWT_SECRET`, y el frontend
+usa el formulario local de login/registro.
 
 > Cuando existan microservicios, este mismo esquema se extiende: el BFF compone las llamadas
 > internas y el navegador sigue viendo un único contrato `/api`.
@@ -114,21 +142,29 @@ ProyectoDACS/
 │   │   ├── src/
 │   │   │   ├── api/       # cliente HTTP: apiFetch
 │   │   │   ├── components/# layout, auth, mapa
+│   │   │   ├── config/    # keycloak.ts
+│   │   │   ├── context/   # estado de autenticación
+│   │   │   ├── pages/     # parcelas, recomendación, simulación
+│   │   │   ├── test/      # setup de Vitest
+│   │   │   ├── types/
 │   │   │   ├── views/
-│   │   │   ├── pages/
 │   │   │   └── router.tsx
 │   │   └── vite.config.ts
 │   └── bff/               # Fastify + Prisma
 │       ├── src/
-│       │   ├── routes/    # auth, parcelas, clima, rotacion, health
-│       │   ├── services/  # rotacion, openmeteo
+│       │   ├── routes/    # auth, parcelas, clima, rotacion, mercado,
+│       │   │              # recomendacion, simulacion, alertas, reportes, health
+│       │   ├── services/  # rotacion, recomendacion, mercado, simulacion,
+│       │   │              # keycloak, openmeteo, alertas, reportes
 │       │   ├── plugins/   # auth, swagger
 │       │   ├── utils/     # circuit-breaker
 │       │   ├── db.ts
 │       │   └── index.ts
-│       └── prisma/        # schema, migraciones, seed
+│       └── prisma/        # schema, 7 migraciones, seed.ts
 ├── services/              # microservicios de dominio (no existe)
 ├── packages/              # contratos/tipos compartidos (no existe)
+├── infra/
+│   └── keycloak/          # realm-dacs.json
 ├── docs/                  # documentación
 ├── odd/tasks/             # fichas de trabajo por rama/tarea
 ├── .github/workflows/     # ci.yml
@@ -148,10 +184,11 @@ aporta nada y hoy no existe.
 
 ## 6. Decisiones abiertas
 
-1. **Granularidad y momento de la separación en servicios:** el BFF es un monolito. Falta decidir
-   cuándo dividir y en cuántas piezas (¿3–4 servicios agrupados o los 7 del documento?).
-2. **Fuente de datos de mercado (US-02):** Remarkets, scraping de la Bolsa o ambos. La rama
-   `feature/KAN-33-mercado-cotizaciones-futuros` no está mergeada.
-3. ~~**Uso real de RabbitMQ:**~~ resuelto en KAN-24 — retirado del compose y documentado en
-   [`decisiones.md`](./decisiones.md).
-4. **Deploy de producción:** plataforma, gestión de secretos y ejecución de migraciones.
+1. **Modelo de microservicios:** cuándo y cómo dividir el monolito, y con qué granularidad (¿3–4
+   servicios agrupados o los 7 del documento?). Mientras no se ejecute, RNF-04, RNF-11 y RNF-12
+   quedan sin respaldo arquitectónico.
+2. **Destino del deploy:** plataforma, gestión de secretos y ejecución de migraciones. Hoy no hay
+   workflow de deploy, entorno de producción ni hosting.
+3. **Keycloak obligatorio o no:** definir si la autenticación federada pasa a ser el único camino o
+   si el JWT local se mantiene como opción permanente. La integración existe, pero **no está
+   verificada end-to-end**.

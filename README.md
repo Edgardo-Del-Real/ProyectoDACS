@@ -2,15 +2,15 @@
 
 Trabajo Práctico de **Desarrollo de Aplicaciones Cliente-Servidor (DACS)**.
 
-MVP de una plataforma para pequeños productores agropecuarios argentinos. El estado actual
-permite registrar una parcela sobre un mapa, consultar su pronóstico de clima y obtener un plan
-de rotación de cultivos. La simulación financiera y los precios de mercado local todavía no están
-implementados.
+MVP de una plataforma para pequeños productores agropecuarios argentinos. El productor dibuja su
+parcela sobre un mapa, consulta el pronóstico de clima, recibe una recomendación de rotación de
+cultivos, sigue las cotizaciones de mercado, simula la rentabilidad del ciclo y descarga un informe
+en PDF.
 
-> **Este repositorio es un MONOREPO** con **npm workspaces**. Hoy contiene dos aplicaciones
-> reales: la SPA (`apps/frontend`) y el BFF (`apps/bff`). Los paths `services/*` y `packages/*`
-> están declarados en la configuración de workspaces pero **no existen todavía**: no hay
-> microservicios, y el BFF concentra toda la lógica de dominio como monolito.
+> **Este repositorio es un MONOREPO** con **npm workspaces**. Hoy contiene dos aplicaciones reales:
+> la SPA (`apps/frontend`) y el BFF (`apps/bff`). Los paths `services/*` y `packages/*` están
+> declarados en la configuración de workspaces pero **no existen**: no hay microservicios, y el BFF
+> concentra toda la lógica de dominio como monolito.
 
 ## Documentación
 
@@ -18,10 +18,10 @@ Toda la documentación del proyecto está en [`docs/`](./docs/):
 
 | Documento | Contenido |
 | --------- | --------- |
-| [`docs/punto-de-partida.md`](./docs/punto-de-partida.md) | Estado verificado, decisiones abiertas y por dónde arrancar |
+| [`docs/punto-de-partida.md`](./docs/punto-de-partida.md) | Estado verificado, decisiones tomadas y abiertas, por dónde arrancar |
 | [`docs/arquitectura.md`](./docs/arquitectura.md) | Componentes, flujo de una request y estructura del monorepo |
-| [`docs/decisiones.md`](./docs/decisiones.md) | Registro histórico D1–D6 y su estado de implementación |
-| [`docs/definicion-mvp.md`](./docs/definicion-mvp.md) | Definición del MVP: APIs, requisitos e historias de usuario US-01…US-05 |
+| [`docs/decisiones.md`](./docs/decisiones.md) | Registro histórico D1–D7 y su estado de implementación |
+| [`docs/definicion-mvp.md`](./docs/definicion-mvp.md) | Definición funcional del MVP: APIs, requisitos e historias de usuario |
 
 ## Estructura
 
@@ -30,9 +30,10 @@ apps/
   frontend/        SPA React 19 + Vite 8 + TypeScript + Tailwind
   bff/             Fastify 5 + Prisma 7 (única API del frontend)
 docs/              documentación del proyecto
+infra/keycloak/    realm de desarrollo importado por Keycloak
 odd/tasks/         fichas de trabajo por rama/tarea
 .github/workflows/ CI de GitHub Actions
-docker-compose.yml PostgreSQL/PostGIS (+ servicios bff y frontend)
+docker-compose.yml PostgreSQL/PostGIS, Keycloak (+ servicios bff y frontend)
 package.json       raíz de npm workspaces
 ```
 
@@ -41,15 +42,14 @@ recién cuando se extraiga el primer servicio o se necesite código compartido.
 
 ## Requisitos
 
-- **Node.js 20 o superior**. La CI y el `docker-compose.yml` usan Node 24; el host de referencia
-  probó `v25.8.1`.
-- **npm 11 o superior**, porque el repo usa **npm workspaces** (probado con `11.11.0`).
-- **Docker con Compose v2**, para la base de datos.
+- **Node.js 20 o superior**. La CI y el `docker-compose.yml` usan Node 24.
+- **npm 11 o superior**, porque el repo usa **npm workspaces**.
+- **Docker con Compose v2**, para la base de datos y, opcionalmente, Keycloak.
 
 ## Puesta en marcha (modo híbrido)
 
-Modo de trabajo adoptado: **`db` en Docker; BFF y frontend con npm en el host**. Así se
-evita reconstruir imágenes en cada cambio de código.
+Modo de trabajo adoptado: **`db` (y opcionalmente `keycloak`) en Docker; BFF y frontend con npm en
+el host**. Así se evita reconstruir imágenes en cada cambio de código.
 
 ### 1. Instalar dependencias
 
@@ -59,27 +59,31 @@ Desde la raíz:
 npm install
 ```
 
+> Después de **cada** `git pull` volvé a correr `npm install`. Ya hubo corridas locales rotas por
+> dependencias nuevas sin instalar (`nodemailer`, `vitest`, las librerías de Keycloak).
+
 ### 2. Configurar variables de entorno
 
 Cada aplicación carga su propio archivo; **no hay un `.env` único en la raíz**.
 
 | Aplicación | Archivo | Variables |
 | ---------- | ------- | --------- |
-| Frontend | `apps/frontend/.env.local` | `VITE_APP_NAME=dacs-showcase`<br>`VITE_API_URL=http://localhost:8080` |
-| BFF | `apps/bff/.env` | `PORT=8080`<br>`HOST=0.0.0.0`<br>`DATABASE_URL=postgres://dacs:dacs@localhost:5432/dacs`<br>`JWT_SECRET=<secreto único>` |
+| Frontend | `apps/frontend/.env.local` | `VITE_APP_NAME`<br>`VITE_API_URL`<br>`VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM`, `VITE_KEYCLOAK_CLIENT_ID` (opcionales) |
+| BFF | `apps/bff/.env` | `PORT`, `HOST`, `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `NODE_ENV`<br>`KEYCLOAK_URL`, `KEYCLOAK_INTERNAL_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, `AUTH_ALLOW_LOCAL_JWT` (opcionales)<br>`TIPO_CAMBIO_BCRA_URL`, `TIPO_CAMBIO_FALLBACK_ARS` |
+
+Hay un ejemplo versionado en cada workspace: `apps/frontend/.env.example` y
+`apps/bff/.env.example`.
 
 Dos reglas que ya causaron problemas:
 
 1. **`VITE_API_URL` no debe terminar en `/api`.** El cliente HTTP arma la URL como
    `${VITE_API_URL}${path}` y cada llamada pasa un path que empieza con `/api/...`. Si la base
    incluye `/api`, las rutas quedan duplicadas.
-2. **En modo híbrido, `DATABASE_URL` apunta a `localhost:5432`**, no al hostname `db` de Compose.
-   El BFF no arranca sin `DATABASE_URL` y `JWT_SECRET`.
+2. **En modo híbrido, `DATABASE_URL` apunta a `localhost:<DB_PORT>`**, no al hostname `db` de
+   Compose. El BFF no arranca sin `DATABASE_URL` y `JWT_SECRET`.
 
-> Nota: en la raíz del repo hay dos archivos `env.development` y `env.production` que Vite no lee
-> (necesita el punto inicial y la ubicación dentro de `apps/frontend`), que además incluyen `/api`
-> en la URL y que hoy no están cubiertos por `.gitignore`. Deben moverse a
-> `apps/frontend/.env.development` y `apps/frontend/.env.production`, sin `/api`, o eliminarse.
+> El script `dev` del BFF usa `tsx watch --env-file-if-exists=.env`: ni `tsx` ni Node cargan el
+> `.env` de forma implícita, así que el archivo tiene que estar en `apps/bff/.env`.
 
 ### 3. Levantar la infraestructura
 
@@ -87,17 +91,34 @@ Dos reglas que ya causaron problemas:
 docker compose up -d db
 ```
 
-- `db`: PostgreSQL 16 con PostGIS 3.4, en `localhost:5432` (`dacs` / `dacs` / base `dacs`).
+- `db`: PostgreSQL 16 con PostGIS 3.4, con usuario `dacs`, contraseña `dacs` y base `dacs`.
+- **Puerto del host:** publicado según `${DB_PORT:-5432}`. Por defecto es **5432**; en una máquina
+  con un PostgreSQL local ocupando ese puerto se define `DB_PORT=5433` (el `.env` de la raíz o el
+  entorno) y `DATABASE_URL` pasa a `localhost:5433`.
+
+Si además querés autenticación federada:
+
+```bash
+docker compose up -d db keycloak
+```
+
+- `keycloak`: `quay.io/keycloak/keycloak:26.0` con `start-dev --import-realm`, que importa
+  `./infra/keycloak` (realm `dacs`) en modo lectura. Publica `${KEYCLOAK_PORT:-8081}` → 8080.
+  Usuario administrador tomado de `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD` (por defecto
+  `admin` / `admin`). Health endpoint habilitado.
 
 ### 4. Aplicar migraciones y catálogos
 
 ```bash
-npm run db:migrate --workspace @proyectodacs/bff
+npm run db:deploy --workspace @proyectodacs/bff
 npm run db:seed --workspace @proyectodacs/bff
 ```
 
-`db:migrate` crea el esquema con las cuatro migraciones existentes; `db:seed` carga los catálogos
-agronómicos (cultivos, reglas de rotación y parámetros económicos).
+`db:deploy` aplica las **7 migraciones** existentes (`init`, `auth_and_campanias`,
+`add_pronostico_clima`, `add_agronomic_catalogs`, `add_posicion_and_moneda_to_precio`,
+`add_alertas_us06`, `add_asociacion_productor_us11`); `db:seed` carga los catálogos agronómicos
+(cultivos, reglas de rotación y parámetros económicos). Para desarrollo con cambios de schema existe
+`db:migrate`, que corre `prisma migrate dev`.
 
 ### 5. Levantar las dos aplicaciones
 
@@ -126,6 +147,20 @@ La documentación OpenAPI interactiva queda en `http://localhost:8080/docs`.
 > `bff` y `frontend` del compose publican los puertos **8090** y **5173**, y colisionan con los
 > servidores locales.
 
+## Autenticación: con y sin Keycloak
+
+La autenticación federada está **integrada pero todavía no verificada de punta a punta**.
+
+**Con Keycloak.** El frontend usa OIDC + PKCE (`keycloak-js`, configuración en
+`apps/frontend/src/config/keycloak.ts`); el BFF valida los tokens contra el JWKS del realm
+(`apps/bff/src/services/keycloak.ts`) y vincula/sincroniza el usuario en la tabla `Usuario`. Las
+variables que lee el código son `KEYCLOAK_URL`, `KEYCLOAK_INTERNAL_URL`, `KEYCLOAK_REALM`,
+`KEYCLOAK_CLIENT_ID` y `AUTH_ALLOW_LOCAL_JWT`.
+
+**Sin Keycloak.** Si el IdP no está configurado, el BFF sigue funcionando con **JWT local**
+(`register`, `login`, `me`). Por eso un integrante sin Keycloak puede correr todo el sistema: alcanza
+con no definir las variables `KEYCLOAK_*`.
+
 ## Scripts
 
 ### Raíz del monorepo
@@ -135,16 +170,17 @@ La documentación OpenAPI interactiva queda en `http://localhost:8080/docs`.
 | `npm run dev` | Levanta **solo el frontend** en modo desarrollo |
 | `npm run build` | Build de todos los workspaces que lo definan (`--if-present`) |
 | `npm run lint` | Lint de todos los workspaces |
-| `npm run test` | Tests de todos los workspaces que los definan (hoy solo el BFF) |
+| `npm run test` | Tests de todos los workspaces que los definan (BFF y frontend) |
 
 ### BFF (`apps/bff`)
 
 | Comando | Qué hace |
 | ------- | -------- |
-| `npm run dev` | `tsx watch src/index.ts` |
+| `npm run dev` | `tsx watch --env-file-if-exists=.env src/index.ts` |
 | `npm run build` | `prisma generate` + `tsc` |
 | `npm run start` | Ejecuta `dist/index.js` |
-| `npm run test` | Runner nativo de Node sobre los archivos `*.test.ts` |
+| `npm run test` | Runner nativo de Node (`node --import tsx --test`) sobre `src/**/*.test.ts` |
+| `npm run test:watch` | Igual, en modo watch |
 | `npm run db:migrate` | `prisma migrate dev` |
 | `npm run db:deploy` | `prisma migrate deploy` |
 | `npm run db:seed` | Carga los catálogos agronómicos |
@@ -159,6 +195,8 @@ La documentación OpenAPI interactiva queda en `http://localhost:8080/docs`.
 | `npm run build` | `tsc -b && vite build` |
 | `npm run preview` | Sirve el build local |
 | `npm run lint` | ESLint |
+| `npm run test` | Vitest en modo `run` |
+| `npm run test:watch` | Vitest en modo watch |
 
 Para acotar un comando a un workspace puntual:
 
@@ -166,30 +204,62 @@ Para acotar un comando a un workspace puntual:
 npm run build --workspace @proyectodacs/bff
 ```
 
+## Tests
+
+| Workspace | Runner | Volumen |
+| --------- | ------ | ------- |
+| `apps/bff` | Runner nativo de Node (`node --import tsx --test`) | **151 tests** en **34 suites** |
+| `apps/frontend` | **Vitest 5** + Testing Library + jsdom | **24 tests** en **5 archivos** |
+
+La CI (`.github/workflows/ci.yml`) corre ambos: el job `bff` ejecuta lint, build, tests y
+`prisma validate`; el job `frontend` ejecuta lint, build y tests. El workflow se dispara en `push` a
+`main`, en pull requests y de forma manual. **No hay tests end-to-end**: la cobertura es de
+unitarios e integración.
+
+## CI
+
+`.github/workflows/ci.yml` corre sobre Node 24 con `npm ci`. No incluye deploy ni publica artefactos:
+solo valida lint, build, tests y el schema de Prisma.
+
 ## Estado
 
 ### Implementado
 
 - ✅ Monorepo con npm workspaces (`apps/frontend`, `apps/bff`).
-- ✅ **US-01**: alta de parcela dibujada en el mapa, cálculo de superficie y CRUD completo.
-- ✅ Autenticación JWT (registro, login, `me`) y rutas protegidas en el frontend.
-- ✅ **US-04**: catálogo y plan de rotación de cultivos por parcela.
-- ✅ **US-05 (pronóstico)**: clima por parcela con Open-Meteo y cache en base de datos.
+- ✅ **Todas las historias de usuario, US-01 a US-11**, incluida la fase 2: simulación de
+  rentabilidad (US-10) e informe en PDF (US-11).
+- ✅ Alta de parcela dibujada en el mapa, cálculo de superficie y CRUD completo.
+- ✅ Autenticación: JWT local y, además, OIDC + PKCE con Keycloak (integrado, no verificado e2e).
+- ✅ Catálogo y plan de rotación de cultivos, recomendación agronómica por parcela.
+- ✅ Clima por parcela con Open-Meteo y cache en base de datos.
+- ✅ Mercado y cotizaciones, alertas climáticas y reportes.
 - ✅ Dashboard con datos reales e historial de campañas.
 - ✅ Swagger UI, endpoints `health`/`ready` y CORS con whitelist.
-- ✅ `docker-compose.yml` con PostgreSQL/PostGIS (RabbitMQ retirado en KAN-24).
-- ✅ CI en GitHub Actions: jobs `frontend` y `bff` sobre Node 24.
+- ✅ `docker-compose.yml` con PostgreSQL/PostGIS y Keycloak (RabbitMQ retirado en KAN-24).
+- ✅ Tests en ambos workspaces y CI en GitHub Actions con jobs `bff` y `frontend`.
 
-### Pendiente
+### Deuda pendiente
 
-- ⬜ **US-02** (mercado y cotizaciones): rama `feature/KAN-33-mercado-cotizaciones-futuros` sin mergear.
-- ⬜ **US-03** (simulación de rentabilidad): no existe rama; depende de US-02.
-- ⬜ Alertas de heladas y sequías con notificación por email: rama sin mergear.
-- ⬜ Separación en microservicios: hoy el BFF es un monolito que concentra el dominio.
-- ✅ Retiro de RabbitMQ sin uso (KAN-24): documentado en `docs/decisiones.md`.
-- ⬜ Tests de frontend y pruebas end-to-end: el BFF solo tiene dos suites unitarias.
-- ⬜ Deploy a producción.
-- ⬜ Ordenar los archivos de entorno (hoy mal ubicados en la raíz).
+- ⬜ **Separación en microservicios:** `services/` y `packages/` están vacíos; mientras el BFF sea
+  un monolito, RNF-04, RNF-11 y RNF-12 no se pueden defender.
+- ⬜ **Deploy:** no existe workflow de deploy, entorno de producción ni hosting.
+- ⬜ **Tests end-to-end:** no hay ninguno; solo unitarios e integración.
+- ⬜ **Advisories de `npm audit`:** quedan 6 (ver abajo).
+- ⬜ **Keycloak:** integrado, sin verificación end-to-end.
+
+### Seguridad de dependencias
+
+`npm audit` pasó de 21 vulnerabilidades (1 crítica: inyección de comandos en `cross-spawn` en
+Windows) a **6 restantes** después de `npm audit fix`:
+
+| Paquete | Severidad |
+| ------- | --------- |
+| `prisma` / `@prisma/config` / `effect` | high |
+| `nodemailer` | high |
+| `glob` / `minimatch` | moderate |
+
+Las correcciones sugeridas por npm son **semver-major y engañosas**: propone bajar Prisma a 6.12.0
+(un downgrade de major) y subir `nodemailer` a 10.x. No se aplicaron.
 
 El detalle del plan y de las decisiones abiertas está en
 [`docs/punto-de-partida.md`](./docs/punto-de-partida.md).

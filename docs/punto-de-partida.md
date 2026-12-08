@@ -3,7 +3,7 @@
 > Documento de arranque del proyecto. **Objetivo:** que cualquier integrante del equipo pueda
 > abrir el repo, entender el estado real y saber exactamente por dónde empezar.
 >
-> **Última actualización:** 2026-11-09 · **Commit de referencia:** `46786e3` (merge del PR #23)
+> **Última actualización:** 2026-12-07 · **Commit de referencia:** `7d1e57b` (main)
 
 ---
 
@@ -11,10 +11,10 @@
 
 **ProyectoDACS** es el Trabajo Práctico de **Desarrollo de Aplicaciones Cliente-Servidor (DACS)**.
 
-El dominio del negocio es un **Sistema de Apoyo a Pequeños Agricultores** (contexto argentino):
-el productor delimita su parcela en un mapa, consulta el pronóstico de clima y obtiene un plan de
-rotación de cultivos. La simulación financiera con precios del mercado local es parte del alcance
-definido, pero **todavía no está implementada**.
+El dominio del negocio es un **Sistema de Apoyo a Pequeños Agricultores** (contexto argentino): el
+productor delimita su parcela en un mapa, consulta el pronóstico de clima, recibe una recomendación
+de rotación de cultivos, sigue las cotizaciones de mercado, simula la rentabilidad del ciclo y
+descarga un informe en PDF.
 
 La definición funcional completa (APIs, requisitos, historias de usuario) está transcripta en
 [`definicion-mvp.md`](./definicion-mvp.md), y la arquitectura del sistema en
@@ -22,13 +22,20 @@ La definición funcional completa (APIs, requisitos, historias de usuario) está
 
 ### Panorama funcional (resumen)
 
-| Historia | Qué hace | Estado |
-| -------- | -------- | ------ |
-| **US-01** | Dibujar la parcela en un mapa y calcular hectáreas | ✅ Implementada |
-| **US-02** | Consultar y guardar precios futuros diarios (soja, maíz, trigo) | ⬜ Pendiente: rama sin mergear |
-| **US-03** | Simular rentabilidad (`Ha × Rinde × Precio`) | ⬜ Pendiente: sin rama, depende de US-02 |
-| **US-04** | Sugerir rotación de cultivos (regla: si venía Soja → gramínea) | ✅ Implementada |
-| **US-05** | Alertar riesgo de helada (≤ 3 °C a 7 días) | Parcial: pronóstico implementado, alertas por email pendientes |
+**Las 11 historias de usuario (US-01 a US-11) están implementadas y mergeadas en `main`.** No queda
+ninguna historia pendiente. Las de fase 2 son **US-10 (simulación de rentabilidad)** y **US-11
+(informe en PDF)**.
+
+| Área funcional | Qué resuelve | Estado |
+| -------------- | ------------ | ------ |
+| **Parcelas** | Dibujar la parcela en un mapa, calcular hectáreas y CRUD completo | ✅ Implementada |
+| **Autenticación** | Registro/login local y OIDC + PKCE con Keycloak | ✅ Implementada (Keycloak sin verificar e2e) |
+| **Clima** | Pronóstico por parcela con cache en base de datos | ✅ Implementada |
+| **Rotación** | Catálogo, plan de rotación y recomendación agronómica | ✅ Implementada |
+| **Mercado** | Cotizaciones y precios de referencia | ✅ Implementada |
+| **Alertas** | Riesgo climático con notificación por email | ✅ Implementada |
+| **Simulación** | Rentabilidad del ciclo productivo (US-10) | ✅ Implementada |
+| **Reportes** | Informe descargable en PDF (US-11) | ✅ Implementada |
 
 ### Integraciones externas
 
@@ -36,35 +43,33 @@ La definición funcional completa (APIs, requisitos, historias de usuario) está
 | ----------- | ------ |
 | **Open-Meteo** (pronóstico por parcela) | ✅ Implementada, con cache en base de datos |
 | **Leaflet + OpenStreetMap** (mapa) | ✅ Implementada |
-| **Matba Rofex / Remarkets** (futuros agrícolas) | ⬜ No implementada (US-02) |
-| **AgroMonitoring** (NDVI satelital) | ⬜ No implementada |
-| **Scraping Bolsa de Cereales** (pizarra) | ⬜ No implementada |
+| **Keycloak** (identidad OIDC) | ✅ Integrada, ⬜ no verificada end-to-end |
+| **BCRA** (tipo de cambio para simulaciones) | ✅ Integrada, con valor de respaldo |
+| **Bolsa de Cereales** (cotizaciones de mercado) | ✅ Implementada (`apps/bff/src/services/bolsaCereales.ts`) |
+| **Matba Rofex / Remarkets** (futuros agrícolas) | ⬜ No integrada |
 
 ---
 
-## 2. Estado actual del repo (verificado 2026-11-09)
+## 2. Estado actual del repo (verificado 2026-12-07)
 
 > El repositorio es un **monorepo de npm workspaces** con dos aplicaciones: `apps/frontend` y
 > `apps/bff`. El BFF **existe y funciona**, pero es un **monolito**: concentra toda la lógica de
-> dominio, incluida la rotación. Los paths `services/*` y `packages/*` están declarados en
-> `workspaces` pero **no existen como directorios**, así que **no hay microservicios**.
+> dominio. Los paths `services/*` y `packages/*` están declarados en `workspaces` pero **no existen
+> como directorios**, así que **no hay microservicios**.
 
 | Check | Comando (desde la raíz) | Estado |
 | ----- | ----------------------- | ------ |
 | Dependencias | `npm install` | ✅ Resuelve los workspaces `apps/frontend` y `apps/bff` |
 | Build | `npm run build` | ✅ Frontend: `tsc -b && vite build`. BFF: `prisma generate && tsc` |
-| Lint | `npm run lint` | ✅ ESLint 10 en ambos workspaces |
-| Tests | `npm run test` | Parcial: solo BFF, 2 suites con el runner nativo de Node |
+| Lint | `npm run lint` | ✅ ESLint en ambos workspaces |
+| Tests | `npm run test` | ✅ BFF: 151 tests en 34 suites. Frontend: 24 tests en 5 archivos |
 | Dev frontend | `npm run dev` | ✅ `http://localhost:5173` (raíz `/`) |
 | Dev BFF | `npm run dev --workspace @proyectodacs/bff` | ✅ `http://localhost:8080` |
-| Infraestructura | `docker compose up -d db broker` | ✅ PostgreSQL/PostGIS y RabbitMQ |
+| Infraestructura | `docker compose up -d db` | ✅ PostgreSQL/PostGIS (Keycloak opcional) |
 | CI | `.github/workflows/ci.yml` | ✅ Jobs `frontend` y `bff` sobre Node 24 |
 
-**Toolchain del host de referencia:** Node `v25.8.1`, npm `11.11.0`, Docker `29.9.3`
-(sin contenedores levantados al momento de la verificación).
-
 > Esta tabla describe **qué hace cada comando**, no un resultado de ejecución: en la verificación
-> del 2026-11-09 se inspeccionó el código y la configuración, pero **no se corrieron** build, lint,
+> del 2026-12-07 se inspeccionó el código y la configuración, pero **no se corrieron** build, lint,
 > tests ni la CI. El estado real de la CI se consulta en GitHub Actions.
 
 ### Stack del frontend
@@ -77,16 +82,19 @@ La definición funcional completa (APIs, requisitos, historias de usuario) está
 | Ruteo | react-router-dom 7.18 |
 | Mapas | Leaflet 1.9 + react-leaflet 5 + Geoman 2.20 + Turf 7.4 |
 | Estilos | Tailwind CSS 3.4 |
-| Tests | ⬜ Sin runner ni script de test |
+| Autenticación | `keycloak-js` (OIDC + PKCE) |
+| Tests | **Vitest 5** + Testing Library + jsdom |
 
 ### Stack del BFF
 
 | Capa | Tecnología |
 | ---- | ---------- |
 | Framework | Fastify 5.12 |
-| Auth | `@fastify/jwt` 10 + `bcryptjs` |
+| Auth | `@fastify/jwt` 10 + `bcryptjs`; validación RS256 por JWKS con `jose` |
 | Documentación | `@fastify/swagger` 9 + `@fastify/swagger-ui` 6 (UI en `/docs`) |
-| ORM | Prisma 7.10 con `@prisma/adapter-pg` y `pg` |
+| ORM | Prisma 7.10.1 con `@prisma/adapter-pg` y `pg` |
+| Base de datos | PostgreSQL 16 + PostGIS 3.4 |
+| Email | Nodemailer |
 | Geo | Turf 7.4 en JS; PostGIS disponible vía `$queryRaw` |
 | Dev runner | `tsx watch` |
 | Tests | Runner nativo de Node (`node --import tsx --test`) |
@@ -100,23 +108,34 @@ ProyectoDACS/
 ├── apps/
 │   ├── frontend/            # ✅ SPA React + Vite (base '/')
 │   │   ├── src/
-│   │   │   ├── api/http.ts  # cliente HTTP (apiFetch)
+│   │   │   ├── api/         # cliente HTTP (apiFetch)
+│   │   │   ├── components/  # layout, auth, mapa
+│   │   │   ├── config/      # keycloak.ts
+│   │   │   ├── context/     # estado de autenticación
+│   │   │   ├── pages/       # parcelas, recomendación, simulación
+│   │   │   ├── test/        # setup de Vitest
+│   │   │   ├── types/
+│   │   │   ├── views/       # home, login, registro, panel, mercado
 │   │   │   └── router.tsx   # rutas públicas y protegidas
-│   │   ├── public/
 │   │   ├── vite.config.ts
 │   │   └── .env.example
 │   └── bff/                 # ✅ Fastify + Prisma
 │       ├── src/
-│       │   ├── routes/      # auth, parcelas, clima, rotacion, health
-│       │   ├── services/    # rotacion.ts, openmeteo.ts
+│       │   ├── routes/      # auth, parcelas, clima, rotacion, mercado,
+│       │   │                # recomendacion, simulacion, alertas, reportes, health
+│       │   ├── services/    # dominio: rotacion, openmeteo, keycloak, etc.
 │       │   ├── plugins/     # auth, swagger
-│       │   └── utils/       # circuit-breaker.ts
-│       ├── prisma/          # schema, 4 migraciones y seed
+│       │   ├── utils/       # circuit-breaker
+│       │   ├── db.ts
+│       │   └── index.ts
+│       ├── prisma/          # schema, 7 migraciones y seed.ts
 │       └── .env.example
+├── infra/
+│   └── keycloak/            # realm-dacs.json (importado por el compose)
 ├── docs/                    # documentación del proyecto
 ├── odd/tasks/               # fichas de trabajo por rama/tarea
 ├── .github/workflows/       # CI (ci.yml)
-├── docker-compose.yml       # db, broker, bff, frontend
+├── docker-compose.yml       # db, keycloak, bff, frontend
 ├── package.json             # raíz de npm workspaces
 └── package-lock.json
 ```
@@ -125,6 +144,16 @@ ProyectoDACS/
 > crean cuando se extraiga el primer servicio o se necesite código compartido. Mientras tanto, la
 > lógica de dominio vive en `apps/bff/src/services/` (por ejemplo, el motor de rotación en
 > `rotacion.ts`).
+
+### Migraciones
+
+Siete migraciones, aplicadas en este orden:
+
+`init`, `auth_and_campanias`, `add_pronostico_clima`, `add_agronomic_catalogs`,
+`add_posicion_and_moneda_to_precio`, `add_alertas_us06`, `add_asociacion_productor_us11`.
+
+Modelos Prisma: `Usuario`, `Parcela`, `CampaniaCultivo`, `PronosticoClima`, `Precio` (con `posicion`
+y `moneda`), `Cultivo`, `ReglaRotacion`, `ParametroEconomico`, `Alerta`, `AsociacionProductor`.
 
 ---
 
@@ -139,79 +168,89 @@ ProyectoDACS/
    (D2). El polígono se guarda como GeoJSON en una columna `Json` y las áreas se calculan con
    Turf; PostGIS queda disponible vía `$queryRaw`.
 5. **BFF como única API del frontend:** el navegador solo conoce `VITE_API_URL`.
-6. **Infraestructura con Docker Compose:** `db` y `broker` en contenedores; modo de trabajo
+6. **Identidad:** **Keycloak 26** con OIDC + PKCE en el frontend y validación de tokens por JWKS en
+   el BFF (D7). **Si Keycloak no está configurado, el BFF sigue operando con JWT local.**
+7. **Infraestructura con Docker Compose:** `db` y `keycloak` en contenedores; modo de trabajo
    **híbrido** con BFF y frontend en el host.
-7. **Estilos:** **Tailwind** (D6).
-8. **Deploy:** se descartó GitHub Pages. El destino real todavía no está definido.
+8. **Mensajería:** **RabbitMQ descartado para el MVP** (D3 cerrada en KAN-24). Los jobs periódicos
+   corren *in-process* dentro del BFF.
+9. **Estilos:** **Tailwind** (D6).
+10. **Tests del frontend:** **Vitest 5** con Testing Library y jsdom.
+11. **Deploy:** se descartó GitHub Pages. El destino real todavía no está definido.
 
 ### ⬜ Abiertas
 
 1. **Microservicios (D4):** no se inició la separación. Falta decidir **cuándo** dividir y con qué
    granularidad (¿3–4 servicios agrupados o los 7 del documento?). Hoy todo el dominio está en el
-   BFF.
-2. **US-02 — fuente de datos (D5):** Remarkets, scraping de la Bolsa o ambos. La rama
-   `feature/KAN-33-mercado-cotizaciones-futuros` existe pero **no está mergeada**.
-3. **RabbitMQ (D3):** el broker corre en Compose, pero **no hay cliente AMQP ni código que lo use**
-   y `RABBITMQ_URL` no lo lee nadie. Falta decidir si se implementa para jobs async o se retira del
-   compose.
-4. **Deploy de producción:** plataforma, variables y proceso de migraciones.
-5. **Tests del frontend y end-to-end:** no hay runner ni script de test en la SPA; no hay e2e en CI.
-6. **Archivos de entorno:** hoy hay `env.development` y `env.production` en la raíz, mal ubicados,
-   con `/api` de más y fuera de `.gitignore`. Falta definir el esquema definitivo.
-7. **Naming del workspace frontend:** sigue llamándose `dacs-showcase` (menor).
+   BFF, y eso deja sin defensa los RNF-04, RNF-11 y RNF-12.
+2. **Deploy de producción:** plataforma, variables, gestión de secretos y proceso de migraciones.
+   No existe workflow de deploy, entorno de producción ni hosting.
+3. **Keycloak obligatorio o no:** hoy es opcional y el JWT local sigue disponible como respaldo;
+   falta decidir si la autenticación federada pasa a ser el único camino.
+4. **Tests end-to-end:** no hay ninguno; la cobertura es de unitarios e integración.
+5. **Advisories de `npm audit`:** quedan 6 (ver punto 8).
 
 ---
 
 ## 5. Por dónde arrancar
 
-Hay dos frentes reales. El orden depende del objetivo: **cobertura funcional** (US-02 + US-03) o
-**deuda arquitectónica** (separación en microservicios).
+El alcance funcional está cerrado. Lo que queda es **deuda arquitectónica y de entrega**, no
+historias de usuario.
 
-### Frente A — Cerrar el alcance funcional
-
-1. **US-02 (Mercado):** mergear o rehacer
-   `feature/KAN-33-mercado-cotizaciones-futuros`. Antes hay que resolver la fuente de datos (punto
-   abierto 2). Es el desbloqueante de US-03.
-2. **US-03 (Simulación):** no existe rama. Depende de US-02 para el precio y de las hectáreas de la
-   parcela, que ya existen. Es el caso de uso estrella del BFF.
-3. **US-05 (Alertas):** el pronóstico ya está; falta la alerta de heladas/sequías y la notificación
-   por email (rama `feature/KAN-21-alertas-heladas-sequias-email` sin mergear).
-
-### Frente B — Separar microservicios
+### Frente A — Separar microservicios (prioridad de defensa)
 
 No hay que "completar" servicios existentes: hay que **extraerlos** desde el monolito.
 
 - ⬜ Definir la granularidad (D4) y el contrato interno.
 - ⬜ Crear `services/` y el primer servicio extraído, con su `package.json`.
-- ⬜ Resolver la comunicación (REST interno o RabbitMQ) antes de mover código.
+- ⬜ Definir la comunicación entre piezas (REST interno).
 - ⬜ Mover la lógica desde `apps/bff/src/services/` sin romper el contrato `/api` que consume el
       frontend.
 
-### Deuda técnica transversal
+> Mientras esto no avance, el TP no puede defender los RNF asociados a arquitectura distribuida.
 
-- Ordenar los archivos de entorno (`apps/frontend/.env.*`, `apps/bff/.env`) y corregir
-  `VITE_API_URL` (sin `/api`).
-- Agregar runner de tests al frontend y, más adelante, un e2e en CI.
-- Decidir el destino de RabbitMQ (implementarlo o quitarlo del compose).
+### Frente B — Deploy
 
-> **Recomendación:** si el objetivo es aprobar el TP con alcance completo, priorizar **US-02 y
-> US-03** y dejar la separación de servicios como refactor posterior. Si la cátedra evalúa
-> explícitamente la arquitectura distribuida, invertir el orden y extraer primero un servicio con
-> contrato claro.
+- ⬜ Elegir plataforma y definir variables de entorno y secretos.
+- ⬜ Definir cómo se ejecutan las migraciones (`prisma migrate deploy`) en el entorno destino.
+- ⬜ Agregar el workflow de deploy a `.github/workflows/`, hoy inexistente.
+
+### Frente C — Verificación y calidad
+
+- ⬜ **Verificar Keycloak de punta a punta.** La integración existe y el código está mergeado, pero
+  no hay una prueba end-to-end del flujo completo (login federado → token → BFF → recurso
+  protegido) contra un Keycloak real.
+- ⬜ **Tests end-to-end:** no hay ninguno y no están en CI.
+- ⬜ **Cerrar o aceptar los 6 advisories de `npm audit`.** Quedan `prisma` / `@prisma/config` /
+  `effect` (high), `nodemailer` (high) y `glob` / `minimatch` (moderate). Las sugerencias de npm son
+  semver-major y engañosas: propone bajar Prisma a 6.12.0 y subir `nodemailer` a 10.x. No se
+  aplicaron.
+
+### Deuda operativa menor
+
+- Si venís de la versión anterior del compose (con RabbitMQ), limpiá el contenedor huérfano:
+  `docker compose down --remove-orphans`.
+- Después de cada `git pull`, corré `npm install`.
 
 ---
 
 ## 6. Cómo levantar el proyecto hoy
 
-Modo **híbrido**: `db` y `broker` en Docker, BFF y frontend con npm en el host.
+Modo **híbrido**: `db` (y opcionalmente `keycloak`) en Docker, BFF y frontend con npm en el host.
 
 ### Paso a paso
 
 ```bash
 npm install
-docker compose up -d db broker
-npm run db:migrate --workspace @proyectodacs/bff
+docker compose up -d db
+npm run db:deploy --workspace @proyectodacs/bff
 npm run db:seed --workspace @proyectodacs/bff
+```
+
+Si querés autenticación federada, agregá Keycloak al primer comando:
+
+```bash
+docker compose up -d db keycloak
 ```
 
 Luego, en **dos terminales** desde la raíz:
@@ -226,6 +265,13 @@ npm run dev --workspace @proyectodacs/bff     # http://localhost:8080
 
 > `npm run dev` en la raíz **solo arranca el frontend**. El BFF requiere el segundo comando.
 
+### Puertos de infraestructura
+
+| Servicio | Puerto de host | Configuración |
+| -------- | -------------- | ------------- |
+| `db` | `${DB_PORT:-5432}` | Por defecto 5432; en la máquina de referencia se usa **5433** porque un PostgreSQL local ocupa el 5432 |
+| `keycloak` | `${KEYCLOAK_PORT:-8081}` | Contenedor en 8080; health endpoint habilitado |
+
 ### Variables de entorno
 
 **Frontend — `apps/frontend/.env.local`**
@@ -234,6 +280,9 @@ npm run dev --workspace @proyectodacs/bff     # http://localhost:8080
 | -------- | ----------- | --------------------- |
 | `VITE_APP_NAME` | Nombre de la app expuesto al cliente | `dacs-showcase` |
 | `VITE_API_URL` | URL base del BFF, **sin `/api`** | `http://localhost:8080` |
+| `VITE_KEYCLOAK_URL` | URL del IdP (opcional) | `http://localhost:8081` |
+| `VITE_KEYCLOAK_REALM` | Realm (opcional) | `dacs` |
+| `VITE_KEYCLOAK_CLIENT_ID` | Client ID público SPA (opcional) | `dacs-frontend` |
 
 **BFF — `apps/bff/.env`**
 
@@ -241,20 +290,24 @@ npm run dev --workspace @proyectodacs/bff     # http://localhost:8080
 | -------- | ----------- | --------------------- |
 | `PORT` | Puerto HTTP | `8080` |
 | `HOST` | Interfaz de escucha | `0.0.0.0` |
-| `DATABASE_URL` | Conexión a PostgreSQL | `postgres://dacs:dacs@localhost:5432/dacs` |
-| `JWT_SECRET` | Secreto para firmar tokens | valor propio, no versionado |
-| `CORS_ORIGIN` | Orígenes permitidos, separados por coma (opcional) | por defecto `localhost:5173` y `:3000` |
+| `DATABASE_URL` | Conexión a PostgreSQL | `postgres://dacs:dacs@localhost:5432/dacs` (o `:5433` según `DB_PORT`) |
+| `JWT_SECRET` | Secreto para firmar tokens locales | valor propio, no versionado |
+| `CORS_ORIGIN` | Orígenes permitidos, separados por coma | por defecto `localhost:5173` y `:3000` |
 | `NODE_ENV` | Entorno | `development` |
+| `KEYCLOAK_URL` | URL pública del IdP (opcional) | `http://localhost:8081` |
+| `KEYCLOAK_INTERNAL_URL` | URL interna para JWKS dentro de Compose (opcional) | `http://keycloak:8080` |
+| `KEYCLOAK_REALM` | Realm (opcional) | `dacs` |
+| `KEYCLOAK_CLIENT_ID` | Client ID esperado en `azp` (opcional) | `dacs-frontend` |
+| `AUTH_ALLOW_LOCAL_JWT` | Habilita JWT local aun con Keycloak activo (opcional) | no definir |
+| `TIPO_CAMBIO_BCRA_URL` | Endpoint del BCRA para el tipo de cambio | según `.env.example` |
+| `TIPO_CAMBIO_FALLBACK_ARS` | Valor de respaldo si el BCRA no responde | `1628` en el ejemplo |
 
-> En modo híbrido `DATABASE_URL` debe apuntar a **`localhost:5432`**. El hostname `db` solo
+> En modo híbrido `DATABASE_URL` debe apuntar a **`localhost:<DB_PORT>`**. El hostname `db` solo
 > resuelve dentro de la red de Compose.
 >
-> El BFF **no arranca** sin `DATABASE_URL` y `JWT_SECRET`. Además, `apps/bff/.env.example` lista
-> `RABBITMQ_URL`, pero **ningún código la lee**.
-
-> ⚠️ Los archivos `env.development` y `env.production` de la raíz no los carga Vite (falta el punto
-> inicial y están fuera de `apps/frontend`), incluyen `/api` en `VITE_API_URL` y no están cubiertos
-> por `.gitignore`. Deben moverse o eliminarse.
+> El BFF **no arranca** sin `DATABASE_URL` y `JWT_SECRET`. El script `dev` usa
+> `--env-file-if-exists=.env`: el archivo tiene que estar en `apps/bff/.env`, porque ni `tsx` ni
+> Node cargan el `.env` de forma implícita.
 
 ### Verificación rápida
 
@@ -264,11 +317,23 @@ npm run dev --workspace @proyectodacs/bff     # http://localhost:8080
 | `http://localhost:8080/ready` | Readiness (conexión a PostgreSQL) |
 | `http://localhost:8080/docs` | Swagger UI |
 | `http://localhost:5173` | SPA |
-| `http://localhost:15672` | Consola de RabbitMQ (sin uso por código) |
+| `http://localhost:8081` | Consola de administración de Keycloak (si está levantado) |
 
 > No ejecutar un `docker compose up` completo mientras se desarrolla en el host: los servicios
 > `bff` y `frontend` del compose publican los puertos **8090** y **5173** y colisionan con los
 > servidores locales.
+
+### Endpoints del BFF
+
+| Prefijo | Contenido |
+| ------- | --------- |
+| `/api/auth` | Registro, login y `me` (JWT local) |
+| `/api/parcelas` | CRUD, campañas, clima, rotación, recomendación, simulación |
+| `/api/mercado` | Cotizaciones y precios |
+| `/api/alertas` | Alertas climáticas |
+| `/api/reportes` | Informe en PDF |
+| `/health`, `/api/health`, `/ready`, `/api/ready` | Liveness y readiness |
+| `/docs` | Swagger UI |
 
 ---
 
@@ -277,9 +342,9 @@ npm run dev --workspace @proyectodacs/bff     # http://localhost:8080
 | Documento | Contenido |
 | --------- | --------- |
 | [`../README.md`](../README.md) | Visión del monorepo y puesta en marcha |
-| [`../apps/frontend/README.md`](../apps/frontend/README.md) | Detalle del workspace frontend (⚠️ todavía menciona el subpath `/dacshowcase/`, que ya no existe) |
-| [`definicion-mvp.md`](./definicion-mvp.md) | Definición del MVP: APIs, requisitos y US-01…US-05 |
+| [`../apps/frontend/README.md`](../apps/frontend/README.md) | Detalle del workspace frontend |
+| [`definicion-mvp.md`](./definicion-mvp.md) | Definición funcional del MVP: APIs, requisitos e historias de usuario |
 | [`arquitectura.md`](./arquitectura.md) | Componentes, flujo de una request y estructura |
-| [`decisiones.md`](./decisiones.md) | Registro D1–D6 y estado de implementación al 2026-11-09 |
+| [`decisiones.md`](./decisiones.md) | Registro D1–D7 y estado de implementación |
 | [`../odd/tasks/`](../odd/tasks/) | Fichas de trabajo por rama/tarea |
 | `punto-de-partida.md` | *Este documento* — estado y próximo paso |
