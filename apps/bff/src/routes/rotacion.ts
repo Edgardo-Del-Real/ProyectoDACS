@@ -1,12 +1,10 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { prisma } from '../db.js';
-import { buscarParcelaConAcceso } from '../services/acceso-parcela.js';
 import {
-  aRegistrosCampania,
   obtenerCatalogoRotacion,
   obtenerPlanRotacion,
   responderErrorAgro,
 } from '../clients/agro.js';
+import { obtenerContextoRotacion, responderErrorParcelas } from '../clients/parcelas.js';
 
 /**
  * Límites del horizonte del plan. Mismos valores que el servicio agro
@@ -111,23 +109,19 @@ export const rotacionRoutes: FastifyPluginAsync = async (app) => {
       }
 
       try {
-        // Se filtra por dueño o técnico extensionista asociado: si la parcela existe pero es
-        // de otro usuario se responde 404, igual que el resto del BFF. Un 403
-        // confirmaría que el ID existe y habilitaría enumeración.
-        const parcela = await buscarParcelaConAcceso(parcelaId, userId, request.user.rol);
+        // El servicio parcelas filtra por dueño o técnico extensionista asociado: si la parcela existe
+        // pero es de otro usuario se responde 404, igual que el resto del BFF. Un 403 confirmaría
+        // que el ID existe y habilitaría enumeración. Devuelve también el historial de campañas
+        // (el servicio parcelas es dueño de CampaniaCultivo) que se le pasa al servicio agro.
+        const contexto = await obtenerContextoRotacion(parcelaId, userId, request.user.rol);
 
-        if (!parcela) {
+        if (!contexto) {
           return reply.code(404).send({ error: 'Parcela no encontrada' });
         }
-
-        // El BFF es dueño de CampaniaCultivo: lee el historial y se lo pasa al servicio agro.
-        const registros = await prisma.campaniaCultivo.findMany({
-          where: { parcelaId },
-          select: { campania: true, cultivo: true, createdAt: true },
-        });
+        const { parcela, registros } = contexto;
 
         const plan = await obtenerPlanRotacion({
-          registros: aRegistrosCampania(registros),
+          registros,
           anios: horizonteAnios,
           excluir: cultivosExcluidos,
         });
@@ -139,7 +133,7 @@ export const rotacionRoutes: FastifyPluginAsync = async (app) => {
         };
       } catch (error) {
         request.log.error({ err: error, parcelaId }, 'Error al obtener el plan de rotación');
-        const respondido = responderErrorAgro(reply, error);
+        const respondido = responderErrorParcelas(reply, error) ?? responderErrorAgro(reply, error);
         if (respondido) return respondido;
         return reply.code(500).send({ error: 'Error al obtener el plan de rotación' });
       }

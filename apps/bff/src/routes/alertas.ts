@@ -1,5 +1,4 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { prisma } from '../db.js';
 import {
   enviarTestEmail,
   listarAlertas,
@@ -8,6 +7,7 @@ import {
   responderErrorAgro,
   verificarAlertas,
 } from '../clients/agro.js';
+import { obtenerParcelaPropia, obtenerUsuario, responderErrorParcelas } from '../clients/parcelas.js';
 
 const errorSchema = {
   type: 'object',
@@ -58,7 +58,7 @@ export const alertasRoutes: FastifyPluginAsync = async (app) => {
         return await listarAlertas(userId, { parcelaId, soloNoLeidas });
       } catch (error) {
         request.log.error({ err: error }, 'Error al listar alertas del usuario');
-        const respondido = responderErrorAgro(reply, error);
+        const respondido = responderErrorParcelas(reply, error) ?? responderErrorAgro(reply, error);
         if (respondido) return respondido;
         return reply.code(500).send({ error: 'Error al obtener las alertas registradas' });
       }
@@ -101,10 +101,8 @@ export const alertasRoutes: FastifyPluginAsync = async (app) => {
 
       try {
         if (parcelaId) {
-          const parcela = await prisma.parcela.findFirst({
-            where: { id: parcelaId, userId },
-            select: { id: true },
-          });
+          // Solo el dueño puede verificar una parcela puntual (el servicio parcelas lo valida).
+          const parcela = await obtenerParcelaPropia(parcelaId, userId);
           if (!parcela) {
             return reply.code(404).send({ error: 'Parcela no encontrada' });
           }
@@ -113,7 +111,7 @@ export const alertasRoutes: FastifyPluginAsync = async (app) => {
         return await verificarAlertas({ userId, parcelaId });
       } catch (error) {
         request.log.error({ err: error }, 'Error al ejecutar verificación de alertas');
-        const respondido = responderErrorAgro(reply, error);
+        const respondido = responderErrorParcelas(reply, error) ?? responderErrorAgro(reply, error);
         if (respondido) return respondido;
         return reply.code(500).send({ error: 'Error al verificar las alertas climáticas' });
       }
@@ -161,7 +159,7 @@ export const alertasRoutes: FastifyPluginAsync = async (app) => {
         return await marcarAlertaLeida(alertaId, { userId, leida });
       } catch (error) {
         request.log.error({ err: error, alertaId }, 'Error al actualizar estado de alerta');
-        const respondido = responderErrorAgro(reply, error);
+        const respondido = responderErrorParcelas(reply, error) ?? responderErrorAgro(reply, error);
         if (respondido) return respondido;
         return reply.code(500).send({ error: 'Error al actualizar la alerta' });
       }
@@ -190,20 +188,17 @@ export const alertasRoutes: FastifyPluginAsync = async (app) => {
       const userId = request.user.id;
 
       try {
-        const usuario = await prisma.usuario.findUnique({
-          where: { id: userId },
-          select: { email: true, nombre: true },
-        });
+        const usuario = await obtenerUsuario(userId);
 
         if (!usuario) {
           return reply.code(404).send({ error: 'Usuario no encontrado' });
         }
 
-        // El BFF es dueño de Usuario: pasa el destinatario al servicio agro, que envía el correo.
+        // El servicio parcelas es dueño de Usuario: el BFF pasa el destinatario al servicio agro, que envía el correo.
         return await enviarTestEmail({ email: usuario.email, nombre: usuario.nombre });
       } catch (error) {
         request.log.error({ err: error }, 'Error al enviar correo de prueba vía Nodemailer');
-        const respondido = responderErrorAgro(reply, error);
+        const respondido = responderErrorParcelas(reply, error) ?? responderErrorAgro(reply, error);
         if (respondido) return respondido;
         return reply.code(500).send({
           error: 'No se pudo enviar el correo de prueba. Verifique la configuración del servidor de correo.',
@@ -243,7 +238,7 @@ export const alertasRoutes: FastifyPluginAsync = async (app) => {
         return await reenviarEmailAlerta(alertaId, { userId });
       } catch (error) {
         request.log.error({ err: error, alertaId }, 'Error al reenviar correo de alerta');
-        const respondido = responderErrorAgro(reply, error);
+        const respondido = responderErrorParcelas(reply, error) ?? responderErrorAgro(reply, error);
         if (respondido) return respondido;
         return reply.code(500).send({
           error: 'No se pudo reenviar la notificación por correo. Verifique la configuración del servidor de correo.',

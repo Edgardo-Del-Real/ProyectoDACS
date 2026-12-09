@@ -11,6 +11,16 @@ import {
   type VerificacionParcelaResultado,
 } from './alertas.js';
 import type { PronosticoDia } from '../openmeteo.js';
+import type { ParcelasClient } from '../../clients/parcelas.js';
+
+/** Cliente del servicio parcelas con respuestas fijas: los tests no usan la red. */
+const parcelasFake = (overrides: Partial<ParcelasClient> = {}): ParcelasClient => ({
+  obtenerParcela: async () => null,
+  listarParcelaIds: async () => [],
+  obtenerParcelasPorIds: async () => [],
+  obtenerUsuario: async () => null,
+  ...overrides,
+});
 
 const crearPronosticoBase = (overrides?: Partial<PronosticoDia>[]): PronosticoDia[] => {
   const base: PronosticoDia[] = [
@@ -315,20 +325,23 @@ describe('verificarAlertasDeParcela — Concurrencia y reclamo atómico (Bloquea
     const emailsEnviados: EmailAlertaPayload[] = [];
 
     // Mock atómico de la base de datos simulando PostgreSQL
-    const mockDb = {
-      parcela: {
-        findUnique: async () => ({
+    const parcelas = parcelasFake({
+      obtenerParcela: async () => ({
+        parcela: {
           id: 'parcela-10',
           nombre: 'Campo Concurrente',
           userId: 'user-1',
           hectareas: 100,
-          usuario: {
-            id: 'user-1',
-            email: 'productor@test.com',
-            nombre: 'Productor Test',
-          },
-        }),
-      },
+          poligono: null,
+        },
+        usuario: {
+          id: 'user-1',
+          email: 'productor@test.com',
+          nombre: 'Productor Test',
+        },
+      }),
+    });
+    const mockDb = {
       alerta: {
         findMany: async () => [],
         upsert: async () => ({
@@ -387,11 +400,13 @@ describe('verificarAlertasDeParcela — Concurrencia y reclamo atómico (Bloquea
         pronosticoPreCargado,
         sender: senderMock,
         db: mockDb,
+        parcelas,
       }),
       verificarAlertasDeParcela('parcela-10', {
         pronosticoPreCargado,
         sender: senderMock,
         db: mockDb,
+        parcelas,
       }),
     ]);
 
@@ -501,20 +516,23 @@ describe('Contador de intentos de envío y backoff ante fallas de SMTP (Mejora 5
       createdAt: new Date(),
     };
 
-    const mockDb = {
-      parcela: {
-        findUnique: async () => ({
+    const parcelas = parcelasFake({
+      obtenerParcela: async () => ({
+        parcela: {
           id: 'parcela-smtp',
           nombre: 'Parcela SMTP',
           userId: 'user-1',
           hectareas: 50,
-          usuario: {
-            id: 'user-1',
-            email: 'productor@test.com',
-            nombre: 'Productor Test',
-          },
-        }),
-      },
+          poligono: null,
+        },
+        usuario: {
+          id: 'user-1',
+          email: 'productor@test.com',
+          nombre: 'Productor Test',
+        },
+      }),
+    });
+    const mockDb = {
       alerta: {
         findMany: async () => [],
         upsert: async () => alertaEnDb,
@@ -542,6 +560,7 @@ describe('Contador de intentos de envío y backoff ante fallas de SMTP (Mejora 5
       pronosticoPreCargado,
       sender: senderFalla,
       db: mockDb,
+      parcelas,
     });
 
     assert.equal(intentosLlamadosSender, 1);
@@ -555,6 +574,7 @@ describe('Contador de intentos de envío y backoff ante fallas de SMTP (Mejora 5
       pronosticoPreCargado,
       sender: senderFalla,
       db: mockDb,
+      parcelas,
     });
 
     // No debe haber llamado a sender nuevamente gracias al backoff
@@ -597,11 +617,7 @@ describe('Barrida programada — Flag de en ejecución y límite de concurrencia
     let maxConcurrenciaMedida = 0;
     const parcelasMock = Array.from({ length: 8 }, (_, i) => ({ id: `p-${i + 1}` }));
 
-    const mockDb = {
-      parcela: {
-        findMany: async () => parcelasMock,
-      },
-    };
+    const parcelas = parcelasFake({ listarParcelaIds: async () => parcelasMock });
 
     const verificadorMock = async (_id: string): Promise<VerificacionParcelaResultado | null> => {
       concurrenciaActual++;
@@ -620,13 +636,13 @@ describe('Barrida programada — Flag de en ejecución y límite de concurrencia
 
     // Lanzar primera barrida y una segunda concurrente inmediatamente
     const promesaBarrida1 = ejecutarBarridaProgramadaAlertas({
-      db: mockDb,
+      parcelas,
       limiteConcurrencia: 3,
       verificador: verificadorMock,
     });
 
     const promesaBarrida2 = ejecutarBarridaProgramadaAlertas({
-      db: mockDb,
+      parcelas,
       limiteConcurrencia: 3,
       verificador: verificadorMock,
     });

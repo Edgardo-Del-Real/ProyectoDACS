@@ -1,16 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  KEYCLOAK_MANAGED_PASSWORD_HASH,
   buildKeycloakIssuer,
   buildKeycloakJwksUrl,
   extractIdentityFromKeycloakClaims,
   getKeycloakConfig,
   resolveRoleFromKeycloakClaims,
-  syncKeycloakUser,
-  type SyncedUsuario,
   type KeycloakConfig,
-  type UsuarioSyncRepository,
 } from './keycloak.js';
 
 const sampleConfig: KeycloakConfig = {
@@ -91,119 +87,5 @@ describe('services/keycloak — Resolución de roles e identidad', () => {
 
   it('lanza error si el token no trae el claim email', () => {
     assert.throws(() => extractIdentityFromKeycloakClaims({ sub: 'kc-empty' }), /email/);
-  });
-});
-
-describe('services/keycloak — Sincronización JIT de Usuario en Prisma', () => {
-  it('crea el usuario local con hash centinela si todavía no existe', async () => {
-    let createdPayload: unknown = null;
-    const repo: UsuarioSyncRepository = {
-      findUnique: async () => null,
-      create: async (args) => {
-        createdPayload = args.data;
-        return { id: 'usr-nuevo-1', ...args.data };
-      },
-      update: async () => {
-        throw new Error('No debería llamar a update');
-      },
-    };
-
-    const user = await syncKeycloakUser(
-      {
-        sub: 'kc-sub-1',
-        email: 'nuevo@dacs.com',
-        name: 'Productor Nuevo',
-        realm_access: { roles: ['AGRICULTOR'] },
-      },
-      sampleConfig,
-      repo,
-    );
-
-    assert.equal(user.id, 'usr-nuevo-1');
-    assert.equal(user.rol, 'AGRICULTOR');
-    assert.deepEqual(createdPayload, {
-      email: 'nuevo@dacs.com',
-      passwordHash: KEYCLOAK_MANAGED_PASSWORD_HASH,
-      nombre: 'Productor Nuevo',
-      rol: 'AGRICULTOR',
-    });
-  });
-
-  it('actualiza el rol o nombre del usuario existente si cambió en Keycloak', async () => {
-    const existing: SyncedUsuario = {
-      id: 'usr-1',
-      email: 'tecnico@dacs.com',
-      nombre: 'Nombre Viejo',
-      rol: 'AGRICULTOR',
-      passwordHash: KEYCLOAK_MANAGED_PASSWORD_HASH,
-    };
-    let updatedData: unknown = null;
-
-    const repo: UsuarioSyncRepository = {
-      findUnique: async () => existing,
-      create: async () => {
-        throw new Error('No debería llamar a create');
-      },
-      update: async (args) => {
-        updatedData = args.data;
-        return {
-          ...existing,
-          nombre: args.data.nombre ?? existing.nombre,
-          rol: args.data.rol ?? existing.rol,
-        };
-      },
-    };
-
-    const user = await syncKeycloakUser(
-      {
-        sub: 'kc-sub-2',
-        email: 'tecnico@dacs.com',
-        name: 'Ing. María',
-        realm_access: { roles: ['TECNICO'] },
-      },
-      sampleConfig,
-      repo,
-    );
-
-    assert.equal(user.rol, 'TECNICO');
-    assert.equal(user.nombre, 'Ing. María');
-    assert.deepEqual(updatedData, { rol: 'TECNICO', nombre: 'Ing. María' });
-  });
-
-  it('devuelve el usuario existente sin escribir en DB si rol y nombre ya coinciden', async () => {
-    const existing: SyncedUsuario = {
-      id: 'usr-2',
-      email: 'ok@dacs.com',
-      nombre: 'Juan',
-      rol: 'AGRICULTOR',
-      passwordHash: KEYCLOAK_MANAGED_PASSWORD_HASH,
-    };
-    const repo: UsuarioSyncRepository = {
-      findUnique: async () => existing,
-      create: async () => {
-        throw new Error('No debería llamar a create');
-      },
-      update: async () => {
-        throw new Error('No debería llamar a update');
-      },
-    };
-
-    const user = await syncKeycloakUser(
-      {
-        sub: 'kc-sub-3',
-        email: 'ok@dacs.com',
-        name: 'Juan',
-        realm_access: { roles: ['AGRICULTOR'] },
-      },
-      sampleConfig,
-      repo,
-    );
-
-    assert.deepEqual(user, {
-      id: existing.id,
-      email: existing.email,
-      nombre: existing.nombre,
-      rol: existing.rol,
-    });
   });
 });

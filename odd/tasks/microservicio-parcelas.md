@@ -17,7 +17,7 @@
 | ID | Specs | Route | Status | Evidence |
 | -- | ----- | ----- | ------ | -------- |
 | T1 | S1 | delegated (context backstop) | done | 138 cases in `parcelas-auth.contract.test.ts`; contract suite 184/184 x2 |
-| T2 | S2, S3, S4, S5 | delegated (context backstop) | pending | |
+| T2 | S2, S3, S4, S5 | delegated (context backstop) | done | see L5 |
 | T3 | S6 | inline | pending | compose, CI, docs |
 
 Risk: item 2 (auth, credentials, ownership checks), item 1 (table ownership change, no data change), item 4 (agro worker now depends on another service).
@@ -28,3 +28,5 @@ Risk: item 2 (auth, credentials, ownership checks), item 1 (table ownership chan
 - **L2** (2026-12-09, user, verbatim) — "Metele con el A" — approving: contract tests first; `services/parcelas` owning `Usuario`, `Parcela`, `CampaniaCultivo`, `AsociacionProductor`; agro worker asks parcelas instead of reading the DB; reportes stays in the BFF as composition; no schema move; option A = BFF keeps validating tokens (local JWT + Keycloak JWKS) and signing the local JWT, the service only stores users (bcrypt check, create, Keycloak JIT sync).
 - **L3** (2026-12-09) — T1: 138 snapshot cases (parcelas 59, auth 31 incl. Keycloak-active and `AUTH_ALLOW_LOCAL_JWT`, reportes 48). JWTs verified then normalized to `<jwt>`, bcrypt hashes to `<bcrypt>`, PDFs by headers + drawn text; every write snapshots resulting rows. Not covered: real Keycloak JWKS verification (needs network).
 - **L4** — Advisory (pre-existing, not fixed): `PUT /api/parcelas/:id/campanias/:id` with no body at all answers 500 in the monolith.
+- **L5** (2026-12-09) — T2 by one bounded writer. Parent spot check: snapshots unchanged, BFF 235/235, parcelas 25/25, no BFF/agro reads of the owned tables. Independent verifier (item 2 security, item 1, item 4): S2-S5 pass, no blockers. Login: BFF calls `POST /usuarios/verificar-credenciales` and signs; Keycloak: BFF verifies, service runs the DB half of the JIT sync; ownership checks run in the service with the BFF-supplied user; agro uses `/internos/parcelas*` (BFF never calls them).
+- **L6** — Advisories (by design of option A, document in T3): the parcelas service has no auth of its own and trusts the internal network, the `userId` it receives and the `rol` sent to `/usuarios/sincronizar-keycloak`. If parcelas is down the BFF answers 502.

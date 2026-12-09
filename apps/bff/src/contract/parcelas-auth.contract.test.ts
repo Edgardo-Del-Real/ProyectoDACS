@@ -7,9 +7,12 @@
  * were recorded against the monolith and must not change.
  *
  * Full path under test: the real BFF plugins (`setupAuth` with a real HS256 secret, so 401s and
- * tokens are the production ones) and routes -> in-memory Prisma delegates. The informe routes also
- * reach the agro service (booted in-process on a random local port, in-memory crop catalog) and the
- * mercado service (faked through `fetch`). The clock is frozen: no external network, no database.
+ * tokens are the production ones) and routes -> real HTTP -> the parcelas service (services/parcelas,
+ * booted in-process on a random local port) -> in-memory Prisma delegates patched on the service's
+ * own client. The informe routes also reach the agro service (booted in-process on a random local
+ * port, in-memory crop catalog and cached forecast) and the mercado service (faked through
+ * `fetch`). The BFF client has no model patched: any direct table access from the BFF would hit
+ * the real database client and fail loudly. The clock is frozen: no external network, no database.
  *
  * Volatile values are normalized, never snapshotted: JWTs are verified against the test secret
  * (claims asserted) and replaced by `<jwt>`; bcrypt hashes are verified with `bcrypt.compare` and
@@ -22,22 +25,23 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import bcrypt from 'bcryptjs';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { prisma } from '../db.js';
 import { setupAuth } from '../plugins/auth.js';
 import { authRoutes } from '../routes/auth.js';
 import { parcelasRoutes } from '../routes/parcelas.js';
 import { reportesRoutes } from '../routes/reportes.js';
 
-// The agro service is another workspace: load it at runtime (tsx) so the BFF build does not
+// The services are other workspaces: load them at runtime (tsx) so the BFF build does not
 // compile files outside its rootDir.
-const SERVICE_SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../services/agro/src');
-const loadService = <T>(file: string): Promise<T> =>
-  import(pathToFileURL(resolve(SERVICE_SRC, file)).href) as Promise<T>;
+const SERVICES_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../services');
+const loadFrom = <T>(service: 'agro' | 'parcelas', file: string): Promise<T> =>
+  import(pathToFileURL(resolve(SERVICES_DIR, service, 'src', file)).href) as Promise<T>;
 
 interface ServiceModules {
   buildApp: (opts: { logger: boolean }) => Promise<FastifyInstance>;
   prisma: unknown;
 }
+
+let parcelasService: ServiceModules;
 
 const NOW = new Date('2026-12-09T12:00:00.000Z');
 const HOUR_MS = 60 * 60 * 1000;
@@ -282,22 +286,30 @@ function cultivoDelegate() {
   };
 }
 
-const BFF_FAKES: Record<string, () => Record<string, unknown>> = {
+// The parcelas service owns these tables.
+const PARCELAS_FAKES: Record<string, () => Record<string, unknown>> = {
   usuario: () => delegate('usuario', { rol: 'AGRICULTOR' }),
   parcela: () => delegate('parcela'),
   asociacionProductor: () => delegate('asociacionProductor'),
   campaniaCultivo: () => delegate('campaniaCultivo'),
 };
-// The agro service only needs the crop catalog for POST /rotacion/plan; any other model it
-// touched would hit the real database client and fail loudly.
-const SERVICE_FAKES: Record<string, () => Record<string, unknown>> = { cultivo: cultivoDelegate };
+// The agro service only needs the crop catalog (POST /rotacion/plan) and the cached forecast
+// (GET /clima/:parcelaId/cache); any other model it touched would hit the real database client and
+// fail loudly.
+const AGRO_FAKES: Record<string, () => Record<string, unknown>> = {
+  cultivo: cultivoDelegate,
+  pronosticoClima: () => ({
+    findUnique: async (args: { where: { parcelaId: string } }) =>
+      store.pronosticoClima.find((p) => p.parcelaId === args.where.parcelaId) ?? null,
+  }),
+};
 
 const originals: Array<{ target: Record<string, unknown>; orig: Record<string, unknown> }> = [];
 
-function installFakePrisma(serviceClient: unknown): void {
+function installFakePrisma(parcelasClient: unknown, agroClient: unknown): void {
   const clients: Array<[unknown, Record<string, () => Record<string, unknown>>]> = [
-    [prisma, BFF_FAKES],
-    [serviceClient, SERVICE_FAKES],
+    [parcelasClient, PARCELAS_FAKES],
+    [agroClient, AGRO_FAKES],
   ];
   for (const [client, fakes] of clients) {
     for (const [model, make] of Object.entries(fakes)) {
@@ -315,8 +327,8 @@ function restorePrisma(): void {
 }
 
 // ---------------------------------------------------------------------------
-// Fake network: the mercado service and the Keycloak JWKS. BFF -> agro calls go through to the
-// real local service. Anything else fails loudly.
+// Fake network: the mercado service and the Keycloak JWKS. BFF -> agro and BFF -> parcelas calls
+// go through to the real local services. Anything else fails loudly.
 // ---------------------------------------------------------------------------
 
 const originalFetch = globalThis.fetch;
@@ -329,6 +341,7 @@ function json(body: unknown, status = 200): Response {
 function installFakeFetch(): void {
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(input instanceof Request ? input.url : input));
+    if (url.origin === process.env.PARCELAS_SERVICE_URL) return originalFetch(input, init);
     if (url.origin === process.env.AGRO_SERVICE_URL) {
       if (flags.agroDown) throw new TypeError('fetch failed');
       return originalFetch(input, init);
@@ -376,6 +389,7 @@ const VARIANT_ENV: Record<Variant, Record<string, string>> = {
 const ENV_KEYS = ['JWT_SECRET', 'KEYCLOAK_URL', 'KEYCLOAK_REALM', 'AUTH_ALLOW_LOCAL_JWT', 'KEYCLOAK_CLIENT_ID', 'KEYCLOAK_INTERNAL_URL'];
 const originalEnv: Record<string, string | undefined> = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
 const originalAgroUrl = process.env.AGRO_SERVICE_URL;
+const originalParcelasUrl = process.env.PARCELAS_SERVICE_URL;
 const originalMercadoUrl = process.env.MERCADO_SERVICE_URL;
 
 function setVariantEnv(variant: Variant): void {
@@ -670,19 +684,28 @@ function pdfTexts(raw: Buffer): string[] {
 describe('Contract: parcelas, auth and reportes routes', () => {
   const apps = {} as Record<Variant, FastifyInstance>;
   let serviceApp: FastifyInstance;
+  let parcelasApp: FastifyInstance;
   let service: ServiceModules;
   let tokens: Record<TokenName, string>;
 
   before(async () => {
-    const [app, db] = await Promise.all([
-      loadService<Pick<ServiceModules, 'buildApp'>>('app.ts'),
-      loadService<Pick<ServiceModules, 'prisma'>>('db.ts'),
+    const [app, db, parcelasApi, parcelasDb] = await Promise.all([
+      loadFrom<Pick<ServiceModules, 'buildApp'>>('agro', 'app.ts'),
+      loadFrom<Pick<ServiceModules, 'prisma'>>('agro', 'db.ts'),
+      loadFrom<Pick<ServiceModules, 'buildApp'>>('parcelas', 'app.ts'),
+      loadFrom<Pick<ServiceModules, 'prisma'>>('parcelas', 'db.ts'),
     ]);
     service = { buildApp: app.buildApp, prisma: db.prisma };
+    parcelasService = { buildApp: parcelasApi.buildApp, prisma: parcelasDb.prisma };
     passwordHash = await bcrypt.hash(PASSWORD, 4);
     mock.timers.enable({ apis: ['Date'], now: NOW });
     process.env.MERCADO_SERVICE_URL = MERCADO_URL;
-    installFakePrisma(service.prisma);
+    installFakePrisma(parcelasService.prisma, service.prisma);
+    parcelasApp = await parcelasService.buildApp({ logger: false });
+    await parcelasApp.listen({ port: 0, host: '127.0.0.1' });
+    const parcelasAddress = parcelasApp.server.address();
+    if (!parcelasAddress || typeof parcelasAddress === 'string') throw new Error('Parcelas service did not bind a TCP port');
+    process.env.PARCELAS_SERVICE_URL = `http://127.0.0.1:${parcelasAddress.port}`;
     serviceApp = await service.buildApp({ logger: false });
     await serviceApp.listen({ port: 0, host: '127.0.0.1' });
     const address = serviceApp.server.address();
@@ -708,6 +731,7 @@ describe('Contract: parcelas, auth and reportes routes', () => {
   after(async () => {
     for (const app of Object.values(apps)) await app.close();
     await serviceApp.close();
+    await parcelasApp.close();
     restorePrisma();
     globalThis.fetch = originalFetch;
     for (const [k, v] of Object.entries(originalEnv)) {
@@ -716,6 +740,8 @@ describe('Contract: parcelas, auth and reportes routes', () => {
     }
     if (originalAgroUrl === undefined) delete process.env.AGRO_SERVICE_URL;
     else process.env.AGRO_SERVICE_URL = originalAgroUrl;
+    if (originalParcelasUrl === undefined) delete process.env.PARCELAS_SERVICE_URL;
+    else process.env.PARCELAS_SERVICE_URL = originalParcelasUrl;
     if (originalMercadoUrl === undefined) delete process.env.MERCADO_SERVICE_URL;
     else process.env.MERCADO_SERVICE_URL = originalMercadoUrl;
     mock.timers.reset();

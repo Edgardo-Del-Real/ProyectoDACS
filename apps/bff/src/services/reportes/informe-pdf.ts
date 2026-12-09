@@ -1,9 +1,9 @@
 import * as turf from '@turf/turf';
 import type { Polygon } from 'geojson';
-import { prisma } from '../../db.js';
 import { obtenerParametroEconomico, obtenerPreciosRecientes } from '../../clients/mercado.js';
 import type { PlanRotacionResponse } from '@proyectodacs/contratos';
-import { aRegistrosCampania, obtenerPlanRotacion } from '../../clients/agro.js';
+import { obtenerPlanRotacion, obtenerPronosticoCacheado } from '../../clients/agro.js';
+import { obtenerDatosInforme } from '../../clients/parcelas.js';
 import { PdfDocumentBuilder, sanitizePdfText } from './pdf-builder.js';
 
 export { sanitizePdfText, PdfDocumentBuilder };
@@ -88,47 +88,6 @@ export interface DatosInformeCompleto {
   proyeccion: ProyeccionEconomicaInforme;
 }
 
-import {
-  evaluarAccesoParcela,
-  buscarParcelaConAcceso,
-  type EvaluacionAcceso,
-} from '../acceso-parcela.js';
-
-export { evaluarAccesoParcela, buscarParcelaConAcceso, type EvaluacionAcceso };
-
-export type ResultadoPermisoInforme =
-  | { permitida: true; parcela: { id: string; userId: string; nombre: string | null; hectareas: number } }
-  | { permitida: false; motivo: 'NOT_FOUND'; error: string };
-
-/**
- * Valida la autorización para consultar y descargar el informe de una parcela (US-11 CA 3):
- * - Anti-enumeración: responde siempre 404 Not Found si la parcela no existe o no tiene permisos.
- */
-export async function verificarPermisoInforme(
-  usuario: SolicitanteInforme,
-  parcelaId: string,
-): Promise<ResultadoPermisoInforme> {
-  const parcela = await buscarParcelaConAcceso(parcelaId, usuario.id, usuario.rol);
-
-  if (!parcela) {
-    return {
-      permitida: false,
-      motivo: 'NOT_FOUND',
-      error: 'Parcela no encontrada',
-    };
-  }
-
-  return {
-    permitida: true,
-    parcela: {
-      id: parcela.id,
-      userId: parcela.userId,
-      nombre: parcela.nombre,
-      hectareas: parcela.hectareas,
-    },
-  };
-}
-
 /**
  * Rendimientos promedios de referencia en la región pampeana argentina (tn/ha)
  * según estadísticas del INTA / Secretaría de Agricultura.
@@ -167,32 +126,22 @@ export async function recopilarDatosInforme(
   usuario: SolicitanteInforme,
   parcelaId: string,
 ): Promise<DatosInformeCompleto> {
-  const parcela = await prisma.parcela.findUnique({
-    where: { id: parcelaId },
-    include: {
-      usuario: {
-        select: {
-          id: true,
-          nombre: true,
-          email: true,
-          rol: true,
-        },
-      },
-      pronostico: true,
-      campanias: {
-        orderBy: { campania: 'desc' },
-      },
-    },
-  });
+  // El servicio parcelas (dueño de Parcela, Usuario y CampaniaCultivo) valida el acceso del
+  // solicitante (dueño o técnico asociado) y devuelve parcela, productor y campañas.
+  const datosParcela = await obtenerDatosInforme(parcelaId, usuario.id, usuario.rol);
 
-  if (!parcela) {
+  if (!datosParcela) {
     throw new Error('Parcela no encontrada');
   }
+  const { parcela, usuario: productor, campanias } = datosParcela;
+
+  // El pronóstico cacheado es del servicio agro (dueño de PronosticoClima).
+  const pronostico = await obtenerPronosticoCacheado(parcelaId);
 
   // 1. Centroide de la parcela con Turf
   let centroide: [number, number] | null;
   try {
-    const polygonFeature = turf.polygon((parcela.poligono as unknown as Polygon).coordinates);
+    const polygonFeature = turf.polygon((parcela.poligono as Polygon).coordinates);
     const centerPoint = turf.centroid(polygonFeature);
     centroide = [
       Number(centerPoint.geometry.coordinates[1].toFixed(5)), // latitud
@@ -205,7 +154,7 @@ export async function recopilarDatosInforme(
   // 2. Plan de rotación y cultivo sugerido para la próxima campaña
   // El plan lo calcula el servicio agro con las campañas de la parcela (que el BFF ya leyó).
   let planRotacion = await obtenerPlanRotacion({
-    registros: aRegistrosCampania(parcela.campanias),
+    registros: campanias,
     anios: 4,
   });
 
@@ -299,7 +248,7 @@ export async function recopilarDatosInforme(
   };
 
   // 3. Clima considerado (Open-Meteo cacheado)
-  const datosClima = (parcela.pronostico?.datos as unknown as {
+  const datosClima = (pronostico?.datos as unknown as {
     fecha: string;
     tempMax: number;
     tempMin: number;
@@ -418,12 +367,12 @@ export async function recopilarDatosInforme(
       nombre: parcela.nombre ?? 'Lote Agrícola sin nombre',
       hectareas: parcela.hectareas,
       coordenadasCentroide: centroide,
-      createdAt: parcela.createdAt.toISOString().split('T')[0],
+      createdAt: parcela.createdAt.split('T')[0],
     },
     productor: {
-      id: parcela.usuario.id,
-      nombre: parcela.usuario.nombre || parcela.usuario.email.split('@')[0],
-      email: parcela.usuario.email,
+      id: productor.id,
+      nombre: productor.nombre || productor.email.split('@')[0],
+      email: productor.email,
     },
     tecnico: {
       id: usuario.id,

@@ -5,10 +5,12 @@
  * extraction of the mercado service cannot change them silently. The snapshots were recorded
  * against the monolith (commit 605849a) and must not change.
  *
- * Full path under test: BFF routes -> real HTTP -> mercado service (services/mercado) and agro
- * service (services/agro, which owns the crop catalog the simulación reads), each listening on a
- * random local port. Data lives in an in-memory store behind the Prisma delegates of the BFF and
- * of both services' clients and the BCRA call is faked: no external network, no database.
+ * Full path under test: BFF routes -> real HTTP -> mercado service (services/mercado), agro
+ * service (services/agro, which owns the crop catalog the simulación reads) and parcelas service
+ * (services/parcelas, which owns the parcela and its campañas), each listening on a random local
+ * port. Data lives in an in-memory store behind the Prisma delegates of each service's own client
+ * (the BFF client has no model patched) and the BCRA call is faked: no external network, no
+ * database.
  *
  * Dates are relative to "today" and normalized before comparing against the snapshot.
  */
@@ -16,14 +18,13 @@ import { after, afterEach, before, beforeEach, describe, it } from 'node:test';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { prisma } from '../db.js';
 import { mercadoRoutes } from '../routes/mercado.js';
 import { simulacionRoutes } from '../routes/simulacion.js';
 
 // The services are other workspaces: load them at runtime (tsx) so the BFF build does not
 // compile files outside its rootDir.
 const SERVICES_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../services');
-const loadFrom = <T>(service: 'mercado' | 'agro', file: string): Promise<T> =>
+const loadFrom = <T>(service: 'mercado' | 'agro' | 'parcelas', file: string): Promise<T> =>
   import(pathToFileURL(resolve(SERVICES_DIR, service, 'src', file)).href) as Promise<T>;
 const loadService = <T>(file: string): Promise<T> => loadFrom<T>('mercado', file);
 
@@ -36,6 +37,7 @@ interface ServiceModules {
 
 let service: ServiceModules;
 let agroService: { buildApp: ServiceModules['buildApp']; prisma: unknown };
+let parcelasService: { buildApp: ServiceModules['buildApp']; prisma: unknown };
 
 async function loadServiceModules(): Promise<ServiceModules> {
   const [agroApp, agroDb] = await Promise.all([
@@ -43,6 +45,11 @@ async function loadServiceModules(): Promise<ServiceModules> {
     loadFrom<Pick<ServiceModules, 'prisma'>>('agro', 'db.ts'),
   ]);
   agroService = { buildApp: agroApp.buildApp, prisma: agroDb.prisma };
+  const [parcelasApp, parcelasDb] = await Promise.all([
+    loadFrom<Pick<ServiceModules, 'buildApp'>>('parcelas', 'app.ts'),
+    loadFrom<Pick<ServiceModules, 'prisma'>>('parcelas', 'db.ts'),
+  ]);
+  parcelasService = { buildApp: parcelasApp.buildApp, prisma: parcelasDb.prisma };
   const [app, db, mercado, tipoCambio] = await Promise.all([
     loadService<Pick<ServiceModules, 'buildApp'>>('app.ts'),
     loadService<Pick<ServiceModules, 'prisma'>>('db.ts'),
@@ -211,7 +218,7 @@ const MODELS = ['precio', 'parcela', 'cultivo', 'parametroEconomico', 'campaniaC
 
 /**
  * Which process owns each model: the mercado service owns prices and economic parameters, the
- * agro service owns the crop catalog, the BFF keeps parcelas and campañas.
+ * agro service owns the crop catalog, the parcelas service owns parcelas and campañas.
  */
 function clientFor(model: (typeof MODELS)[number]): Record<string, Patchable> {
   const owner =
@@ -219,7 +226,7 @@ function clientFor(model: (typeof MODELS)[number]): Record<string, Patchable> {
       ? service.prisma
       : model === 'cultivo'
         ? agroService.prisma
-        : prisma;
+        : parcelasService.prisma;
   return owner as unknown as Record<string, Patchable>;
 }
 
@@ -258,7 +265,8 @@ function installFakeFetch(): void {
     const url = String(input instanceof Request ? input.url : input);
     if (
       url.startsWith(process.env.MERCADO_SERVICE_URL ?? '\u0000') ||
-      url.startsWith(process.env.AGRO_SERVICE_URL ?? '\u0000')
+      url.startsWith(process.env.AGRO_SERVICE_URL ?? '\u0000') ||
+      url.startsWith(process.env.PARCELAS_SERVICE_URL ?? '\u0000')
     ) {
       return originalFetch(input, init);
     }
@@ -331,8 +339,10 @@ describe('Contract: /api/mercado and /api/parcelas/:id/simulacion', () => {
   let app: FastifyInstance;
   let serviceApp: FastifyInstance;
   let agroApp: FastifyInstance;
+  let parcelasApp: FastifyInstance;
   const previousServiceUrl = process.env.MERCADO_SERVICE_URL;
   const previousAgroUrl = process.env.AGRO_SERVICE_URL;
+  const previousParcelasUrl = process.env.PARCELAS_SERVICE_URL;
 
   before(async () => {
     service = await loadServiceModules();
@@ -348,6 +358,11 @@ describe('Contract: /api/mercado and /api/parcelas/:id/simulacion', () => {
     const agroAddress = agroApp.server.address();
     if (!agroAddress || typeof agroAddress === 'string') throw new Error('Agro service did not bind a TCP port');
     process.env.AGRO_SERVICE_URL = `http://127.0.0.1:${agroAddress.port}`;
+    parcelasApp = await parcelasService.buildApp({ logger: false });
+    await parcelasApp.listen({ port: 0, host: '127.0.0.1' });
+    const parcelasAddress = parcelasApp.server.address();
+    if (!parcelasAddress || typeof parcelasAddress === 'string') throw new Error('Parcelas service did not bind a TCP port');
+    process.env.PARCELAS_SERVICE_URL = `http://127.0.0.1:${parcelasAddress.port}`;
     app = await buildApp();
   });
 
@@ -355,12 +370,15 @@ describe('Contract: /api/mercado and /api/parcelas/:id/simulacion', () => {
     await app.close();
     await serviceApp.close();
     await agroApp.close();
+    await parcelasApp.close();
     restorePrisma();
     globalThis.fetch = originalFetch;
     if (previousServiceUrl === undefined) delete process.env.MERCADO_SERVICE_URL;
     else process.env.MERCADO_SERVICE_URL = previousServiceUrl;
     if (previousAgroUrl === undefined) delete process.env.AGRO_SERVICE_URL;
     else process.env.AGRO_SERVICE_URL = previousAgroUrl;
+    if (previousParcelasUrl === undefined) delete process.env.PARCELAS_SERVICE_URL;
+    else process.env.PARCELAS_SERVICE_URL = previousParcelasUrl;
   });
 
   beforeEach(() => {

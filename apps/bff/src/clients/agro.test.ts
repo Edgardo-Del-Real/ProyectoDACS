@@ -8,7 +8,7 @@ import { rotacionRoutes } from '../routes/rotacion.js';
 import {
   AgroServiceError,
   AgroServiceUnavailableError,
-  aRegistrosCampania,
+  obtenerPronosticoCacheado,
   listarAlertas,
   obtenerClima,
   obtenerPlanRotacion,
@@ -70,9 +70,7 @@ describe('agro service client', () => {
     });
 
     await obtenerPlanRotacion({
-      registros: aRegistrosCampania([
-        { campania: '2024/25', cultivo: 'Soja 1ra', createdAt: new Date('2024-10-01T00:00:00Z') },
-      ]),
+      registros: [{ campania: '2024/25', cultivo: 'Soja 1ra', createdAt: '2024-10-01T00:00:00.000Z' }],
       anios: 4,
     });
 
@@ -82,6 +80,22 @@ describe('agro service client', () => {
       registros: [{ campania: '2024/25', cultivo: 'Soja 1ra', createdAt: '2024-10-01T00:00:00.000Z' }],
       anios: 4,
     });
+  });
+
+  it('obtenerPronosticoCacheado reads the cached forecast without asking for a fresh one', async () => {
+    let url = '';
+    fakeFetch((u) => {
+      url = u;
+      return json({ pronostico: { datos: [{ fecha: '2026-12-09' }], fetchedAt: '2026-12-09T00:00:00.000Z' } });
+    });
+
+    const cache = await obtenerPronosticoCacheado('parcela 1');
+
+    assert.equal(url, 'http://agro.test:8083/clima/parcela%201/cache');
+    assert.deepEqual(cache?.datos, [{ fecha: '2026-12-09' }]);
+
+    fakeFetch(() => json({ pronostico: null }));
+    assert.equal(await obtenerPronosticoCacheado('p2'), null);
   });
 
   it('listarAlertas only sends the filters that are set', async () => {

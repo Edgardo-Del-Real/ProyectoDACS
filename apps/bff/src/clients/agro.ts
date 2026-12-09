@@ -15,7 +15,6 @@ import type {
   PlanRotacionResponse,
   RecomendacionInternalRequest,
   ReenviarEmailAlertaInternalRequest,
-  RegistroCampaniaInternal,
   TestEmailInternalRequest,
   VerificarAlertasInternalRequest,
 } from '@proyectodacs/contratos';
@@ -99,6 +98,24 @@ export function obtenerClima(parcelaId: string): Promise<ClimaResponse> {
   return llamar(`/clima/${encodeURIComponent(parcelaId)}`);
 }
 
+/** Cached forecast row (`PronosticoClima`), as the agro service returns it. */
+export interface PronosticoCacheado {
+  datos: unknown;
+  /** ISO timestamp. */
+  fetchedAt: string;
+}
+
+/**
+ * Last forecast cached by the agro service for the parcela, whatever its age (no Open-Meteo call,
+ * no alertas check), or null when there is none. Used by the informe técnico.
+ */
+export async function obtenerPronosticoCacheado(parcelaId: string): Promise<PronosticoCacheado | null> {
+  const { pronostico } = await llamar<{ pronostico: PronosticoCacheado | null }>(
+    `/clima/${encodeURIComponent(parcelaId)}/cache`,
+  );
+  return pronostico;
+}
+
 export function obtenerCatalogoRotacion(): Promise<CatalogoRotacionResponse> {
   return llamar('/rotacion/catalogo');
 }
@@ -106,17 +123,6 @@ export function obtenerCatalogoRotacion(): Promise<CatalogoRotacionResponse> {
 /** Name and botanical family of every crop, ordered by name (used by the simulación). */
 export function obtenerCultivosAgro(): Promise<CultivosAgroResponse> {
   return llamar('/rotacion/cultivos');
-}
-
-/** Campaña rows as the service expects them (the BFF owns `CampaniaCultivo`). */
-export function aRegistrosCampania(
-  filas: Array<{ campania: string; cultivo: string; createdAt: Date }>,
-): RegistroCampaniaInternal[] {
-  return filas.map((f) => ({
-    campania: f.campania,
-    cultivo: f.cultivo,
-    createdAt: f.createdAt.toISOString(),
-  }));
 }
 
 export function obtenerPlanRotacion(payload: PlanRotacionInternalRequest): Promise<PlanRotacionResponse> {

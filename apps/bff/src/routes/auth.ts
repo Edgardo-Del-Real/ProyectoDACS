@@ -1,6 +1,11 @@
 import type { FastifyPluginAsync } from 'fastify';
-import bcrypt from 'bcryptjs';
-import { prisma } from '../db.js';
+import {
+  ParcelasServiceError,
+  crearUsuario,
+  obtenerUsuario,
+  responderErrorParcelas,
+  verificarCredenciales,
+} from '../clients/parcelas.js';
 import { getKeycloakConfig } from '../services/keycloak.js';
 import { isLocalJwtEnabled } from '../plugins/auth.js';
 
@@ -84,47 +89,22 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     async (request, reply) => {
       const { email, password, nombre, rol = 'AGRICULTOR' } = request.body;
 
-      const normalizedEmail = email.toLowerCase().trim();
-
-      // Criterio 2: Validar si el email ya existe
-      const existingUser = await prisma.usuario.findUnique({
-        where: { email: normalizedEmail },
-      });
-
-      if (existingUser) {
-        return reply.code(409).send({
-          error: 'Conflict',
-          message: 'El correo electrónico ya está registrado',
+      // El servicio parcelas normaliza el email, valida duplicados (409), guarda el hash bcrypt y
+      // nunca asigna rol TECNICO (bloqueante seguridad US-11).
+      try {
+        const { body } = await crearUsuario({ email, password, nombre, rol });
+        return reply.code(201).send({
+          message: 'Usuario registrado exitosamente',
+          user: body.user,
         });
+      } catch (error) {
+        if (error instanceof ParcelasServiceError && error.status === 409) {
+          return reply.code(409).send(error.body);
+        }
+        const respondido = responderErrorParcelas(reply, error);
+        if (respondido) return respondido;
+        throw error;
       }
-
-      // Criterio 4: Guardar contraseña con hash bcrypt
-      const passwordHash = await bcrypt.hash(password, 10);
-
-      // Bloqueante seguridad US-11: El registro público nunca permite autoasignarse rol TECNICO.
-      // Las cuentas técnicas son habilitadas administrativamente o sembradas en el seed.
-      const rolFinal = rol === 'COOPERATIVA' ? 'COOPERATIVA' : 'AGRICULTOR';
-
-      const user = await prisma.usuario.create({
-        data: {
-          email: normalizedEmail,
-          passwordHash,
-          nombre: nombre?.trim() || null,
-          rol: rolFinal,
-        },
-        select: {
-          id: true,
-          email: true,
-          nombre: true,
-          rol: true,
-          createdAt: true,
-        },
-      });
-
-      return reply.code(201).send({
-        message: 'Usuario registrado exitosamente',
-        user,
-      });
     }
   );
 
@@ -149,26 +129,19 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     },
     async (request, reply) => {
       const { email, password } = request.body;
-      const normalizedEmail = email.toLowerCase().trim();
 
-      const user = await prisma.usuario.findUnique({
-        where: { email: normalizedEmail },
-      });
-
-      // Criterio 2: Si falla, responder 401 sin indicar cuál de los datos falló
-      if (!user) {
-        return reply.code(401).send({
-          error: 'Unauthorized',
-          message: 'Credenciales inválidas',
-        });
-      }
-
-      const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
-      if (!isPasswordValid) {
-        return reply.code(401).send({
-          error: 'Unauthorized',
-          message: 'Credenciales inválidas',
-        });
+      // El servicio parcelas verifica las credenciales (bcrypt); el BFF firma el token (JWT_SECRET).
+      let user;
+      try {
+        ({ body: { user } } = await verificarCredenciales({ email, password }));
+      } catch (error) {
+        // Criterio 2: si falla, 401 sin indicar cuál de los datos falló
+        if (error instanceof ParcelasServiceError && error.status === 401) {
+          return reply.code(401).send(error.body);
+        }
+        const respondido = responderErrorParcelas(reply, error);
+        if (respondido) return respondido;
+        throw error;
       }
 
       // Criterio 1: Token JWT con expiración
@@ -202,25 +175,22 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
       preHandler: [app.authenticate],
     },
     async (request, reply) => {
-      const user = await prisma.usuario.findUnique({
-        where: { id: request.user.id },
-        select: {
-          id: true,
-          email: true,
-          nombre: true,
-          rol: true,
-          createdAt: true,
-        },
-      });
+      try {
+        const user = await obtenerUsuario(request.user.id);
 
-      if (!user) {
-        return reply.code(404).send({
-          error: 'Not Found',
-          message: 'Usuario no encontrado',
-        });
+        if (!user) {
+          return reply.code(404).send({
+            error: 'Not Found',
+            message: 'Usuario no encontrado',
+          });
+        }
+
+        return reply.code(200).send({ user });
+      } catch (error) {
+        const respondido = responderErrorParcelas(reply, error);
+        if (respondido) return respondido;
+        throw error;
       }
-
-      return reply.code(200).send({ user });
     }
   );
 };

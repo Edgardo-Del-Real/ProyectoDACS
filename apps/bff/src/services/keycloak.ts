@@ -1,8 +1,11 @@
 import { createRemoteJWKSet, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from 'jose';
-import type { RolUsuario } from '@prisma/client';
-import { prisma } from '../db.js';
+import type {
+  RolUsuarioInterno,
+  SincronizarUsuarioKeycloakInternalRequest,
+} from '@proyectodacs/contratos';
+import { ParcelasServiceError, sincronizarUsuarioKeycloakRemoto } from '../clients/parcelas.js';
 
-export const KEYCLOAK_MANAGED_PASSWORD_HASH = 'KEYCLOAK_MANAGED_NO_LOCAL_PASSWORD';
+type RolUsuario = RolUsuarioInterno;
 
 export interface KeycloakConfig {
   url: string;
@@ -32,19 +35,6 @@ export interface AuthenticatedUser {
   rol: RolUsuario;
   nombre?: string | null;
 }
-
-/** Row shape read during JIT sync; `passwordHash` never leaves this module. */
-export interface SyncedUsuario extends AuthenticatedUser {
-  passwordHash: string;
-}
-
-const USUARIO_SYNC_SELECT = {
-  id: true,
-  email: true,
-  nombre: true,
-  rol: true,
-  passwordHash: true,
-} as const;
 
 /**
  * Lee la configuración de Keycloak desde variables de entorno.
@@ -168,83 +158,45 @@ export async function verifyKeycloakAccessToken(
   return payload as KeycloakClaims;
 }
 
-export interface UsuarioSyncRepository {
-  findUnique: (args: {
-    where: { email: string };
-    select: typeof USUARIO_SYNC_SELECT;
-  }) => Promise<SyncedUsuario | null>;
-  create: (args: {
-    data: { email: string; passwordHash: string; nombre: string | null; rol: RolUsuario };
-    select: typeof USUARIO_SYNC_SELECT;
-  }) => Promise<SyncedUsuario>;
-  update: (args: {
-    where: { id: string };
-    data: { nombre?: string | null; rol?: RolUsuario };
-    select: typeof USUARIO_SYNC_SELECT;
-  }) => Promise<SyncedUsuario>;
-}
+/** Raised when a valid token must not be linked to the local account (maps to 403). */
+export class KeycloakAccountLinkError extends Error {}
+
+/** Persists the identity of a verified Keycloak user and returns the stored user. */
+export type SincronizadorUsuario = (
+  identidad: SincronizarUsuarioKeycloakInternalRequest,
+) => Promise<AuthenticatedUser>;
 
 /**
- * Sincronización Just-In-Time (JIT): asegura que el usuario autenticado por Keycloak
- * exista en la tabla `Usuario` de Prisma para mantener integridad referencial con
- * Parcelas, Alertas y Recomendaciones.
+ * Default synchronizer: the parcelas service owns `Usuario`, so the database half of the JIT sync
+ * runs there. The token never leaves the BFF: only the identity extracted from it is sent.
+ */
+const sincronizarEnServicioParcelas: SincronizadorUsuario = async (identidad) => {
+  try {
+    const { body } = await sincronizarUsuarioKeycloakRemoto(identidad);
+    return body.user;
+  } catch (err) {
+    if (err instanceof ParcelasServiceError && err.status === 403) {
+      const message = (err.body as { message?: string } | null)?.message;
+      throw new KeycloakAccountLinkError(message ?? 'No se puede vincular la cuenta local existente.');
+    }
+    throw err;
+  }
+};
+
+/**
+ * Sincronización Just-In-Time (JIT): asegura que el usuario autenticado por Keycloak exista en la
+ * tabla `Usuario` para mantener integridad referencial con Parcelas, Alertas y Recomendaciones.
+ *
+ * El BFF extrae la identidad de los claims ya verificados; el alta / actualización la hace el
+ * servicio parcelas (dueño de `Usuario`), incluida la regla de vinculación de cuentas locales.
  */
 export async function syncKeycloakUser(
   claims: KeycloakClaims,
   config: KeycloakConfig,
-  repo: UsuarioSyncRepository = prisma.usuario,
+  sincronizar: SincronizadorUsuario = sincronizarEnServicioParcelas,
 ): Promise<AuthenticatedUser> {
   const { email, nombre } = extractIdentityFromKeycloakClaims(claims);
   const rol = resolveRoleFromKeycloakClaims(claims, config.clientId);
 
-  let existing = await repo.findUnique({ where: { email }, select: USUARIO_SYNC_SELECT });
-
-  if (!existing) {
-    try {
-      return toAuthenticatedUser(
-        await repo.create({
-          data: { email, passwordHash: KEYCLOAK_MANAGED_PASSWORD_HASH, nombre, rol },
-          select: USUARIO_SYNC_SELECT,
-        }),
-      );
-    } catch (err) {
-      // A parallel request for the same first login won the insert: reuse its row.
-      if (!isUniqueViolation(err)) throw err;
-      existing = await repo.findUnique({ where: { email }, select: USUARIO_SYNC_SELECT });
-      if (!existing) throw err;
-    }
-  }
-
-  // A local (password-based) account may only be taken over by a Keycloak identity that
-  // proved ownership of the email; otherwise anyone could self-register with that address.
-  if (existing.passwordHash !== KEYCLOAK_MANAGED_PASSWORD_HASH && claims.email_verified !== true) {
-    throw new KeycloakAccountLinkError(
-      'El email de la cuenta de Keycloak no está verificado; no se puede vincular la cuenta local existente.',
-    );
-  }
-
-  const needsUpdate = existing.rol !== rol || (nombre !== null && existing.nombre !== nombre);
-
-  if (needsUpdate) {
-    return toAuthenticatedUser(
-      await repo.update({
-        where: { id: existing.id },
-        data: { rol, ...(nombre !== null ? { nombre } : {}) },
-        select: USUARIO_SYNC_SELECT,
-      }),
-    );
-  }
-
-  return toAuthenticatedUser(existing);
-}
-
-/** Raised when a valid token must not be linked to the local account (maps to 403). */
-export class KeycloakAccountLinkError extends Error {}
-
-function isUniqueViolation(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && (err as { code?: unknown }).code === 'P2002';
-}
-
-function toAuthenticatedUser({ id, email, nombre, rol }: SyncedUsuario): AuthenticatedUser {
-  return { id, email, nombre, rol };
+  return sincronizar({ email, nombre, rol, emailVerified: claims.email_verified === true });
 }

@@ -1,13 +1,15 @@
 // Models used by the agro service.
 //
 // Owned (read/write): PronosticoClima, Alerta, Cultivo, ReglaRotacion.
-// Read-only, TEMPORARY COUPLING until step 4 (parcelas + usuarios service): Parcela, Usuario.
-// The service never writes them; the alertas worker and the clima lookup only read them.
+//
+// Parcela and Usuario belong to the parcelas service (services/parcelas): this service does not
+// model them and reads parcelas, owners and emails over HTTP (src/clients/parcelas.ts).
+// `PronosticoClima.parcelaId` and `Alerta.userId / parcelaId` are plain columns here: the database
+// keeps the foreign keys to Parcela and Usuario, this client just does not model the relations.
 //
 // These models MUST stay identical (table and column names) to the ones in
 // apps/bff/prisma/schema.prisma: the BFF still owns the migrations for now (see prisma.config.ts).
-// Relations to models that are not part of this subset (CampaniaCultivo, AsociacionProductor) are
-// omitted on purpose. The client is generated into src/generated so it never overwrites the BFF client.
+// The client is generated into src/generated so it never overwrites the BFF client.
 
 generator client {
   provider               = "prisma-client"
@@ -20,12 +22,6 @@ datasource db {
   provider = "postgresql"
 }
 
-enum RolUsuario {
-  AGRICULTOR
-  COOPERATIVA
-  TECNICO
-}
-
 enum TipoAlerta {
   HELADA
   SEQUIA
@@ -34,42 +30,12 @@ enum TipoAlerta {
   PRECIO
 }
 
-// READ-ONLY (temporary coupling until step 4).
-model Usuario {
-  id           String      @id @default(cuid())
-  email        String      @unique
-  passwordHash String
-  nombre       String?
-  rol          RolUsuario  @default(AGRICULTOR)
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
-  parcelas     Parcela[]
-  alertas      Alerta[]
-}
-
-// READ-ONLY (temporary coupling until step 4).
-model Parcela {
-  id         String            @id @default(cuid())
-  userId     String
-  nombre     String?
-  poligono   Json
-  hectareas  Float
-  createdAt  DateTime          @default(now())
-  updatedAt  DateTime          @updatedAt
-  usuario    Usuario           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  pronostico PronosticoClima?
-  alertas    Alerta[]
-
-  @@index([userId])
-}
-
 // Cache de pronóstico del clima (Open-Meteo) por parcela. TTL 3 horas (RNF-08).
 model PronosticoClima {
   id        String   @id @default(cuid())
   parcelaId String   @unique
   datos     Json     // Array de { fecha, tempMax, tempMin, precipitacion }
   fetchedAt DateTime @default(now())
-  parcela   Parcela  @relation(fields: [parcelaId], references: [id], onDelete: Cascade)
 }
 
 model Cultivo {
@@ -118,9 +84,6 @@ model Alerta {
   enviadoAt      DateTime?
   leida          Boolean    @default(false)
   createdAt      DateTime   @default(now())
-
-  usuario        Usuario    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  parcela        Parcela    @relation(fields: [parcelaId], references: [id], onDelete: Cascade)
 
   @@unique([parcelaId, tipo, fechaEvento])
   @@index([userId, createdAt])
