@@ -1,0 +1,920 @@
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > GET /api/mercado/cotizaciones (default cultivo) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "cultivo": "Soja",
+    "cultivosDisponibles": [
+      "Soja",
+      "Maíz",
+      "Trigo",
+      "Girasol",
+      "Sorgo",
+      "Cebada"
+    ],
+    "cotizaciones": [
+      {
+        "id": "precio-3",
+        "cultivo": "Soja",
+        "posicion": "DISPONIBLE",
+        "descripcionPosicion": "Disponible",
+        "fecha": "<today-0>",
+        "fuente": "Bolsa de Cereales de Buenos Aires (FOB Ley 21.453)",
+        "valor": 310.5,
+        "moneda": "USD",
+        "variacionDiaPct": 1.47
+      },
+      {
+        "id": "precio-5",
+        "cultivo": "Soja",
+        "posicion": "MAY27",
+        "descripcionPosicion": "Mayo 2027",
+        "fecha": "<today-0>",
+        "fuente": "Bolsa de Cereales de Buenos Aires (FOB Ley 21.453)",
+        "valor": 318,
+        "moneda": "USD",
+        "variacionDiaPct": 0.95
+      },
+      {
+        "id": "precio-6",
+        "cultivo": "Soja",
+        "posicion": "NOV27",
+        "descripcionPosicion": "Noviembre 2027",
+        "fecha": "<today-0>",
+        "fuente": "Bolsa de Cereales de Buenos Aires (FOB Ley 21.453)",
+        "valor": 322.25,
+        "moneda": "USD",
+        "variacionDiaPct": 0
+      }
+    ],
+    "spotActual": 310.5,
+    "futuroCercano": {
+      "id": "precio-5",
+      "cultivo": "Soja",
+      "posicion": "MAY27",
+      "descripcionPosicion": "Mayo 2027",
+      "fecha": "<today-0>",
+      "fuente": "Bolsa de Cereales de Buenos Aires (FOB Ley 21.453)",
+      "valor": 318,
+      "moneda": "USD",
+      "variacionDiaPct": 0.95
+    },
+    "ultimaActualizacion": "<today-0>",
+    "stale": false,
+    "fuente": "Bolsa de Cereales de Buenos Aires (FOB Ley 21.453)",
+    "advertencias": []
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > GET /api/mercado/cotizaciones without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "No autorizado"
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > GET /api/mercado/cotizaciones?cultivo=Arroz (unsupported) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Error en consulta de mercado: Cultivo no soportado para cotizaciones de mercado: \\"Arroz\\""
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > GET /api/mercado/cotizaciones?cultivo=Girasol (no rows) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "cultivo": "Girasol",
+    "cultivosDisponibles": [
+      "Soja",
+      "Maíz",
+      "Trigo",
+      "Girasol",
+      "Sorgo",
+      "Cebada"
+    ],
+    "cotizaciones": [],
+    "spotActual": null,
+    "futuroCercano": null,
+    "ultimaActualizacion": null,
+    "stale": true,
+    "fuente": "Bolsa de Cereales de Buenos Aires (FOB Ley 21.453)",
+    "advertencias": [
+      "Todavía no hay cotizaciones sincronizadas. Ejecutá \`npm run sync:mercado\`."
+    ]
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > GET /api/mercado/cotizaciones?cultivo=maiz 1`] = `
+{
+  "status": 200,
+  "body": {
+    "cultivo": "Maíz",
+    "cultivosDisponibles": [
+      "Soja",
+      "Maíz",
+      "Trigo",
+      "Girasol",
+      "Sorgo",
+      "Cebada"
+    ],
+    "cotizaciones": [
+      {
+        "id": "precio-7",
+        "cultivo": "Maíz",
+        "posicion": "DISPONIBLE",
+        "descripcionPosicion": "Disponible",
+        "fecha": "<today-0>",
+        "fuente": "Bolsa de Cereales de Buenos Aires (FOB Ley 21.453)",
+        "valor": 190,
+        "moneda": "USD",
+        "variacionDiaPct": 0
+      }
+    ],
+    "spotActual": 190,
+    "futuroCercano": null,
+    "ultimaActualizacion": "<today-0>",
+    "stale": false,
+    "fuente": "Bolsa de Cereales de Buenos Aires (FOB Ley 21.453)",
+    "advertencias": []
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > GET /api/mercado/cultivos 1`] = `
+{
+  "status": 200,
+  "body": {
+    "cultivos": [
+      "Soja",
+      "Maíz",
+      "Trigo",
+      "Girasol",
+      "Sorgo",
+      "Cebada"
+    ]
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > GET /api/mercado/historico (defaults) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "cultivo": "Soja",
+    "posicion": "DISPONIBLE",
+    "puntos": [
+      {
+        "fecha": "<today-2>",
+        "valor": 300,
+        "posicion": "DISPONIBLE"
+      },
+      {
+        "fecha": "<today-1>",
+        "valor": 306,
+        "posicion": "DISPONIBLE"
+      },
+      {
+        "fecha": "<today-0>",
+        "valor": 310.5,
+        "posicion": "DISPONIBLE"
+      }
+    ],
+    "minimo": 300,
+    "maximo": 310.5,
+    "promedio": 305.5,
+    "variacionTotalPct": 3.5,
+    "stale": false
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > GET /api/mercado/historico?dias=0 (schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Bad Request"
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > GET /api/mercado/historico?posicion=MAY27&dias=7 1`] = `
+{
+  "status": 200,
+  "body": {
+    "cultivo": "Soja",
+    "posicion": "MAY27",
+    "puntos": [
+      {
+        "fecha": "<today-1>",
+        "valor": 315,
+        "posicion": "MAY27"
+      },
+      {
+        "fecha": "<today-0>",
+        "valor": 318,
+        "posicion": "MAY27"
+      }
+    ],
+    "minimo": 315,
+    "maximo": 318,
+    "promedio": 316.5,
+    "variacionTotalPct": 0.95,
+    "stale": false
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > GET /api/mercado/historico?posicion=XX (invalid) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Error en consulta de mercado: Posición \\"XX\\" no válida. Debe ser DISPONIBLE o un vencimiento mensual (ej. NOV26)."
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > GET /api/parcelas/:id/simulacion/parametros (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > GET /api/parcelas/:id/simulacion/parametros 1`] = `
+{
+  "status": 200,
+  "body": {
+    "parcela": {
+      "id": "parcela-1",
+      "nombre": "Lote Norte",
+      "hectareas": 42.46
+    },
+    "cultivos": [
+      {
+        "cultivo": "Girasol",
+        "familiaBotanica": "Asterácea",
+        "retencionPct": 7,
+        "costoBasePorHaUsd": 345,
+        "rindeBaseTnHa": 2.3,
+        "rindeHistoricoParcelaTnHa": null,
+        "precioFobUsdTn": 430,
+        "fuentePrecio": "referencia",
+        "fechaPrecio": null
+      },
+      {
+        "cultivo": "Maíz tardío",
+        "familiaBotanica": "Gramínea",
+        "retencionPct": 9.5,
+        "costoBasePorHaUsd": 560,
+        "rindeBaseTnHa": 7.5,
+        "rindeHistoricoParcelaTnHa": null,
+        "precioFobUsdTn": 190,
+        "fuentePrecio": "bd",
+        "fechaPrecio": "<today-0>"
+      },
+      {
+        "cultivo": "Soja 1ra",
+        "familiaBotanica": "Leguminosa",
+        "retencionPct": 26,
+        "costoBasePorHaUsd": 400,
+        "rindeBaseTnHa": 3.2,
+        "rindeHistoricoParcelaTnHa": 3.3,
+        "precioFobUsdTn": 310.5,
+        "fuentePrecio": "bd",
+        "fechaPrecio": "<today-0>"
+      },
+      {
+        "cultivo": "Trigo pan",
+        "familiaBotanica": "Gramínea",
+        "retencionPct": 9.5,
+        "costoBasePorHaUsd": 330,
+        "rindeBaseTnHa": 3.6,
+        "rindeHistoricoParcelaTnHa": null,
+        "precioFobUsdTn": 225,
+        "fuentePrecio": "bd",
+        "fechaPrecio": "<today-0>"
+      }
+    ],
+    "tipoCambio": {
+      "valor": 1455.25,
+      "monedaBase": "USD",
+      "monedaCotizada": "ARS",
+      "fecha": "<today-0>",
+      "fuente": "bcra",
+      "descripcionFuente": "BCRA — Tipo de Cambio Oficial Com. \\"A\\" 3500",
+      "stale": false,
+      "advertencia": null
+    },
+    "escenariosClima": [
+      {
+        "clave": "normal",
+        "etiqueta": "Clima normal",
+        "descripcion": "Precipitaciones y temperaturas dentro del promedio histórico (sin ajuste).",
+        "factorRendimiento": 1
+      },
+      {
+        "clave": "favorable",
+        "etiqueta": "Clima favorable",
+        "descripcion": "Lluvias oportunas y buena humedad en floración (+15% sobre rinde base).",
+        "factorRendimiento": 1.15
+      },
+      {
+        "clave": "seco",
+        "etiqueta": "Clima más seco",
+        "descripcion": "Déficit hídrico moderado durante el ciclo (-25% sobre rinde base).",
+        "factorRendimiento": 0.75
+      },
+      {
+        "clave": "sequia_severa",
+        "etiqueta": "Sequía severa",
+        "descripcion": "Estrés hídrico marcado con pérdida fuerte de rendimiento (-45% sobre rinde base).",
+        "factorRendimiento": 0.55
+      },
+      {
+        "clave": "heladas",
+        "etiqueta": "Riesgo de heladas",
+        "descripcion": "Heladas tardías o tempranas con impacto en el lote (-20% sobre rinde base).",
+        "factorRendimiento": 0.8
+      }
+    ],
+    "horizontesValidos": [
+      1,
+      3,
+      5
+    ],
+    "advertencias": []
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > GET /api/parcelas/:id/simulacion/parametros without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "No autorizado"
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > POST /api/parcelas/:id/simulacion (invalid horizon) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Bad Request"
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > POST /api/parcelas/:id/simulacion (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > POST /api/parcelas/:id/simulacion (overrides, 5 years) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "parcela": {
+      "id": "parcela-1",
+      "nombre": "Lote Norte",
+      "hectareas": 42.46
+    },
+    "fechaSimulacion": "<timestamp>",
+    "horizonteAnios": 5,
+    "tipoCambioUtilizado": {
+      "valor": 1500,
+      "monedaBase": "USD",
+      "monedaCotizada": "ARS",
+      "fecha": "<today-0>",
+      "fuente": "manual",
+      "descripcionFuente": "Tipo de cambio definido manualmente para la simulación",
+      "stale": false,
+      "advertencia": null
+    },
+    "escenarios": [
+      {
+        "id": "escenario-1",
+        "nombre": "Escenario A — Trigo pan (Clima favorable)",
+        "cultivoPrincipal": "Trigo pan",
+        "escenarioClima": {
+          "clave": "favorable",
+          "etiqueta": "Clima favorable",
+          "descripcion": "Lluvias oportunas y buena humedad en floración (+15% sobre rinde base).",
+          "factorRendimiento": 1.15
+        },
+        "inversionPorHaUsd": 330,
+        "costoBasePorHaUsd": 330,
+        "rindeBaseTnHa": 4.2,
+        "retencionPctPromedio": 9.5,
+        "precioFobReferenciaUsdTn": 240,
+        "precioNetoReferenciaUsdTn": 217.2,
+        "fuentePrecio": "manual",
+        "totales": {
+          "produccionTn": 1025.3,
+          "ingresoBrutoUsd": 222695.15,
+          "retencionTotalUsd": 23376.85,
+          "costoTotalUsd": 70052.4,
+          "margenBrutoUsd": 152642.75,
+          "margenBrutoPorHaUsd": 3595.32,
+          "margenBrutoPromedioAnualUsd": 30528.55,
+          "margenBrutoArs": 228964125,
+          "margenBrutoPromedioAnualArs": 45792825,
+          "roiPct": 217.9
+        },
+        "proyeccionAnual": [
+          {
+            "anio": 1,
+            "cultivo": "Trigo pan",
+            "precioFobUsdTn": 240,
+            "retencionPct": 9.5,
+            "precioNetoUsdTn": 217.2,
+            "rindeBaseTnHa": 4.2,
+            "rindeEfectivoTnHa": 4.83,
+            "produccionTn": 205.06,
+            "ingresoBrutoUsd": 44539.03,
+            "retencionTotalUsd": 4675.37,
+            "costoTotalUsd": 14010.48,
+            "margenBrutoUsd": 30528.55,
+            "margenBrutoPorHaUsd": 719.06,
+            "margenBrutoArs": 45792825,
+            "margenBrutoAcumuladoUsd": 30528.55,
+            "margenBrutoAcumuladoArs": 45792825,
+            "roiPct": 217.9
+          },
+          {
+            "anio": 2,
+            "cultivo": "Trigo pan",
+            "precioFobUsdTn": 240,
+            "retencionPct": 9.5,
+            "precioNetoUsdTn": 217.2,
+            "rindeBaseTnHa": 4.2,
+            "rindeEfectivoTnHa": 4.83,
+            "produccionTn": 205.06,
+            "ingresoBrutoUsd": 44539.03,
+            "retencionTotalUsd": 4675.37,
+            "costoTotalUsd": 14010.48,
+            "margenBrutoUsd": 30528.55,
+            "margenBrutoPorHaUsd": 719.06,
+            "margenBrutoArs": 45792825,
+            "margenBrutoAcumuladoUsd": 61057.1,
+            "margenBrutoAcumuladoArs": 91585650,
+            "roiPct": 217.9
+          },
+          {
+            "anio": 3,
+            "cultivo": "Trigo pan",
+            "precioFobUsdTn": 240,
+            "retencionPct": 9.5,
+            "precioNetoUsdTn": 217.2,
+            "rindeBaseTnHa": 4.2,
+            "rindeEfectivoTnHa": 4.83,
+            "produccionTn": 205.06,
+            "ingresoBrutoUsd": 44539.03,
+            "retencionTotalUsd": 4675.37,
+            "costoTotalUsd": 14010.48,
+            "margenBrutoUsd": 30528.55,
+            "margenBrutoPorHaUsd": 719.06,
+            "margenBrutoArs": 45792825,
+            "margenBrutoAcumuladoUsd": 91585.65,
+            "margenBrutoAcumuladoArs": 137378475,
+            "roiPct": 217.9
+          },
+          {
+            "anio": 4,
+            "cultivo": "Trigo pan",
+            "precioFobUsdTn": 240,
+            "retencionPct": 9.5,
+            "precioNetoUsdTn": 217.2,
+            "rindeBaseTnHa": 4.2,
+            "rindeEfectivoTnHa": 4.83,
+            "produccionTn": 205.06,
+            "ingresoBrutoUsd": 44539.03,
+            "retencionTotalUsd": 4675.37,
+            "costoTotalUsd": 14010.48,
+            "margenBrutoUsd": 30528.55,
+            "margenBrutoPorHaUsd": 719.06,
+            "margenBrutoArs": 45792825,
+            "margenBrutoAcumuladoUsd": 122114.2,
+            "margenBrutoAcumuladoArs": 183171300,
+            "roiPct": 217.9
+          },
+          {
+            "anio": 5,
+            "cultivo": "Trigo pan",
+            "precioFobUsdTn": 240,
+            "retencionPct": 9.5,
+            "precioNetoUsdTn": 217.2,
+            "rindeBaseTnHa": 4.2,
+            "rindeEfectivoTnHa": 4.83,
+            "produccionTn": 205.06,
+            "ingresoBrutoUsd": 44539.03,
+            "retencionTotalUsd": 4675.37,
+            "costoTotalUsd": 14010.48,
+            "margenBrutoUsd": 30528.55,
+            "margenBrutoPorHaUsd": 719.06,
+            "margenBrutoArs": 45792825,
+            "margenBrutoAcumuladoUsd": 152642.75,
+            "margenBrutoAcumuladoArs": 228964125,
+            "roiPct": 217.9
+          }
+        ],
+        "comparacionVsBase": {
+          "diferenciaMargenUsd": 0,
+          "diferenciaMargenArs": 0,
+          "variacionPct": 0
+        }
+      },
+      {
+        "id": "escenario-2",
+        "nombre": "Escenario B — Girasol (Riesgo de heladas)",
+        "cultivoPrincipal": "Girasol",
+        "escenarioClima": {
+          "clave": "heladas",
+          "etiqueta": "Riesgo de heladas",
+          "descripcion": "Heladas tardías o tempranas con impacto en el lote (-20% sobre rinde base).",
+          "factorRendimiento": 0.8
+        },
+        "inversionPorHaUsd": 345,
+        "costoBasePorHaUsd": 345,
+        "rindeBaseTnHa": 2.3,
+        "retencionPctPromedio": 7,
+        "precioFobReferenciaUsdTn": 430,
+        "precioNetoReferenciaUsdTn": 399.9,
+        "fuentePrecio": "referencia",
+        "totales": {
+          "produccionTn": 390.6,
+          "ingresoBrutoUsd": 156200.95,
+          "retencionTotalUsd": 11757.05,
+          "costoTotalUsd": 73236.6,
+          "margenBrutoUsd": 82964.35,
+          "margenBrutoPorHaUsd": 1954.13,
+          "margenBrutoPromedioAnualUsd": 16592.87,
+          "margenBrutoArs": 124446525,
+          "margenBrutoPromedioAnualArs": 24889305,
+          "roiPct": 113.3
+        },
+        "proyeccionAnual": [
+          {
+            "anio": 1,
+            "cultivo": "Girasol",
+            "precioFobUsdTn": 430,
+            "retencionPct": 7,
+            "precioNetoUsdTn": 399.9,
+            "rindeBaseTnHa": 2.3,
+            "rindeEfectivoTnHa": 1.84,
+            "produccionTn": 78.12,
+            "ingresoBrutoUsd": 31240.19,
+            "retencionTotalUsd": 2351.41,
+            "costoTotalUsd": 14647.32,
+            "margenBrutoUsd": 16592.87,
+            "margenBrutoPorHaUsd": 390.83,
+            "margenBrutoArs": 24889305,
+            "margenBrutoAcumuladoUsd": 16592.87,
+            "margenBrutoAcumuladoArs": 24889305,
+            "roiPct": 113.3
+          },
+          {
+            "anio": 2,
+            "cultivo": "Girasol",
+            "precioFobUsdTn": 430,
+            "retencionPct": 7,
+            "precioNetoUsdTn": 399.9,
+            "rindeBaseTnHa": 2.3,
+            "rindeEfectivoTnHa": 1.84,
+            "produccionTn": 78.12,
+            "ingresoBrutoUsd": 31240.19,
+            "retencionTotalUsd": 2351.41,
+            "costoTotalUsd": 14647.32,
+            "margenBrutoUsd": 16592.87,
+            "margenBrutoPorHaUsd": 390.83,
+            "margenBrutoArs": 24889305,
+            "margenBrutoAcumuladoUsd": 33185.74,
+            "margenBrutoAcumuladoArs": 49778610,
+            "roiPct": 113.3
+          },
+          {
+            "anio": 3,
+            "cultivo": "Girasol",
+            "precioFobUsdTn": 430,
+            "retencionPct": 7,
+            "precioNetoUsdTn": 399.9,
+            "rindeBaseTnHa": 2.3,
+            "rindeEfectivoTnHa": 1.84,
+            "produccionTn": 78.12,
+            "ingresoBrutoUsd": 31240.19,
+            "retencionTotalUsd": 2351.41,
+            "costoTotalUsd": 14647.32,
+            "margenBrutoUsd": 16592.87,
+            "margenBrutoPorHaUsd": 390.83,
+            "margenBrutoArs": 24889305,
+            "margenBrutoAcumuladoUsd": 49778.61,
+            "margenBrutoAcumuladoArs": 74667915,
+            "roiPct": 113.3
+          },
+          {
+            "anio": 4,
+            "cultivo": "Girasol",
+            "precioFobUsdTn": 430,
+            "retencionPct": 7,
+            "precioNetoUsdTn": 399.9,
+            "rindeBaseTnHa": 2.3,
+            "rindeEfectivoTnHa": 1.84,
+            "produccionTn": 78.12,
+            "ingresoBrutoUsd": 31240.19,
+            "retencionTotalUsd": 2351.41,
+            "costoTotalUsd": 14647.32,
+            "margenBrutoUsd": 16592.87,
+            "margenBrutoPorHaUsd": 390.83,
+            "margenBrutoArs": 24889305,
+            "margenBrutoAcumuladoUsd": 66371.48,
+            "margenBrutoAcumuladoArs": 99557220,
+            "roiPct": 113.3
+          },
+          {
+            "anio": 5,
+            "cultivo": "Girasol",
+            "precioFobUsdTn": 430,
+            "retencionPct": 7,
+            "precioNetoUsdTn": 399.9,
+            "rindeBaseTnHa": 2.3,
+            "rindeEfectivoTnHa": 1.84,
+            "produccionTn": 78.12,
+            "ingresoBrutoUsd": 31240.19,
+            "retencionTotalUsd": 2351.41,
+            "costoTotalUsd": 14647.32,
+            "margenBrutoUsd": 16592.87,
+            "margenBrutoPorHaUsd": 390.83,
+            "margenBrutoArs": 24889305,
+            "margenBrutoAcumuladoUsd": 82964.35,
+            "margenBrutoAcumuladoArs": 124446525,
+            "roiPct": 113.3
+          }
+        ],
+        "comparacionVsBase": {
+          "diferenciaMargenUsd": -69678.4,
+          "diferenciaMargenArs": -104517600,
+          "variacionPct": -45.6
+        }
+      }
+    ],
+    "comparacion": {
+      "escenarioBaseId": "escenario-1",
+      "mejorEscenarioId": "escenario-1",
+      "mejorEscenarioNombre": "Escenario A — Trigo pan (Clima favorable)",
+      "peorEscenarioId": "escenario-2",
+      "peorEscenarioNombre": "Escenario B — Girasol (Riesgo de heladas)",
+      "diferenciaMejorVsPeorUsd": 69678.4,
+      "diferenciaMejorVsPeorArs": 104517600
+    },
+    "advertencias": [
+      "No hay cotizaciones de \\"Girasol\\" cargadas en la base de datos. Se utilizó un precio FOB de referencia (430 USD/tn)."
+    ]
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > POST /api/parcelas/:id/simulacion (two scenarios, 3 years) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "parcela": {
+      "id": "parcela-1",
+      "nombre": "Lote Norte",
+      "hectareas": 42.46
+    },
+    "fechaSimulacion": "<timestamp>",
+    "horizonteAnios": 3,
+    "tipoCambioUtilizado": {
+      "valor": 1455.25,
+      "monedaBase": "USD",
+      "monedaCotizada": "ARS",
+      "fecha": "<today-0>",
+      "fuente": "bcra",
+      "descripcionFuente": "BCRA — Tipo de Cambio Oficial Com. \\"A\\" 3500",
+      "stale": false,
+      "advertencia": null
+    },
+    "escenarios": [
+      {
+        "id": "a",
+        "nombre": "Soja normal",
+        "cultivoPrincipal": "Soja 1ra",
+        "escenarioClima": {
+          "clave": "normal",
+          "etiqueta": "Clima normal",
+          "descripcion": "Precipitaciones y temperaturas dentro del promedio histórico (sin ajuste).",
+          "factorRendimiento": 1
+        },
+        "inversionPorHaUsd": 400,
+        "costoBasePorHaUsd": 400,
+        "rindeBaseTnHa": 3.3,
+        "retencionPctPromedio": 26,
+        "precioFobReferenciaUsdTn": 310.5,
+        "precioNetoReferenciaUsdTn": 229.77,
+        "fuentePrecio": "bd",
+        "totales": {
+          "produccionTn": 420.3,
+          "ingresoBrutoUsd": 96572.34,
+          "retencionTotalUsd": 33930.81,
+          "costoTotalUsd": 50947.2,
+          "margenBrutoUsd": 45625.14,
+          "margenBrutoPorHaUsd": 1074.65,
+          "margenBrutoPromedioAnualUsd": 15208.38,
+          "margenBrutoArs": 66395984.97,
+          "margenBrutoPromedioAnualArs": 22131994.99,
+          "roiPct": 89.6
+        },
+        "proyeccionAnual": [
+          {
+            "anio": 1,
+            "cultivo": "Soja 1ra",
+            "precioFobUsdTn": 310.5,
+            "retencionPct": 26,
+            "precioNetoUsdTn": 229.77,
+            "rindeBaseTnHa": 3.3,
+            "rindeEfectivoTnHa": 3.3,
+            "produccionTn": 140.1,
+            "ingresoBrutoUsd": 32190.78,
+            "retencionTotalUsd": 11310.27,
+            "costoTotalUsd": 16982.4,
+            "margenBrutoUsd": 15208.38,
+            "margenBrutoPorHaUsd": 358.22,
+            "margenBrutoArs": 22131994.99,
+            "margenBrutoAcumuladoUsd": 15208.38,
+            "margenBrutoAcumuladoArs": 22131994.99,
+            "roiPct": 89.6
+          },
+          {
+            "anio": 2,
+            "cultivo": "Soja 1ra",
+            "precioFobUsdTn": 310.5,
+            "retencionPct": 26,
+            "precioNetoUsdTn": 229.77,
+            "rindeBaseTnHa": 3.3,
+            "rindeEfectivoTnHa": 3.3,
+            "produccionTn": 140.1,
+            "ingresoBrutoUsd": 32190.78,
+            "retencionTotalUsd": 11310.27,
+            "costoTotalUsd": 16982.4,
+            "margenBrutoUsd": 15208.38,
+            "margenBrutoPorHaUsd": 358.22,
+            "margenBrutoArs": 22131994.99,
+            "margenBrutoAcumuladoUsd": 30416.76,
+            "margenBrutoAcumuladoArs": 44263989.98,
+            "roiPct": 89.6
+          },
+          {
+            "anio": 3,
+            "cultivo": "Soja 1ra",
+            "precioFobUsdTn": 310.5,
+            "retencionPct": 26,
+            "precioNetoUsdTn": 229.77,
+            "rindeBaseTnHa": 3.3,
+            "rindeEfectivoTnHa": 3.3,
+            "produccionTn": 140.1,
+            "ingresoBrutoUsd": 32190.78,
+            "retencionTotalUsd": 11310.27,
+            "costoTotalUsd": 16982.4,
+            "margenBrutoUsd": 15208.38,
+            "margenBrutoPorHaUsd": 358.22,
+            "margenBrutoArs": 22131994.99,
+            "margenBrutoAcumuladoUsd": 45625.14,
+            "margenBrutoAcumuladoArs": 66395984.97,
+            "roiPct": 89.6
+          }
+        ],
+        "comparacionVsBase": {
+          "diferenciaMargenUsd": 0,
+          "diferenciaMargenArs": 0,
+          "variacionPct": 0
+        }
+      },
+      {
+        "id": "b",
+        "nombre": "Maíz seco",
+        "cultivoPrincipal": "Maíz tardío",
+        "escenarioClima": {
+          "clave": "seco",
+          "etiqueta": "Clima más seco",
+          "descripcion": "Déficit hídrico moderado durante el ciclo (-25% sobre rinde base).",
+          "factorRendimiento": 0.75
+        },
+        "inversionPorHaUsd": 600,
+        "costoBasePorHaUsd": 560,
+        "rindeBaseTnHa": 7.5,
+        "retencionPctPromedio": 9.5,
+        "precioFobReferenciaUsdTn": 190,
+        "precioNetoReferenciaUsdTn": 171.95,
+        "fuentePrecio": "bd",
+        "totales": {
+          "produccionTn": 717.09,
+          "ingresoBrutoUsd": 123303.63,
+          "retencionTotalUsd": 12943.47,
+          "costoTotalUsd": 76420.8,
+          "margenBrutoUsd": 46882.83,
+          "margenBrutoPorHaUsd": 1104.27,
+          "margenBrutoPromedioAnualUsd": 15627.61,
+          "margenBrutoArs": 68226238.35,
+          "margenBrutoPromedioAnualArs": 22742079.45,
+          "roiPct": 61.3
+        },
+        "proyeccionAnual": [
+          {
+            "anio": 1,
+            "cultivo": "Maíz tardío",
+            "precioFobUsdTn": 190,
+            "retencionPct": 9.5,
+            "precioNetoUsdTn": 171.95,
+            "rindeBaseTnHa": 7.5,
+            "rindeEfectivoTnHa": 5.63,
+            "produccionTn": 239.03,
+            "ingresoBrutoUsd": 41101.21,
+            "retencionTotalUsd": 4314.49,
+            "costoTotalUsd": 25473.6,
+            "margenBrutoUsd": 15627.61,
+            "margenBrutoPorHaUsd": 368.09,
+            "margenBrutoArs": 22742079.45,
+            "margenBrutoAcumuladoUsd": 15627.61,
+            "margenBrutoAcumuladoArs": 22742079.45,
+            "roiPct": 61.3
+          },
+          {
+            "anio": 2,
+            "cultivo": "Maíz tardío",
+            "precioFobUsdTn": 190,
+            "retencionPct": 9.5,
+            "precioNetoUsdTn": 171.95,
+            "rindeBaseTnHa": 7.5,
+            "rindeEfectivoTnHa": 5.63,
+            "produccionTn": 239.03,
+            "ingresoBrutoUsd": 41101.21,
+            "retencionTotalUsd": 4314.49,
+            "costoTotalUsd": 25473.6,
+            "margenBrutoUsd": 15627.61,
+            "margenBrutoPorHaUsd": 368.09,
+            "margenBrutoArs": 22742079.45,
+            "margenBrutoAcumuladoUsd": 31255.22,
+            "margenBrutoAcumuladoArs": 45484158.9,
+            "roiPct": 61.3
+          },
+          {
+            "anio": 3,
+            "cultivo": "Maíz tardío",
+            "precioFobUsdTn": 190,
+            "retencionPct": 9.5,
+            "precioNetoUsdTn": 171.95,
+            "rindeBaseTnHa": 7.5,
+            "rindeEfectivoTnHa": 5.63,
+            "produccionTn": 239.03,
+            "ingresoBrutoUsd": 41101.21,
+            "retencionTotalUsd": 4314.49,
+            "costoTotalUsd": 25473.6,
+            "margenBrutoUsd": 15627.61,
+            "margenBrutoPorHaUsd": 368.09,
+            "margenBrutoArs": 22742079.45,
+            "margenBrutoAcumuladoUsd": 46882.83,
+            "margenBrutoAcumuladoArs": 68226238.35,
+            "roiPct": 61.3
+          }
+        ],
+        "comparacionVsBase": {
+          "diferenciaMargenUsd": 1257.69,
+          "diferenciaMargenArs": 1830253.38,
+          "variacionPct": 2.8
+        }
+      }
+    ],
+    "comparacion": {
+      "escenarioBaseId": "a",
+      "mejorEscenarioId": "b",
+      "mejorEscenarioNombre": "Maíz seco",
+      "peorEscenarioId": "a",
+      "peorEscenarioNombre": "Soja normal",
+      "diferenciaMejorVsPeorUsd": 1257.69,
+      "diferenciaMejorVsPeorArs": 1830253.38
+    },
+    "advertencias": []
+  }
+}
+`;
+
+exports[`Contract: /api/mercado and /api/parcelas/:id/simulacion > POST /api/parcelas/:id/simulacion (unknown cultivo) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Cultivo \\"Arroz largo fino\\" no encontrado en el catálogo económico. Disponibles: Girasol, Maíz tardío, Soja 1ra, Trigo pan."
+  }
+}
+`;
