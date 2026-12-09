@@ -7,3 +7,4 @@
 export * from './mercado.js';
 export * from './simulacion.js';
 export * from './tipo-cambio.js';
+export * from './agro.js';

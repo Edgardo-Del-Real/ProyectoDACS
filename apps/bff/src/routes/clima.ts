@@ -1,7 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { obtenerPronostico } from '../services/openmeteo.js';
 import { buscarParcelaConAcceso } from '../services/acceso-parcela.js';
-import { encolarVerificacionParcela } from '../services/alertas/alertas.js';
+import { obtenerClima, responderErrorAgro } from '../clients/agro.js';
 
 export const climaRoutes: FastifyPluginAsync = async (app) => {
   // GET /api/parcelas/:id/clima - Obtener pronóstico de 7 días
@@ -29,14 +28,8 @@ export const climaRoutes: FastifyPluginAsync = async (app) => {
           return reply.code(404).send({ error: 'Parcela no encontrada' });
         }
 
-        const resultado = await obtenerPronostico(parcelaId);
-
-        if (!resultado) {
-          return reply.code(404).send({ error: 'Pronóstico no disponible' });
-        }
-
-        // US-06: Encolar en segundo plano la evaluación de alertas sobre el pronóstico obtenido
-        encolarVerificacionParcela(parcelaId, resultado.pronostico);
+        // El servicio agro consulta Open-Meteo / caché y encola la evaluación de alertas (US-06).
+        const resultado = await obtenerClima(parcelaId);
 
         return {
           ...resultado,
@@ -45,6 +38,8 @@ export const climaRoutes: FastifyPluginAsync = async (app) => {
         };
       } catch (error) {
         app.log.error(error);
+        const respondido = responderErrorAgro(reply, error);
+        if (respondido) return respondido;
         return reply.code(500).send({
           error: 'Error al obtener el pronóstico',
           message: error instanceof Error ? error.message : 'Error desconocido',

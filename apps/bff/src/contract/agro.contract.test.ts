@@ -4,19 +4,59 @@
  * They freeze the public responses (status + body) that the frontend consumes, plus the emails
  * each request sends, so the extraction of the agro service cannot change them silently.
  *
- * Data lives in an in-memory store behind the Prisma delegates, Open-Meteo and the mercado
- * service are faked through `fetch`, the mailer uses a recording sender and the clock is frozen:
- * no external network, no database, no SMTP.
+ * Full path under test: BFF routes -> real HTTP -> agro service (services/agro) listening on a
+ * random local port. Data lives in an in-memory store behind the Prisma delegates of both
+ * processes' clients, Open-Meteo and the mercado service are faked through `fetch` (BFF -> agro
+ * calls go through to the real local service), the mailer uses a recording sender and the clock
+ * is frozen: no external network, no database, no SMTP.
  */
 import { after, before, beforeEach, describe, it, mock } from 'node:test';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { prisma } from '../db.js';
 import { climaRoutes } from '../routes/clima.js';
 import { rotacionRoutes } from '../routes/rotacion.js';
 import { recomendacionRoutes } from '../routes/recomendacion.js';
 import { alertasRoutes } from '../routes/alertas.js';
-import { alertaEmailService, type EmailAlertaPayload } from '../services/alertas/alerta-mailer.js';
-import { limpiarRegistroFallasEnvio } from '../services/alertas/alertas.js';
+
+// The agro service is another workspace: load it at runtime (tsx) so the BFF build does not
+// compile files outside its rootDir.
+const SERVICE_SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../services/agro/src');
+const loadService = <T>(file: string): Promise<T> =>
+  import(pathToFileURL(resolve(SERVICE_SRC, file)).href) as Promise<T>;
+
+interface EmailAlertaPayload {
+  to: string;
+  subject: string;
+  meta: unknown;
+}
+
+interface ServiceModules {
+  buildApp: (opts: { logger: boolean }) => Promise<FastifyInstance>;
+  prisma: unknown;
+  alertaEmailService: {
+    configurarSender: (sender: ((payload: EmailAlertaPayload) => Promise<void>) | null) => void;
+  };
+  limpiarRegistroFallasEnvio: () => void;
+}
+
+let service: ServiceModules;
+
+async function loadServiceModules(): Promise<ServiceModules> {
+  const [app, db, mailer, alertas] = await Promise.all([
+    loadService<Pick<ServiceModules, 'buildApp'>>('app.ts'),
+    loadService<Pick<ServiceModules, 'prisma'>>('db.ts'),
+    loadService<Pick<ServiceModules, 'alertaEmailService'>>('services/alertas/alerta-mailer.ts'),
+    loadService<Pick<ServiceModules, 'limpiarRegistroFallasEnvio'>>('services/alertas/alertas.ts'),
+  ]);
+  return {
+    buildApp: app.buildApp,
+    prisma: db.prisma,
+    alertaEmailService: mailer.alertaEmailService,
+    limpiarRegistroFallasEnvio: alertas.limpiarRegistroFallasEnvio,
+  };
+}
 
 const NOW = new Date('2026-12-09T12:00:00.000Z');
 const HOUR_MS = 60 * 60 * 1000;
@@ -266,29 +306,45 @@ const FAKES: Record<string, () => Record<string, unknown>> = {
   alerta: alertaDelegate,
 };
 
-const originals = new Map<string, Record<string, unknown>>();
+/**
+ * Which models each process's client serves. The agro service owns clima, alertas and the crop
+ * catalog and reads Parcela / Usuario read-only (temporary coupling until step 4); the BFF owns
+ * parcelas, usuarios, asociaciones and campañas. Patching only these lists makes a stray access
+ * to a model the process does not own fail loudly (it would hit the real database client).
+ */
+const SERVICE_MODELS = ['usuario', 'parcela', 'cultivo', 'pronosticoClima', 'alerta'];
+const BFF_MODELS = ['usuario', 'parcela', 'asociacionProductor', 'campaniaCultivo'];
+
+const originals: Array<{ target: Record<string, unknown>; orig: Record<string, unknown> }> = [];
 
 function installFakePrisma(): void {
-  for (const [model, make] of Object.entries(FAKES)) {
-    const target = (prisma as unknown as Record<string, Record<string, unknown>>)[model];
-    const fake = make();
-    originals.set(model, Object.fromEntries(Object.keys(fake).map((k) => [k, target[k]])));
-    Object.assign(target, fake);
+  const clients: Array<[unknown, string[]]> = [
+    [prisma, BFF_MODELS],
+    [service.prisma, SERVICE_MODELS],
+  ];
+  for (const [client, models] of clients) {
+    for (const model of models) {
+      const target = (client as Record<string, Record<string, unknown>>)[model];
+      const fake = FAKES[model]();
+      originals.push({ target, orig: Object.fromEntries(Object.keys(fake).map((k) => [k, target[k]])) });
+      Object.assign(target, fake);
+    }
   }
 }
 
 function restorePrisma(): void {
-  for (const [model, orig] of originals) {
-    Object.assign((prisma as unknown as Record<string, Record<string, unknown>>)[model], orig);
-  }
+  for (const { target, orig } of originals) Object.assign(target, orig);
+  originals.length = 0;
 }
 
 // ---------------------------------------------------------------------------
-// Fake network: Open-Meteo and the mercado service. Anything else fails loudly.
+// Fake network: Open-Meteo and the mercado service. BFF -> agro calls go through to the real
+// local service. Anything else fails loudly.
 // ---------------------------------------------------------------------------
 
 const originalFetch = globalThis.fetch;
 const originalMercadoUrl = process.env.MERCADO_SERVICE_URL;
+const originalAgroUrl = process.env.AGRO_SERVICE_URL;
 
 const OPEN_METEO_DAILY = {
   time: ['2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15'],
@@ -304,8 +360,9 @@ function json(body: unknown, status = 200): Response {
 }
 
 function installFakeFetch(): void {
-  globalThis.fetch = (async (input: string | URL | Request) => {
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(input instanceof Request ? input.url : input));
+    if (url.origin === process.env.AGRO_SERVICE_URL) return originalFetch(input, init);
     if (url.hostname === 'api.open-meteo.com') return json({ daily: OPEN_METEO_DAILY });
     if (url.origin === MERCADO_URL && url.pathname === '/precios/ultimo') {
       const valor = PRECIOS[url.searchParams.get('cultivo') ?? ''];
@@ -343,7 +400,9 @@ async function buildApp(): Promise<FastifyInstance> {
 }
 
 /** Lets the background alert queue (enqueued by GET /clima) finish before the next case. */
-const drainBackground = () => new Promise((r) => setImmediate(() => setImmediate(r)));
+const drainBackground = async () => {
+  for (let i = 0; i < 10; i += 1) await new Promise((r) => setImmediate(r));
+};
 
 type Method = 'GET' | 'POST' | 'PATCH';
 interface Case {
@@ -387,24 +446,34 @@ const cases: Case[] = [
 
 describe('Contract: agro routes (clima, rotación, recomendación, alertas)', () => {
   let app: FastifyInstance;
+  let serviceApp: FastifyInstance;
   let emails: EmailAlertaPayload[] = [];
 
   before(async () => {
+    service = await loadServiceModules();
     mock.timers.enable({ apis: ['Date'], now: NOW });
     process.env.MERCADO_SERVICE_URL = MERCADO_URL;
     installFakePrisma();
-    installFakeFetch();
-    alertaEmailService.configurarSender(async (payload) => {
+    service.alertaEmailService.configurarSender(async (payload) => {
       emails.push(payload);
     });
+    serviceApp = await service.buildApp({ logger: false });
+    await serviceApp.listen({ port: 0, host: '127.0.0.1' });
+    const address = serviceApp.server.address();
+    if (!address || typeof address === 'string') throw new Error('Service did not bind a TCP port');
+    process.env.AGRO_SERVICE_URL = `http://127.0.0.1:${address.port}`;
+    installFakeFetch();
     app = await buildApp();
   });
 
   after(async () => {
     await app.close();
-    alertaEmailService.configurarSender(null);
+    await serviceApp.close();
+    service.alertaEmailService.configurarSender(null);
     restorePrisma();
     globalThis.fetch = originalFetch;
+    if (originalAgroUrl === undefined) delete process.env.AGRO_SERVICE_URL;
+    else process.env.AGRO_SERVICE_URL = originalAgroUrl;
     if (originalMercadoUrl === undefined) delete process.env.MERCADO_SERVICE_URL;
     else process.env.MERCADO_SERVICE_URL = originalMercadoUrl;
     mock.timers.reset();
@@ -414,7 +483,7 @@ describe('Contract: agro routes (clima, rotación, recomendación, alertas)', ()
     store = buildStore();
     seq = 0;
     emails = [];
-    limpiarRegistroFallasEnvio();
+    service.limpiarRegistroFallasEnvio();
   });
 
   for (const c of cases) {
