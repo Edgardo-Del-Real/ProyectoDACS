@@ -28,3 +28,8 @@ dist-ssr
 .env.production
 .gga
 
+
+docker-compose.override.yml
+
+# Prisma clients generated per service
+services/*/src/generated

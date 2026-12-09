@@ -1,0 +1,2 @@
+# Node test snapshots are compared byte by byte: keep LF on every platform.
+*.snapshot text eol=lf

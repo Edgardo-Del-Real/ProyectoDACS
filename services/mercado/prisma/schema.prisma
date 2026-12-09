@@ -1,0 +1,43 @@
+// Read/write model of the tables owned by the mercado service.
+//
+// These models MUST stay identical to the ones in apps/bff/prisma/schema.prisma: the BFF still
+// owns the migrations for now (see prisma.config.ts). Moving them to their own schema is a later,
+// separate step. The client is generated into src/generated so it never overwrites the BFF client.
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Precio {
+  id        String   @id @default(cuid())
+  cultivo   String
+  posicion  String   @default("DISPONIBLE")
+  fecha     DateTime @db.Date
+  fuente    String
+  valor     Float
+  moneda    String   @default("USD")
+  createdAt DateTime @default(now())
+
+  @@unique([cultivo, posicion, fecha, fuente])
+  @@index([cultivo, fecha])
+  @@index([cultivo, posicion])
+}
+
+model ParametroEconomico {
+  id                String   @id @default(cuid())
+  cultivo           String
+  retencionPct      Float
+  costoPorHa        Float
+  fechaVigenteDesde DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([cultivo])
+}

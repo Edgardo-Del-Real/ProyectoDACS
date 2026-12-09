@@ -1,5 +1,6 @@
 import { CircuitBreaker } from '../utils/circuit-breaker.js';
 import { MAX_TIPO_CAMBIO_ARS_USD } from './simulacion.js';
+import type { FuenteTipoCambio, TipoCambioResultado } from '@proyectodacs/contratos';
 
 /** Endpoint oficial del BCRA (Estadísticas Monetarias v4.0, variable 4: Tipo de Cambio Minorista/Mayorista Com. "A" 3500). */
 export const BCRA_TIPO_CAMBIO_URL =
@@ -15,18 +16,7 @@ const TIMEOUT_POR_INTENTO_MS = 4_000;
 const MAX_INTENTOS = 2;
 const BACKOFF_INICIAL_MS = 300;
 
-export type FuenteTipoCambio = 'bcra' | 'cache' | 'fallback';
-
-export interface TipoCambioResultado {
-  valor: number;
-  monedaBase: 'USD';
-  monedaCotizada: 'ARS';
-  fecha: string;
-  fuente: FuenteTipoCambio;
-  descripcionFuente: string;
-  stale: boolean;
-  advertencia: string | null;
-}
+export type { FuenteTipoCambio, TipoCambioResultado };
 
 interface BcraRegistro {
   fecha?: unknown;

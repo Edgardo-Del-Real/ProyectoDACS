@@ -87,3 +87,41 @@ jobs:
       # No conecta a la base: valida la sintaxis y coherencia del schema.
       - name: Validar schema de Prisma
         run: npm run prisma:validate --workspace apps/bff
+
+  mercado:
+    name: Servicio mercado — prisma generate, typecheck, lint y tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Cache motores de Prisma
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/prisma
+          key: prisma-engines-${{ runner.os }}-${{ hashFiles('services/mercado/prisma/schema.prisma', 'services/mercado/package.json') }}
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint --workspace services/mercado
+
+      # Same as the BFF: build runs `prisma generate` before `tsc`.
+      - name: Build (prisma generate + tsc)
+        run: npm run build --workspace services/mercado
+
+      # Tests do not touch the database: no Postgres service needed.
+      - name: Tests
+        run: npm run test --workspace services/mercado
+
+      # Only validates the subset schema; this service owns no migrations yet.
+      - name: Validar schema de Prisma
+        run: npm run prisma:validate --workspace services/mercado

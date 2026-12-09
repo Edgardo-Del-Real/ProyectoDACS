@@ -1,7 +1,10 @@
 # Microservicios — estado y plan de extracción
 
-> Documento de trabajo. **No hay microservicios**: `services/` y `packages/` están declarados en los
-> workspaces pero no existen como directorios. Verificado el 2026-12-08 sobre `main`. Este documento
+> **Actualización 2026-12-09 (rama `feature/microservicio-mercado`):** los pasos 1 y 2 están hechos.
+> Existen `packages/contratos` y `services/mercado`; el resto del dominio sigue en el BFF. La §1
+> describe el punto de partida (2026-12-08) y se conserva como referencia.
+>
+> Documento de trabajo. Verificado el 2026-12-08 sobre `main`. Este documento
 > describe el monolito actual, la arquitectura objetivo y un orden de extracción con criterios de
 > entrada y salida, para que el equipo pueda ejecutarlo sin redescubrir el estado.
 
@@ -96,6 +99,8 @@ El orden prioriza bajo acoplamiento y capacidad de revertir. **Es una propuesta,
 - **Entrada:** D4 aceptada y este plan revisado por el equipo.
 - **Salida:** el BFF y el primer servicio consumen el mismo paquete; los tipos no se duplican.
 - **Riesgo:** bajo. Es la base para no repetir contratos a mano.
+- **Estado: hecho.** Solo tipos (`.d.ts`) de mercado, simulación y tipo de cambio; el cliente HTTP
+  interno vive en `apps/bff/src/clients/mercado.ts` porque por ahora tiene un solo consumidor.
 
 ### Paso 2 — `mercado`
 
@@ -105,6 +110,18 @@ El orden prioriza bajo acoplamiento y capacidad de revertir. **Es una propuesta,
 - **Entrada:** contrato `/api/mercado` congelado con tests.
 - **Salida:** servicio con `/health`, OpenAPI y tests verdes; el BFF lo llama por REST interno.
 - **Riesgo:** medio por el worker y el acceso a la fuente externa.
+- **Estado: hecho.** `services/mercado` incluye además `simulacion` y `tipoCambio` (comparten las
+  tablas de precios). Detalles:
+  - Es el único dueño de `Precio` y `ParametroEconomico`; tiene su propio cliente de Prisma con un
+    schema parcial y **sin migraciones** (siguen en el BFF hasta mover las tablas a su schema, con
+    backup).
+  - Endpoints internos: `/mercado/*`, `/simulacion/*`, `/precios/*`, `/parametros-economicos/*`,
+    más `/health`, `/ready` y OpenAPI en `/docs`. Escucha en 8082 y **no publica puerto** en el
+    compose.
+  - El BFF valida el token y la propiedad de la parcela, y le pasa superficie, rindes y catálogo.
+    Recomendación e informe PDF ya no leen `Precio`: piden los datos al servicio.
+  - `/api/mercado` y `/api/parcelas/:id/simulacion` no cambiaron: lo fijan los contract tests de
+    `apps/bff/src/contract/`. Si el servicio no responde, el BFF contesta 502.
 
 ### Paso 3 — `agro` (clima + alertas + rotación)
 
@@ -165,9 +182,9 @@ una parte, el corte natural es **pasos 1 y 2**: dejan un servicio real y el patr
 
 1. **Granularidad:** ¿3–4 servicios agrupados (D4) o las 7 piezas del documento?
 2. **Base de datos:** ¿una instancia con un schema por servicio o una base por servicio? RNF-12 pide "base o esquema propio"; lo barato es un schema por servicio.
-3. **Auth interna:** ¿cada servicio valida el JWT por JWKS o solo el BFF valida y los demás confían en la red interna?
+3. **Auth interna:** ~~¿cada servicio valida el JWT por JWKS o solo el BFF valida y los demás confían en la red interna?~~ **Decidido (2026-12-09):** solo valida el BFF; los servicios confían en la red interna de Docker y no reciben el token.
 4. **Comunicación:** REST interno síncrono o eventos para los jobs (hoy son *in-process*).
-5. **Prisma:** ¿un cliente por servicio o un paquete compartido? Duplicarlo es simple pero acopla versiones.
+5. **Prisma:** ¿un cliente por servicio o un paquete compartido? Duplicarlo es simple pero acopla versiones. **Aplicado en mercado:** un cliente por servicio, con schema parcial.
 6. **Desarrollo local:** más contenedores en Compose; definir si se levantan todos siempre.
 7. **Alcance:** ¿se extraen los 4 servicios o se entrega con 1–2 y el resto documentado?
 
@@ -178,3 +195,7 @@ una parte, el corte natural es **pasos 1 y 2**: dejan un servicio real y el patr
 3. Crear `services/mercado` con su `package.json`, `/health` y OpenAPI.
 4. Mover la lógica y los tests; dejar el BFF llamando por REST interno.
 5. Verificar que el frontend no cambió y que los 151 + 29 tests siguen verdes.
+
+**Estado:** los cinco puntos están hechos. Los tests de mercado y simulación se movieron con el
+código: hoy son 129 en el BFF (incluidos los contract tests), 62 en el servicio y 29 en el frontend.
+El siguiente paso es `agro` (§5, paso 3).

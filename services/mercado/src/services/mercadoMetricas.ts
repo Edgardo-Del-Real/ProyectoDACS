@@ -1,14 +1,11 @@
+import type { SerieHistoricaPunto } from '@proyectodacs/contratos';
 /**
  * Utilidades puras de presentación y estadística del mercado.
  *
  * Viven separadas del servicio para poder testearlas sin base de datos ni red.
  */
 
-export interface SerieHistoricaPunto {
-  fecha: string;
-  valor: number;
-  posicion: string;
-}
+export type { SerieHistoricaPunto };
 
 const MESES_ES: Record<string, string> = {
   ENE: 'Enero',

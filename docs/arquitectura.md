@@ -58,28 +58,29 @@ El contrato con el frontend es una sola URL base: `VITE_API_URL` → **BFF**.
 | Componente | Rol | Estado |
 | ---------- | --- | ------ |
 | **Frontend (SPA)** | React 19 + Vite 8 + TypeScript + Tailwind. Rutas públicas (`/`, `/login`, `/registro`), protegidas con `<ProtectedRoute>` (`/panel`, `/mercado`, `/parcelas/nueva`, `/parcelas/:id`, `/parcelas/:id/recomendacion`, `/parcelas/:id/simulacion`) y `*` → `/`. | Implementado |
-| **BFF** | Fastify 5.12. Única API del navegador. Registra `/api/auth`, `/api/parcelas`, `/api/mercado`, `/api/alertas` y `/api/reportes`, más health/ready. | Implementado (monolito) |
+| **BFF** | Fastify 5.12. Única API del navegador. Registra `/api/auth`, `/api/parcelas`, `/api/mercado`, `/api/alertas` y `/api/reportes`, más health/ready. | Implementado (monolito, salvo mercado) |
 | **Autenticación local** | `@fastify/jwt` + `bcryptjs`: `register`, `login`, `me` con `JWT_SECRET`. Actúa como respaldo cuando no hay Keycloak. | Implementado |
 | **Keycloak** | IdP OIDC 26 (`quay.io/keycloak/keycloak:26.0`), `start-dev --import-realm`, realm `dacs` importado desde `infra/keycloak/realm-dacs.json`. Cliente público SPA `dacs-frontend` con PKCE. | Integrado y verificado end-to-end |
 | **Validación de identidad en el BFF** | `apps/bff/src/services/keycloak.ts`: valida firma RS256 por JWKS, `iss` del realm y `azp`; vincula/sincroniza el usuario en `Usuario`. | Implementado |
 | **Motor de rotación** | Lógica de dominio dentro del BFF (`apps/bff/src/services/rotacion.ts`), apoyada en los catálogos `Cultivo` y `ReglaRotacion`. | Implementado en proceso |
 | **Recomendación agronómica** | Servicio de dominio del BFF sobre la rotación y los datos de la parcela. | Implementado |
-| **Mercado** | Cotizaciones y precios de referencia (`/api/mercado`), con el servicio `bolsaCereales.ts`. | Implementado |
+| **Servicio mercado** | `services/mercado`: Fastify propio con cotizaciones, sync con la Bolsa de Cereales, tipo de cambio (BCRA) y simulación. Dueño de `Precio` y `ParametroEconomico`. Sin puerto publicado: el BFF lo llama por HTTP interno (`MERCADO_SERVICE_URL`) y mantiene `/api/mercado` y la simulación con el mismo contrato. | Extraído (paso 2) |
 | **Alertas** | Riesgo climático por parcela (`/api/alertas`), con notificación por email vía Nodemailer y ejecución *in-process*. | Implementado |
-| **Simulación (US-10)** | Cálculo de rentabilidad por parcela; usa el tipo de cambio del BCRA con valor de respaldo. | Implementado |
+| **Simulación (US-10)** | Cálculo de rentabilidad por parcela en el servicio mercado; el BFF valida la propiedad de la parcela y le pasa superficie, rindes y catálogo. Usa el tipo de cambio del BCRA con valor de respaldo. | Implementado |
 | **Reportes (US-11)** | Informe descargable en PDF (`/api/reportes`) y asociación de productor. | Implementado |
 | **Persistencia** | PostgreSQL 16 + PostGIS 3.4 vía Prisma 7.10.1 y `@prisma/adapter-pg`. **Siete migraciones** y un seed de catálogos agronómicos. | Implementado |
 | **Integración Open-Meteo** | Pronóstico por parcela, con cache en `PronosticoClima`. | Implementado |
 | **Documentación de API** | OpenAPI 3 + Swagger UI montada en `/docs`. | Implementado |
-| **CI** | GitHub Actions con dos jobs sobre Node 24: `frontend` (lint + build + tests) y `bff` (lint + build + tests + `prisma validate`). Sin deploy. | Implementado |
+| **CI** | GitHub Actions con tres jobs sobre Node 24: `frontend` (lint + build + tests), `bff` y `mercado` (lint + build + tests + `prisma validate`). Sin deploy. | Implementado |
 | **Broker de mensajería** | RabbitMQ (D3). | Retirado del compose (KAN-24) |
 
 ### Exposición de red
 
 Hay tres piezas con puerto de host: el **BFF** (8090 → 8080 en el compose, 8080 en modo híbrido), el
 **frontend** (5173) y **Keycloak** (`${KEYCLOAK_PORT:-8081}` → 8080). PostgreSQL publica
-`${DB_PORT:-5432}` → 5432. No hay red interna de microservicios porque no existen servicios: el BFF
-accede directamente a PostgreSQL, a Open-Meteo y al JWKS de Keycloak.
+`${DB_PORT:-5432}` → 5432. El **servicio mercado** no publica puerto: solo se alcanza desde la red
+del compose (`http://mercado:8082`) y confía en ella (no recibe el token del usuario; el BFF ya lo
+validó). El BFF accede a PostgreSQL, a Open-Meteo, al JWKS de Keycloak y al servicio mercado.
 
 ---
 
@@ -154,31 +155,35 @@ ProyectoDACS/
 │       ├── src/
 │       │   ├── routes/    # auth, parcelas, clima, rotacion, mercado,
 │       │   │              # recomendacion, simulacion, alertas, reportes, health
-│       │   ├── services/  # rotacion, recomendacion, mercado, simulacion,
-│       │   │              # keycloak, openmeteo, alertas, reportes
+│       │   ├── clients/   # cliente HTTP del servicio mercado
+│       │   ├── services/  # rotacion, recomendacion, keycloak, openmeteo,
+│       │   │              # alertas, reportes
 │       │   ├── plugins/   # auth, swagger
 │       │   ├── utils/     # circuit-breaker
 │       │   ├── db.ts
 │       │   └── index.ts
 │       └── prisma/        # schema, 7 migraciones, seed.ts
-├── services/              # microservicios de dominio (no existe)
-├── packages/              # contratos/tipos compartidos (no existe)
+├── services/
+│   └── mercado/           # Fastify + Prisma (subset, sin migraciones)
+│       └── src/           # routes, services (mercado, simulacion, tipoCambio,
+│                          # bolsaCereales), scripts/sync-mercado.ts
+├── packages/
+│   └── contratos/         # tipos .d.ts compartidos BFF ↔ servicios
 ├── infra/
 │   └── keycloak/          # realm-dacs.json
 ├── docs/                  # documentación
 ├── odd/tasks/             # fichas de trabajo por rama/tarea
 ├── .github/workflows/     # ci.yml
-├── docker-compose.yml     # db, keycloak, bff, frontend
+├── docker-compose.yml     # db, keycloak, mercado, bff, frontend
 ├── package.json           # raíz de npm workspaces
 └── package-lock.json
 ```
 
-**Hecho:** `apps/frontend` y `apps/bff` existen y se construyen desde la raíz. Los workspaces
-`services/*` y `packages/*` están declarados, así que un servicio nuevo entra sin tocar la
-configuración raíz.
+**Hecho:** `apps/frontend`, `apps/bff`, `services/mercado` y `packages/contratos` se construyen
+desde la raíz. Un servicio nuevo entra sin tocar la configuración de workspaces.
 
-**Falta:** crear `services/` y `packages/` cuando haya contenido real. Un directorio vacío no
-aporta nada y hoy no existe.
+**Falta:** extraer `agro` y `parcelas + usuarios`, y mover `Precio` a su propio schema (ver
+[`microservicios.md`](./microservicios.md)).
 
 ---
 

@@ -1,14 +1,11 @@
 import type { FastifyPluginAsync, FastifyReply } from 'fastify';
 import {
-  CULTIVOS_MERCADO_VALIDOS,
-  MercadoClientError,
-  obtenerCotizacionesMercado,
-  obtenerTendenciaMercado,
-} from '../services/mercado.js';
-import {
-  BolsaCerealesError,
-  BolsaCerealesFormatoError,
-} from '../services/bolsaCereales.js';
+  ERROR_SERVICIO_NO_DISPONIBLE,
+  MercadoServiceError,
+  obtenerCotizaciones,
+  obtenerCultivosMercado,
+  obtenerHistorico,
+} from '../clients/mercado.js';
 
 const errorSchema = {
   type: 'object',
@@ -16,20 +13,14 @@ const errorSchema = {
 };
 
 /**
- * Traduce el error a un status coherente:
- * 400 el cliente pidió algo que no existe, 502 el proveedor falló, 500 lo demás.
+ * The mercado service already maps its errors (400 bad request, 502 provider failure,
+ * 500 anything else): relay its status and body. If it cannot be reached, answer 502.
  */
 function responderError(reply: FastifyReply, error: unknown) {
-  if (error instanceof MercadoClientError) {
-    return reply.code(400).send({ error: error.message });
+  if (error instanceof MercadoServiceError) {
+    return reply.code(error.status).send(error.body ?? { error: 'Error al consultar el mercado' });
   }
-  if (error instanceof BolsaCerealesFormatoError) {
-    return reply.code(502).send({ error: error.message });
-  }
-  if (error instanceof BolsaCerealesError) {
-    return reply.code(502).send({ error: error.message });
-  }
-  return reply.code(500).send({ error: 'Error al consultar el mercado' });
+  return reply.code(502).send(ERROR_SERVICIO_NO_DISPONIBLE);
 }
 
 export const mercadoRoutes: FastifyPluginAsync = async (app) => {
@@ -57,7 +48,7 @@ export const mercadoRoutes: FastifyPluginAsync = async (app) => {
     },
     async (request, reply) => {
       try {
-        return await obtenerCotizacionesMercado(request.query.cultivo ?? 'Soja');
+        return await obtenerCotizaciones(request.query.cultivo ?? 'Soja');
       } catch (error) {
         request.log.error({ err: error }, 'Error al consultar cotizaciones de mercado');
         return responderError(reply, error);
@@ -119,7 +110,7 @@ export const mercadoRoutes: FastifyPluginAsync = async (app) => {
     async (request, reply) => {
       const { cultivo = 'Soja', posicion = 'DISPONIBLE', dias = 30 } = request.query;
       try {
-        return await obtenerTendenciaMercado(cultivo, posicion, Number(dias));
+        return await obtenerHistorico(cultivo, posicion, Number(dias));
       } catch (error) {
         request.log.error({ err: error }, 'Error al consultar histórico de mercado');
         return responderError(reply, error);
@@ -139,8 +130,13 @@ export const mercadoRoutes: FastifyPluginAsync = async (app) => {
       },
       preHandler: [app.authenticate],
     },
-    async () => {
-      return { cultivos: [...CULTIVOS_MERCADO_VALIDOS] };
+    async (request, reply) => {
+      try {
+        return await obtenerCultivosMercado();
+      } catch (error) {
+        request.log.error({ err: error }, 'Error al consultar cultivos de mercado');
+        return responderError(reply, error);
+      }
     },
   );
 };
