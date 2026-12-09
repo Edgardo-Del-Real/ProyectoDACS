@@ -101,7 +101,7 @@ export interface ResumenComparacionSimulacion {
 
 export interface ParcelaSimulacionDto {
   id: string;
-  nombre: string;
+  nombre: string | null;
   hectareas: number;
 }
 

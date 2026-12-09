@@ -1,21 +1,31 @@
-import { normalizarTexto } from './rotacion.js';
+import { normalizarTexto } from '../utils/texto.js';
 import { esCotizacionStale } from './mercadoMetricas.js';
+import type {
+  HorizonteSimulacion,
+  ClaveEscenarioClima,
+  DescriptorEscenarioClima,
+  CultivoParametroSimulacion,
+  EscenarioSimulacionInput,
+  ProyeccionAnualSimulacion,
+  ResultadoEscenarioSimulacion,
+  ResumenComparacionSimulacion,
+} from '@proyectodacs/contratos';
 
-export type HorizonteSimulacion = 1 | 3 | 5;
+export type {
+  HorizonteSimulacion,
+  ClaveEscenarioClima,
+  DescriptorEscenarioClima,
+  CultivoParametroSimulacion,
+  EscenarioSimulacionInput,
+  ProyeccionAnualSimulacion,
+  ResultadoEscenarioSimulacion,
+  ResumenComparacionSimulacion,
+};
 
-export type ClaveEscenarioClima =
-  | 'normal'
-  | 'favorable'
-  | 'seco'
-  | 'sequia_severa'
-  | 'heladas';
 
-export interface DescriptorEscenarioClima {
-  clave: ClaveEscenarioClima;
-  etiqueta: string;
-  descripcion: string;
-  factorRendimiento: number;
-}
+
+
+
 
 /**
  * Factores de impacto climático sobre el rendimiento esperado (tn/ha).
@@ -101,31 +111,7 @@ export class SimulacionValidationError extends Error {
   }
 }
 
-export interface CultivoParametroSimulacion {
-  cultivo: string;
-  familiaBotanica: string;
-  retencionPct: number;
-  costoBasePorHaUsd: number;
-  rindeBaseTnHa: number;
-  rindeHistoricoParcelaTnHa: number | null;
-  precioFobUsdTn: number;
-  fuentePrecio: 'bd' | 'referencia';
-  fechaPrecio: string | null;
-}
 
-export interface EscenarioSimulacionInput {
-  id?: string;
-  nombre?: string;
-  cultivo: string;
-  /** Inversión / costo directo en USD/ha. Si se omite, usa `ParametroEconomico.costoPorHa`. */
-  inversionPorHaUsd?: number;
-  /** Escenario climático a evaluar. Por defecto: `normal`. */
-  escenarioClima?: ClaveEscenarioClima;
-  /** Rendimiento base opcional en tn/ha (si se omite, usa historial de la parcela o referencia INTA). */
-  rindeBaseTnHa?: number;
-  /** Precio FOB opcional en USD/tn para probar sensibilidad de mercado. */
-  precioFobUsdOverride?: number;
-}
 
 export interface EjecutarSimulacionInput {
   hectareas: number;
@@ -135,67 +121,8 @@ export interface EjecutarSimulacionInput {
   escenarios: EscenarioSimulacionInput[];
 }
 
-export interface ProyeccionAnualSimulacion {
-  anio: number;
-  cultivo: string;
-  precioFobUsdTn: number;
-  retencionPct: number;
-  precioNetoUsdTn: number;
-  rindeBaseTnHa: number;
-  rindeEfectivoTnHa: number;
-  produccionTn: number;
-  ingresoBrutoUsd: number;
-  retencionTotalUsd: number;
-  costoTotalUsd: number;
-  margenBrutoUsd: number;
-  margenBrutoPorHaUsd: number;
-  margenBrutoArs: number;
-  margenBrutoAcumuladoUsd: number;
-  margenBrutoAcumuladoArs: number;
-  roiPct: number;
-}
 
-export interface ResultadoEscenarioSimulacion {
-  id: string;
-  nombre: string;
-  cultivoPrincipal: string;
-  escenarioClima: DescriptorEscenarioClima;
-  inversionPorHaUsd: number;
-  costoBasePorHaUsd: number;
-  rindeBaseTnHa: number;
-  retencionPctPromedio: number;
-  precioFobReferenciaUsdTn: number;
-  precioNetoReferenciaUsdTn: number;
-  fuentePrecio: 'bd' | 'referencia' | 'manual';
-  totales: {
-    produccionTn: number;
-    ingresoBrutoUsd: number;
-    retencionTotalUsd: number;
-    costoTotalUsd: number;
-    margenBrutoUsd: number;
-    margenBrutoPorHaUsd: number;
-    margenBrutoPromedioAnualUsd: number;
-    margenBrutoArs: number;
-    margenBrutoPromedioAnualArs: number;
-    roiPct: number;
-  };
-  comparacionVsBase: {
-    diferenciaMargenUsd: number;
-    diferenciaMargenArs: number;
-    variacionPct: number | null;
-  };
-  proyeccionAnual: ProyeccionAnualSimulacion[];
-}
 
-export interface ResumenComparacionSimulacion {
-  escenarioBaseId: string;
-  mejorEscenarioId: string;
-  mejorEscenarioNombre: string;
-  peorEscenarioId: string;
-  peorEscenarioNombre: string;
-  diferenciaMejorVsPeorUsd: number;
-  diferenciaMejorVsPeorArs: number;
-}
 
 export interface ResultadoSimulacion {
   hectareas: number;

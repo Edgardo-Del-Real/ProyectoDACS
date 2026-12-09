@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { prisma } from '../db.js';
 import { obtenerPronostico } from '../services/openmeteo.js';
-import { obtenerUltimoPrecioCultivo } from '../services/mercado.js';
+import { obtenerUltimoPrecioCultivo } from '../clients/mercado.js';
 import {
   calcularRecomendacion,
   calcularDiasConRiesgoHelada,

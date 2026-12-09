@@ -84,3 +84,14 @@ export interface PrecioRecienteDto {
 export interface PreciosRecientesResponse {
   precios: PrecioRecienteDto[];
 }
+
+/**
+ * `GET /parametros-economicos/ultimo?cultivo=` (internal): latest economic parameters for an
+ * exact crop name (by `fechaVigenteDesde` desc), or null. Used by the PDF report.
+ */
+export interface ParametroEconomicoResponse {
+  parametro: {
+    retencionPct: number;
+    costoPorHa: number;
+  } | null;
+}

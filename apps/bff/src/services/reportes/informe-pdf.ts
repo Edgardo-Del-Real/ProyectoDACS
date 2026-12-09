@@ -1,6 +1,7 @@
 import * as turf from '@turf/turf';
 import type { Polygon } from 'geojson';
 import { prisma } from '../../db.js';
+import { obtenerParametroEconomico, obtenerPreciosRecientes } from '../../clients/mercado.js';
 import { obtenerPlanRotacion, type PlanRotacionResponse } from '../rotacion.js';
 import { PdfDocumentBuilder, sanitizePdfText } from './pdf-builder.js';
 
@@ -332,13 +333,8 @@ export async function recopilarDatosInforme(
     'Girasol',
   ];
 
-  const preciosDb = await prisma.precio.findMany({
-    where: {
-      cultivo: { in: cultivosEvaluados },
-    },
-    orderBy: { fecha: 'desc' },
-    distinct: ['cultivo'],
-  });
+  // The mercado service owns the Precio table; same lookup it used to run here (exact names).
+  const preciosDb = await obtenerPreciosRecientes(cultivosEvaluados);
 
   const mapaPrecios = new Map<string, PrecioReferenciaInforme>();
   for (const p of preciosDb) {
@@ -370,10 +366,7 @@ export async function recopilarDatosInforme(
   const preciosConsiderados = Array.from(mapaPrecios.values());
 
   // 5. Parámetros económicos y proyección de margen bruto (US-10 / US-11)
-  const paramEco = await prisma.parametroEconomico.findFirst({
-    where: { cultivo: cultivoSugerido.cultivo },
-    orderBy: { fechaVigenteDesde: 'desc' },
-  });
+  const paramEco = await obtenerParametroEconomico(cultivoSugerido.cultivo);
 
   const retencionPct = paramEco?.retencionPct ?? 12.0;
   const costoDirectoPorHaUsd = paramEco?.costoPorHa ?? 320.0;

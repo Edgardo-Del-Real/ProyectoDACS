@@ -2,18 +2,52 @@
  * Contract tests for /api/mercado and /api/parcelas/:id/simulacion.
  *
  * They freeze the public responses (status + body) that the frontend consumes, so the
- * extraction of the mercado service cannot change them silently. Data lives in an in-memory
- * store behind the Prisma delegates and the BCRA call is faked: no network, no database.
+ * extraction of the mercado service cannot change them silently. The snapshots were recorded
+ * against the monolith (commit 605849a) and must not change.
+ *
+ * Full path under test: BFF routes -> real HTTP -> mercado service (services/mercado) listening
+ * on a random local port. Data lives in an in-memory store behind the Prisma delegates of both
+ * processes' clients and the BCRA call is faked: no external network, no database.
  *
  * Dates are relative to "today" and normalized before comparing against the snapshot.
  */
 import { after, afterEach, before, beforeEach, describe, it } from 'node:test';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { prisma } from '../db.js';
 import { mercadoRoutes } from '../routes/mercado.js';
 import { simulacionRoutes } from '../routes/simulacion.js';
-import { FUENTE_BOLSA } from '../services/mercado.js';
-import { resetearCacheTipoCambio } from '../services/tipoCambio.js';
+
+// The mercado service is another workspace: load it at runtime (tsx) so the BFF build does not
+// compile files outside its rootDir.
+const SERVICE_SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../services/mercado/src');
+const loadService = <T>(file: string): Promise<T> =>
+  import(pathToFileURL(resolve(SERVICE_SRC, file)).href) as Promise<T>;
+
+interface ServiceModules {
+  buildApp: (opts: { logger: boolean }) => Promise<FastifyInstance>;
+  prisma: unknown;
+  FUENTE_BOLSA: string;
+  resetearCacheTipoCambio: () => void;
+}
+
+let service: ServiceModules;
+
+async function loadServiceModules(): Promise<ServiceModules> {
+  const [app, db, mercado, tipoCambio] = await Promise.all([
+    loadService<Pick<ServiceModules, 'buildApp'>>('app.ts'),
+    loadService<Pick<ServiceModules, 'prisma'>>('db.ts'),
+    loadService<Pick<ServiceModules, 'FUENTE_BOLSA'>>('services/mercado.ts'),
+    loadService<Pick<ServiceModules, 'resetearCacheTipoCambio'>>('services/tipoCambio.ts'),
+  ]);
+  return {
+    buildApp: app.buildApp,
+    prisma: db.prisma,
+    FUENTE_BOLSA: mercado.FUENTE_BOLSA,
+    resetearCacheTipoCambio: tipoCambio.resetearCacheTipoCambio,
+  };
+}
 
 const USER_ID = 'user-1';
 const PARCELA_ID = 'parcela-1';
@@ -48,7 +82,7 @@ function buildStore(): Store {
       cultivo,
       posicion,
       fecha,
-      fuente: FUENTE_BOLSA,
+      fuente: service.FUENTE_BOLSA,
       valor,
       moneda: 'USD',
       createdAt: now,
@@ -167,12 +201,18 @@ function delegate(getRows: () => Row[]) {
 type Patchable = Record<string, unknown>;
 const MODELS = ['precio', 'parcela', 'cultivo', 'parametroEconomico', 'campaniaCultivo'] as const;
 
+/** Which process owns each model: the mercado service owns prices and economic parameters. */
+function clientFor(model: (typeof MODELS)[number]): Record<string, Patchable> {
+  const owner = model === 'precio' || model === 'parametroEconomico' ? service.prisma : prisma;
+  return owner as unknown as Record<string, Patchable>;
+}
+
 let store: Store;
 const originals = new Map<string, { findMany: unknown; findFirst: unknown }>();
 
 function installFakePrisma(): void {
   for (const model of MODELS) {
-    const target = (prisma as unknown as Record<string, Patchable>)[model];
+    const target = clientFor(model)[model];
     originals.set(model, { findMany: target.findMany, findFirst: target.findFirst });
     const fake = delegate(() => store[model]);
     target.findMany = fake.findMany;
@@ -182,7 +222,7 @@ function installFakePrisma(): void {
 
 function restorePrisma(): void {
   for (const model of MODELS) {
-    const target = (prisma as unknown as Record<string, Patchable>)[model];
+    const target = clientFor(model)[model];
     const orig = originals.get(model);
     if (orig) {
       target.findMany = orig.findMany;
@@ -198,8 +238,11 @@ function restorePrisma(): void {
 const originalFetch = globalThis.fetch;
 
 function installFakeFetch(): void {
-  globalThis.fetch = (async (input: string | URL | Request) => {
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
+    if (url.startsWith(process.env.MERCADO_SERVICE_URL ?? '\u0000')) {
+      return originalFetch(input, init);
+    }
     if (url.includes('bcra')) {
       return new Response(
         JSON.stringify({
@@ -267,26 +310,37 @@ const AUTH = { authorization: 'Bearer test' };
 
 describe('Contract: /api/mercado and /api/parcelas/:id/simulacion', () => {
   let app: FastifyInstance;
+  let serviceApp: FastifyInstance;
+  const previousServiceUrl = process.env.MERCADO_SERVICE_URL;
 
   before(async () => {
+    service = await loadServiceModules();
     installFakePrisma();
     installFakeFetch();
+    serviceApp = await service.buildApp({ logger: false });
+    await serviceApp.listen({ port: 0, host: '127.0.0.1' });
+    const address = serviceApp.server.address();
+    if (!address || typeof address === 'string') throw new Error('Service did not bind a TCP port');
+    process.env.MERCADO_SERVICE_URL = `http://127.0.0.1:${address.port}`;
     app = await buildApp();
   });
 
   after(async () => {
     await app.close();
+    await serviceApp.close();
     restorePrisma();
     globalThis.fetch = originalFetch;
+    if (previousServiceUrl === undefined) delete process.env.MERCADO_SERVICE_URL;
+    else process.env.MERCADO_SERVICE_URL = previousServiceUrl;
   });
 
   beforeEach(() => {
     store = buildStore();
-    resetearCacheTipoCambio();
+    service.resetearCacheTipoCambio();
   });
 
   afterEach(() => {
-    resetearCacheTipoCambio();
+    service.resetearCacheTipoCambio();
   });
 
   const cases: Array<{ name: string; method: 'GET' | 'POST'; url: string; body?: unknown; auth?: boolean }> = [

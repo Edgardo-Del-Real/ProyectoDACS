@@ -14,6 +14,11 @@ import {
   generarDescripcionPosicion,
   type SerieHistoricaPunto,
 } from './mercadoMetricas.js';
+import type {
+  CotizacionFuturo,
+  MercadoResumenResponse,
+  TendenciaMercadoResponse,
+} from '@proyectodacs/contratos';
 
 export {
   CULTIVOS_MERCADO_VALIDOS,
@@ -40,41 +45,7 @@ export const COMANDO_SINCRONIZACION = 'npm run sync:mercado';
 
 const VENTANA_HISTORICO_MAX_DIAS = 365;
 
-export interface CotizacionFuturo {
-  id?: string;
-  cultivo: string;
-  posicion: string;
-  descripcionPosicion: string;
-  fecha: string;
-  fuente: string;
-  valor: number;
-  /** Variación porcentual contra la fecha anterior disponible, no contra una fórmula. */
-  variacionDiaPct: number;
-}
-
-export interface MercadoResumenResponse {
-  cultivo: string;
-  cultivosDisponibles: string[];
-  cotizaciones: CotizacionFuturo[];
-  spotActual: number | null;
-  futuroCercano: CotizacionFuturo | null;
-  ultimaActualizacion: string | null;
-  stale: boolean;
-  fuente: string;
-  /** Avisos del parser o del refresco: la UI los muestra para no ocultar degradaciones. */
-  advertencias: string[];
-}
-
-export interface TendenciaMercadoResponse {
-  cultivo: string;
-  posicion: string;
-  puntos: SerieHistoricaPunto[];
-  minimo: number;
-  maximo: number;
-  promedio: number;
-  variacionTotalPct: number;
-  stale: boolean;
-}
+export type { CotizacionFuturo, MercadoResumenResponse, TendenciaMercadoResponse };
 
 const aFechaISO = (fecha: Date): string => fecha.toISOString().split('T')[0];
 const aFecha = (iso: string): Date => new Date(`${iso}T00:00:00.000Z`);
@@ -387,3 +358,27 @@ export async function obtenerUltimoPrecioCultivo(
   });
 }
 
+
+export interface PrecioReciente {
+  cultivo: string;
+  posicion: string | null;
+  valor: number;
+  fuente: string;
+  fecha: Date;
+}
+
+/**
+ * Última fila de `Precio` por nombre de cultivo, comparando el nombre tal como está guardado
+ * (sin normalizar). La usa el informe PDF del BFF; conserva exactamente la consulta que el
+ * informe hacía antes de que el servicio fuera dueño de la tabla.
+ */
+export async function obtenerPreciosRecientesPorCultivo(
+  cultivos: string[],
+): Promise<PrecioReciente[]> {
+  return prisma.precio.findMany({
+    where: { cultivo: { in: cultivos } },
+    orderBy: { fecha: 'desc' },
+    distinct: ['cultivo'],
+    select: { cultivo: true, posicion: true, valor: true, fuente: true, fecha: true },
+  });
+}
