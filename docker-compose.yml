@@ -54,6 +54,35 @@ services:
       db:
         condition: service_healthy
 
+  # Internal agro service (clima, rotación, recomendación, alertas worker + email). No host port:
+  # only the BFF reaches it at http://agro:8083. It waits for mercado (it reads market prices from
+  # it, and mercado runs the shared `npm install` first).
+  agro:
+    image: node:24
+    working_dir: /app
+    volumes:
+      - .:/app
+    env_file:
+      - path: services/agro/.env
+        required: false
+    environment:
+      PORT: "8083"
+      HOST: "0.0.0.0"
+      DATABASE_URL: "postgres://dacs:dacs@db:5432/dacs"
+      MERCADO_SERVICE_URL: "http://mercado:8082"
+    command: sh -c "npm run prisma:generate --workspace @proyectodacs/agro && npm run dev --workspace @proyectodacs/agro"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8083/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+    depends_on:
+      db:
+        condition: service_healthy
+      mercado:
+        condition: service_healthy
+
   bff:
     image: node:24
     working_dir: /app
@@ -74,11 +103,14 @@ services:
       KEYCLOAK_REALM: "${KEYCLOAK_REALM:-dacs}"
       KEYCLOAK_CLIENT_ID: "${KEYCLOAK_CLIENT_ID:-dacs-frontend}"
       MERCADO_SERVICE_URL: "http://mercado:8082"
+      AGRO_SERVICE_URL: "http://agro:8083"
     command: sh -c "npm install --no-audit --no-fund && npm run dev --workspace @proyectodacs/bff"
     depends_on:
       db:
         condition: service_healthy
       mercado:
+        condition: service_healthy
+      agro:
         condition: service_healthy
       keycloak:
         condition: service_started

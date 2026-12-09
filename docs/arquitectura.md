@@ -58,29 +58,30 @@ El contrato con el frontend es una sola URL base: `VITE_API_URL` → **BFF**.
 | Componente | Rol | Estado |
 | ---------- | --- | ------ |
 | **Frontend (SPA)** | React 19 + Vite 8 + TypeScript + Tailwind. Rutas públicas (`/`, `/login`, `/registro`), protegidas con `<ProtectedRoute>` (`/panel`, `/mercado`, `/parcelas/nueva`, `/parcelas/:id`, `/parcelas/:id/recomendacion`, `/parcelas/:id/simulacion`) y `*` → `/`. | Implementado |
-| **BFF** | Fastify 5.12. Única API del navegador. Registra `/api/auth`, `/api/parcelas`, `/api/mercado`, `/api/alertas` y `/api/reportes`, más health/ready. | Implementado (monolito, salvo mercado) |
+| **BFF** | Fastify 5.12. Única API del navegador. Registra `/api/auth`, `/api/parcelas`, `/api/mercado`, `/api/alertas` y `/api/reportes`, más health/ready. | Implementado (parcelas, usuarios y reportes en proceso; mercado y agro extraídos) |
 | **Autenticación local** | `@fastify/jwt` + `bcryptjs`: `register`, `login`, `me` con `JWT_SECRET`. Actúa como respaldo cuando no hay Keycloak. | Implementado |
 | **Keycloak** | IdP OIDC 26 (`quay.io/keycloak/keycloak:26.0`), `start-dev --import-realm`, realm `dacs` importado desde `infra/keycloak/realm-dacs.json`. Cliente público SPA `dacs-frontend` con PKCE. | Integrado y verificado end-to-end |
 | **Validación de identidad en el BFF** | `apps/bff/src/services/keycloak.ts`: valida firma RS256 por JWKS, `iss` del realm y `azp`; vincula/sincroniza el usuario en `Usuario`. | Implementado |
-| **Motor de rotación** | Lógica de dominio dentro del BFF (`apps/bff/src/services/rotacion.ts`), apoyada en los catálogos `Cultivo` y `ReglaRotacion`. | Implementado en proceso |
-| **Recomendación agronómica** | Servicio de dominio del BFF sobre la rotación y los datos de la parcela. | Implementado |
+| **Motor de rotación** | En el servicio agro (`services/agro/src/services/rotacion.ts`), apoyado en los catálogos `Cultivo` y `ReglaRotacion`, de los que agro es dueño. El BFF le pasa las campañas de la parcela. | Extraído (paso 3) |
+| **Recomendación agronómica** | En el servicio agro, sobre la rotación, el clima y los precios que agro le pide al servicio mercado. El BFF valida que la parcela sea del usuario. | Extraído (paso 3) |
 | **Servicio mercado** | `services/mercado`: Fastify propio con cotizaciones, sync con la Bolsa de Cereales, tipo de cambio (BCRA) y simulación. Dueño de `Precio` y `ParametroEconomico`. Sin puerto publicado: el BFF lo llama por HTTP interno (`MERCADO_SERVICE_URL`) y mantiene `/api/mercado` y la simulación con el mismo contrato. | Extraído (paso 2) |
-| **Alertas** | Riesgo climático por parcela (`/api/alertas`), con notificación por email vía Nodemailer y ejecución *in-process*. | Implementado |
+| **Alertas** | Riesgo climático por parcela (`/api/alertas`) en el servicio agro, con notificación por email vía Nodemailer. El worker programado corre dentro de agro y lee `Parcela` y `Usuario` en modo solo lectura (acople temporal hasta el paso 4). | Extraído (paso 3) |
 | **Simulación (US-10)** | Cálculo de rentabilidad por parcela en el servicio mercado; el BFF valida la propiedad de la parcela y le pasa superficie, rindes y catálogo. Usa el tipo de cambio del BCRA con valor de respaldo. | Implementado |
 | **Reportes (US-11)** | Informe descargable en PDF (`/api/reportes`) y asociación de productor. | Implementado |
 | **Persistencia** | PostgreSQL 16 + PostGIS 3.4 vía Prisma 7.10.1 y `@prisma/adapter-pg`. **Siete migraciones** y un seed de catálogos agronómicos. | Implementado |
-| **Integración Open-Meteo** | Pronóstico por parcela, con cache en `PronosticoClima`. | Implementado |
+| **Integración Open-Meteo** | Pronóstico por parcela en el servicio agro, con cache en `PronosticoClima`. | Extraído (paso 3) |
 | **Documentación de API** | OpenAPI 3 + Swagger UI montada en `/docs`. | Implementado |
-| **CI** | GitHub Actions con tres jobs sobre Node 24: `frontend` (lint + build + tests), `bff` y `mercado` (lint + build + tests + `prisma validate`). Sin deploy. | Implementado |
+| **CI** | GitHub Actions con cuatro jobs sobre Node 24: `frontend` (lint + build + tests), `bff`, `mercado` y `agro` (lint + build + tests + `prisma validate`). Sin deploy. | Implementado |
 | **Broker de mensajería** | RabbitMQ (D3). | Retirado del compose (KAN-24) |
 
 ### Exposición de red
 
 Hay tres piezas con puerto de host: el **BFF** (8090 → 8080 en el compose, 8080 en modo híbrido), el
 **frontend** (5173) y **Keycloak** (`${KEYCLOAK_PORT:-8081}` → 8080). PostgreSQL publica
-`${DB_PORT:-5432}` → 5432. El **servicio mercado** no publica puerto: solo se alcanza desde la red
-del compose (`http://mercado:8082`) y confía en ella (no recibe el token del usuario; el BFF ya lo
-validó). El BFF accede a PostgreSQL, a Open-Meteo, al JWKS de Keycloak y al servicio mercado.
+`${DB_PORT:-5432}` → 5432. Los servicios **mercado** y **agro** no publican puerto: solo se alcanzan
+desde la red del compose (`http://mercado:8082`, `http://agro:8083`) y confían en ella (no reciben el
+token del usuario; el BFF ya lo validó). El BFF accede a PostgreSQL, al JWKS de Keycloak y a los dos
+servicios; agro accede a Open-Meteo, al SMTP y al servicio mercado (precios para la recomendación).
 
 ---
 
@@ -155,18 +156,19 @@ ProyectoDACS/
 │       ├── src/
 │       │   ├── routes/    # auth, parcelas, clima, rotacion, mercado,
 │       │   │              # recomendacion, simulacion, alertas, reportes, health
-│       │   ├── clients/   # cliente HTTP del servicio mercado
-│       │   ├── services/  # rotacion, recomendacion, keycloak, openmeteo,
-│       │   │              # alertas, reportes
+│       │   ├── clients/   # clientes HTTP de los servicios mercado y agro
+│       │   ├── services/  # keycloak, acceso-parcela, reportes
 │       │   ├── plugins/   # auth, swagger
-│       │   ├── utils/     # circuit-breaker
 │       │   ├── db.ts
 │       │   └── index.ts
 │       └── prisma/        # schema, 7 migraciones, seed.ts
 ├── services/
-│   └── mercado/           # Fastify + Prisma (subset, sin migraciones)
-│       └── src/           # routes, services (mercado, simulacion, tipoCambio,
-│                          # bolsaCereales), scripts/sync-mercado.ts
+│   ├── mercado/           # Fastify + Prisma (subset, sin migraciones)
+│   │   └── src/           # routes, services (mercado, simulacion, tipoCambio,
+│   │                      # bolsaCereales), scripts/sync-mercado.ts
+│   └── agro/              # Fastify + Prisma (subset, sin migraciones)
+│       └── src/           # routes, services (openmeteo, rotacion, recomendacion,
+│                          # alertas/ worker + mailer), clients/mercado.ts
 ├── packages/
 │   └── contratos/         # tipos .d.ts compartidos BFF ↔ servicios
 ├── infra/
@@ -174,15 +176,15 @@ ProyectoDACS/
 ├── docs/                  # documentación
 ├── odd/tasks/             # fichas de trabajo por rama/tarea
 ├── .github/workflows/     # ci.yml
-├── docker-compose.yml     # db, keycloak, mercado, bff, frontend
+├── docker-compose.yml     # db, keycloak, mercado, agro, bff, frontend
 ├── package.json           # raíz de npm workspaces
 └── package-lock.json
 ```
 
-**Hecho:** `apps/frontend`, `apps/bff`, `services/mercado` y `packages/contratos` se construyen
+**Hecho:** `apps/frontend`, `apps/bff`, `services/mercado`, `services/agro` y `packages/contratos` se construyen
 desde la raíz. Un servicio nuevo entra sin tocar la configuración de workspaces.
 
-**Falta:** extraer `agro` y `parcelas + usuarios`, y mover `Precio` a su propio schema (ver
+**Falta:** extraer `parcelas + usuarios` y mover las tablas de cada servicio a su propio schema (ver
 [`microservicios.md`](./microservicios.md)).
 
 ---
