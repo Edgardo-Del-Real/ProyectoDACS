@@ -17,11 +17,11 @@
 
 | ID | Specs | Route | Status | Evidence |
 | -- | ----- | ----- | ------ | -------- |
-| T1 | S6 | inline | pending | |
-| T2 | S1 | inline | pending | |
-| T3 | S2, S5 | inline | pending | |
-| T4 | S3, S4 | inline | pending | |
-| T5 | S2 | inline | pending | compose, CI, docs |
+| T1 | S6 | inline | done | `605849a` |
+| T2 | S1 | inline | done | `7a49819` |
+| T3 | S2, S5 | inline | done | `8a5e583` (with T4: files moved, a split commit would not build) |
+| T4 | S3, S4 | inline | done | `8a5e583` |
+| T5 | S2 | inline | done | compose, CI, docs (commit below) |
 
 - **T1** — Contract tests for `GET /api/mercado/{cotizaciones,historico,cultivos}` and `GET|POST /api/parcelas/:id/simulacion[/parametros]` against the current BFF.
 - **T2** — `packages/contratos` (types only).
@@ -42,3 +42,7 @@ Route evidence: one understood change done sequentially by the parent; no Writer
   6. Antes de mover una línea, tests que congelan cómo responden hoy `/api/mercado` y `/api/simulacion`.
 - **L2** — Coupling found before starting: `routes/simulacion.ts` reads `prisma.precio`, `cultivo`, `parametroEconomico`, `campaniaCultivo`; `routes/recomendacion.ts` imports `obtenerUltimoPrecioCultivo`; `services/reportes/informe-pdf.ts:335` reads `prisma.precio` directly.
 - **L3** — Advisory (pre-existing, not fixed here to preserve behavior): `informe-pdf.ts` filters `Precio.cultivo IN ('Soja 1ra', 'Maíz tardío', ...)` but synced rows store normalized names (`Soja`, `Maíz`), so the PDF likely always falls back to reference prices.
+- **L4** (2026-12-09) — Verification before closing T3/T4: service 62/62 tests, BFF 129/129 (contract tests included), typecheck and lint clean in both (one unused-import lint error fixed in `clients/mercado.test.ts`). BFF has no `prisma.precio`/`prisma.parametroEconomico` reads left.
+- **L5** (2026-12-09) — T5: compose `mercado` service with no published port, healthcheck on `/health`; BFF waits for it healthy (also avoids two concurrent `npm install` on the shared volume) and gets `MERCADO_SERVICE_URL=http://mercado:8082`. CI job `mercado` (lint, build, tests, prisma validate). `docker compose config` OK; service build + `prisma validate` OK locally. Docs: README, `arquitectura.md`, `microservicios.md`.
+- **L6** — Behavior note: with the service down, `/api/mercado` and simulación answer 502, recomendación computes without market prices, and the informe PDF fails (same as before when the DB was down). Documented in README.
+- **Next:** feature complete. Pending human decisions: push / PR. Full `docker compose up` not run end-to-end in this session.

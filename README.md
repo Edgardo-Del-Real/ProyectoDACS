@@ -7,10 +7,10 @@ parcela sobre un mapa, consulta el pronóstico de clima, recibe una recomendaci�
 cultivos, sigue las cotizaciones de mercado, simula la rentabilidad del ciclo y descarga un informe
 en PDF.
 
-> **Este repositorio es un MONOREPO** con **npm workspaces**. Hoy contiene dos aplicaciones reales:
-> la SPA (`apps/frontend`) y el BFF (`apps/bff`). Los paths `services/*` y `packages/*` están
-> declarados en la configuración de workspaces pero **no existen**: no hay microservicios, y el BFF
-> concentra toda la lógica de dominio como monolito.
+> **Este repositorio es un MONOREPO** con **npm workspaces**. Contiene la SPA (`apps/frontend`), el
+> BFF (`apps/bff`), el primer servicio interno extraído (`services/mercado`: precios, tipo de cambio
+> y simulación) y los tipos compartidos (`packages/contratos`). El resto del dominio sigue en el BFF
+> como monolito; el plan de extracción está en [`docs/microservicios.md`](./docs/microservicios.md).
 
 ## Documentación
 
@@ -31,16 +31,20 @@ Toda la documentación del proyecto está en [`docs/`](./docs/):
 apps/
   frontend/        SPA React 19 + Vite 8 + TypeScript + Tailwind
   bff/             Fastify 5 + Prisma 7 (única API del frontend)
+services/
+  mercado/         servicio interno: precios, tipo de cambio y simulación (solo lo llama el BFF)
+packages/
+  contratos/       tipos compartidos BFF ↔ servicios (solo .d.ts)
 docs/              documentación del proyecto
 infra/keycloak/    realm de desarrollo importado por Keycloak
 odd/tasks/         fichas de trabajo por rama/tarea
 .github/workflows/ CI de GitHub Actions
-docker-compose.yml PostgreSQL/PostGIS, Keycloak (+ servicios bff y frontend)
+docker-compose.yml PostgreSQL/PostGIS, Keycloak (+ servicios mercado, bff y frontend)
 package.json       raíz de npm workspaces
 ```
 
-`services/` y `packages/` figuran en `workspaces` pero **no existen como directorios**. Se crean
-recién cuando se extraiga el primer servicio o se necesite código compartido.
+`services/mercado` es dueño de las tablas `Precio` y `ParametroEconomico`, pero las migraciones
+siguen en `apps/bff/prisma/migrations`: el servicio solo genera su cliente de Prisma.
 
 ## Requisitos
 
@@ -71,7 +75,8 @@ Cada aplicación carga su propio archivo; **no hay un `.env` único en la raíz*
 | Aplicación | Archivo | Variables |
 | ---------- | ------- | --------- |
 | Frontend | `apps/frontend/.env.local` | `VITE_APP_NAME`<br>`VITE_API_URL`<br>`VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM`, `VITE_KEYCLOAK_CLIENT_ID` (opcionales) |
-| BFF | `apps/bff/.env` | `PORT`, `HOST`, `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `NODE_ENV`<br>`KEYCLOAK_URL`, `KEYCLOAK_INTERNAL_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, `AUTH_ALLOW_LOCAL_JWT` (opcionales)<br>`TIPO_CAMBIO_BCRA_URL`, `TIPO_CAMBIO_FALLBACK_ARS` |
+| BFF | `apps/bff/.env` | `PORT`, `HOST`, `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `NODE_ENV`<br>`KEYCLOAK_URL`, `KEYCLOAK_INTERNAL_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, `AUTH_ALLOW_LOCAL_JWT` (opcionales)<br>`MERCADO_SERVICE_URL` (por defecto `http://localhost:8082`) |
+| Servicio mercado | `services/mercado/.env` | `PORT` (8082), `HOST`, `DATABASE_URL`<br>`TIPO_CAMBIO_BCRA_URL`, `TIPO_CAMBIO_FALLBACK_ARS` |
 
 Hay un ejemplo versionado en cada workspace: `apps/frontend/.env.example` y
 `apps/bff/.env.example`.
@@ -122,17 +127,24 @@ npm run db:seed --workspace @proyectodacs/bff
 (cultivos, reglas de rotación y parámetros económicos). Para desarrollo con cambios de schema existe
 `db:migrate`, que corre `prisma migrate dev`.
 
-### 5. Levantar las dos aplicaciones
+### 5. Levantar las aplicaciones
 
-En **dos terminales distintas** desde la raíz:
+En **tres terminales distintas** desde la raíz:
 
 ```bash
 # Terminal 1 — frontend
-npm run dev                                   # http://localhost:5173
+npm run dev                                       # http://localhost:5173
 
 # Terminal 2 — BFF
-npm run dev --workspace @proyectodacs/bff     # http://localhost:8080
+npm run dev --workspace @proyectodacs/bff         # http://localhost:8080
+
+# Terminal 3 — servicio mercado (generar su cliente de Prisma la primera vez)
+npm run prisma:generate --workspace @proyectodacs/mercado
+npm run dev --workspace @proyectodacs/mercado     # http://localhost:8082
 ```
+
+Sin el servicio mercado, `/api/mercado` y `/api/parcelas/:id/simulacion` responden **502**, la
+recomendación se calcula sin precios de mercado y el informe PDF no se puede generar.
 
 `npm run dev` en la raíz arranca **solo el frontend**. El BFF no se inicia con ese comando.
 
@@ -211,11 +223,12 @@ npm run build --workspace @proyectodacs/bff
 
 | Workspace | Runner | Volumen |
 | --------- | ------ | ------- |
-| `apps/bff` | Runner nativo de Node (`node --import tsx --test`) | **151 tests** en **34 suites** |
+| `apps/bff` | Runner nativo de Node (`node --import tsx --test`) | **129 tests** en **34 suites** |
+| `services/mercado` | Runner nativo de Node (`node --import tsx --test`) | **62 tests** en **16 suites** |
 | `apps/frontend` | **Vitest 5** + Testing Library + jsdom | **29 tests** en **7 archivos** (unitarios + integración) |
 
-La CI (`.github/workflows/ci.yml`) corre ambos: el job `bff` ejecuta lint, build, tests y
-`prisma validate`; el job `frontend` ejecuta lint, build y tests. El workflow se dispara en `push` a
+La CI (`.github/workflows/ci.yml`) corre los tres: los jobs `bff` y `mercado` ejecutan lint, build,
+tests y `prisma validate`; el job `frontend` ejecuta lint, build y tests. El workflow se dispara en `push` a
 `main`, en pull requests y de forma manual. **No hay tests end-to-end de navegador**: la cobertura es
 de unitarios e integración.
 
@@ -250,7 +263,9 @@ solo valida lint, build, tests y el schema de Prisma.
 
 ### Implementado
 
-- ✅ Monorepo con npm workspaces (`apps/frontend`, `apps/bff`).
+- ✅ Monorepo con npm workspaces (`apps/frontend`, `apps/bff`, `services/mercado`, `packages/contratos`).
+- ✅ Primer microservicio extraído: `services/mercado` (paso 2 del plan), sin puerto publicado fuera
+  de Docker y con el contrato público de `/api` congelado por tests.
 - ✅ **Todas las historias de usuario, US-01 a US-11**, incluida la fase 2: simulación de
   rentabilidad (US-10) e informe en PDF (US-11).
 - ✅ Alta de parcela dibujada en el mapa, cálculo de superficie y CRUD completo.
@@ -261,12 +276,12 @@ solo valida lint, build, tests y el schema de Prisma.
 - ✅ Dashboard con datos reales e historial de campañas.
 - ✅ Swagger UI, endpoints `health`/`ready` y CORS con whitelist.
 - ✅ `docker-compose.yml` con PostgreSQL/PostGIS y Keycloak (RabbitMQ retirado en KAN-24).
-- ✅ Tests en ambos workspaces y CI en GitHub Actions con jobs `bff` y `frontend`.
+- ✅ Tests en todos los workspaces y CI en GitHub Actions con jobs `bff`, `mercado` y `frontend`.
 
 ### Deuda pendiente
 
-- ⬜ **Separación en microservicios:** `services/` y `packages/` están vacíos; mientras el BFF sea
-  un monolito, RNF-04, RNF-11 y RNF-12 no se pueden defender. El estado y el plan de extracción están
+- ⬜ **Separación en microservicios:** solo `mercado` está extraído; faltan `agro` y
+  `parcelas + usuarios`, y mover `Precio` a su propio schema. El estado y el plan de extracción están
   en [`docs/microservicios.md`](./docs/microservicios.md).
 - ⬜ **Deploy:** no existe workflow de deploy, entorno de producción ni hosting. Opciones, faltantes
   y checklist de release en [`docs/deploy.md`](./docs/deploy.md).

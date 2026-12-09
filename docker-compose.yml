@@ -30,6 +30,30 @@ services:
     volumes:
       - ./infra/keycloak:/opt/keycloak/data/import:ro
 
+  # Internal mercado service (prices, tipo de cambio, simulation). It publishes NO host port:
+  # only the BFF reaches it, over the compose network (http://mercado:8082).
+  # It runs `npm install` first; the BFF waits for it to be healthy so both containers never
+  # install into the shared node_modules at the same time.
+  mercado:
+    image: node:24
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      PORT: "8082"
+      HOST: "0.0.0.0"
+      DATABASE_URL: "postgres://dacs:dacs@db:5432/dacs"
+    command: sh -c "npm install --no-audit --no-fund && npm run prisma:generate --workspace @proyectodacs/mercado && npm run dev --workspace @proyectodacs/mercado"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8082/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+    depends_on:
+      db:
+        condition: service_healthy
+
   bff:
     image: node:24
     working_dir: /app
@@ -49,9 +73,12 @@ services:
       KEYCLOAK_INTERNAL_URL: "http://keycloak:8080"
       KEYCLOAK_REALM: "${KEYCLOAK_REALM:-dacs}"
       KEYCLOAK_CLIENT_ID: "${KEYCLOAK_CLIENT_ID:-dacs-frontend}"
+      MERCADO_SERVICE_URL: "http://mercado:8082"
     command: sh -c "npm install --no-audit --no-fund && npm run dev --workspace @proyectodacs/bff"
     depends_on:
       db:
+        condition: service_healthy
+      mercado:
         condition: service_healthy
       keycloak:
         condition: service_started
