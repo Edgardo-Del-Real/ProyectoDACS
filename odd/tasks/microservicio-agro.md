@@ -1,0 +1,36 @@
+# Microservicio agro (paso 3 del plan de extracción)
+
+**Objective:** extract `agro` (clima, rotación, recomendación, alertas + mailer) from the BFF into `services/agro`, following the `services/mercado` pattern, without changing the public `/api` contract.
+**Branch:** `feature/microservicio-agro` (from `main` @ `a75dda8`) · **Delivery:** ask-on-risk · **Runner:** `node --import tsx --test` (BFF and service), Vitest (frontend, untouched)
+
+## Specs
+
+- **S1** — Contract tests first: freeze how `GET /api/parcelas/:id/clima`, `GET /api/parcelas/catalogo-rotacion`, `GET /api/parcelas/:id/rotacion`, `POST /api/parcelas/:id/recomendacion` and `/api/alertas` (`GET /`, `POST /verificar`, `PATCH /:id/leida`, `POST /test-email`, `POST /:id/reenviar-email`) respond today.
+- **S2** — `services/agro`: own Fastify app with clima (Open-Meteo), rotación, recomendación, alertas and the mailer; `/health`, `/ready`, OpenAPI; no published port outside Docker. Owner of `PronosticoClima`, `Alerta`, `Cultivo` and `ReglaRotacion`. The alertas worker runs in this service, not in the BFF.
+- **S3** — The BFF keeps validating the token and parcela ownership, and passes agro the data it needs (parcela, campañas). Informe PDF and simulación ask agro over internal HTTP for rotación and cultivos. For the frontend, `/api/*` stays exactly the same.
+- **S4** — Decision (user, option A): the alertas worker reads `Parcela` and `Usuario` **read-only** directly from the database; documented as temporary coupling until step 4 (`parcelas + usuarios`).
+- **S5** — Compose service without published port, CI job, docs. Migrations stay owned by the BFF.
+- Assumption (same as mercado, approved in `docs/microservicios.md` §9.3): internal auth = the BFF validates; agro trusts the internal Docker network.
+
+## Tasks
+
+| ID | Specs | Route | Status | Evidence |
+| -- | ----- | ----- | ------ | -------- |
+| T1 | S1 | inline | done | 28 snapshot cases, BFF suite 157/157 |
+| T2 | S2, S4 | inline | pending | |
+| T3 | S3 | inline | pending | |
+| T4 | S5 | inline | pending | |
+
+- **T1** — Contract tests (snapshot) for every agro route against the current BFF.
+- **T2** — `services/agro`: move openmeteo, rotacion, recomendacion, alertas, mailer and their tests; Prisma subset client (owned tables + read-only `Parcela`, `Usuario`, `CampaniaCultivo`, `AsociacionProductor` if needed); internal endpoints; worker.
+- **T3** — BFF: `clients/agro.ts`; agro routes become proxies with ownership checks; informe PDF and simulación use the client; worker removed from BFF `index.ts`.
+- **T4** — Compose, CI, README / `arquitectura.md` / `microservicios.md`.
+
+Route evidence: one understood change done sequentially by the parent; T2+T3 likely one commit (files move). No Writer trigger.
+Risk: item 4 (background worker), item 1 (table ownership change, no data change).
+
+## Log
+
+- **L1** (2026-12-09, user, verbatim) — "Mergea nomas y segui, dale que es tarde" → after merging #35, continue with step 3 (`agro`).
+- **L2** (2026-12-09, user, verbatim) — "vamos con la A" — approving the proposed design: contract tests first; `services/agro` owning `PronosticoClima`, `Alerta`, `Cultivo`, `ReglaRotacion`; BFF validates and passes data; PDF and simulación use HTTP; compose/CI/docs; option A = worker reads `Parcela`/`Usuario` read-only, temporary until step 4.
+- **L3** — Coupling map: `parcela` used by agro (`openmeteo.ts:123`, `alertas.ts:585`, `routes/recomendacion.ts:79`, `routes/alertas.ts:106`) and by BFF; `campaniaCultivo` written by `parcelas.ts`, read by `rotacion.ts:773`, `routes/recomendacion.ts:90`, `simulacion.ts:47`; `cultivo` read by `simulacion.ts:43`; `informe-pdf.ts:5` imports `obtenerPlanRotacion`; `Alerta` accessed through a cast delegate (`alertas.ts:350`); worker started at `index.ts:109`.

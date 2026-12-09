@@ -1,0 +1,1352 @@
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/alertas 1`] = `
+{
+  "status": 200,
+  "body": {
+    "alertas": [
+      {
+        "id": "alerta-1",
+        "userId": "user-1",
+        "parcelaId": "parcela-2",
+        "parcelaNombre": "Lote Sur",
+        "parcelaHectareas": 18,
+        "tipo": "SEQUIA",
+        "fechaEvento": "2026-12-08",
+        "valorDetectado": 2.5,
+        "umbral": 10,
+        "mensaje": "Sequía prevista en Lote Sur",
+        "emailEnviado": true,
+        "enviadoAt": "2026-12-08T09:00:00.000Z",
+        "leida": false,
+        "createdAt": "2026-12-08T09:00:00.000Z"
+      },
+      {
+        "id": "alerta-2",
+        "userId": "user-1",
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "parcelaHectareas": 42.5,
+        "tipo": "HELADA",
+        "fechaEvento": "2026-12-05",
+        "valorDetectado": -1.5,
+        "umbral": 0,
+        "mensaje": "Helada prevista en Lote Norte",
+        "emailEnviado": false,
+        "enviadoAt": null,
+        "leida": true,
+        "createdAt": "2026-12-04T09:00:00.000Z"
+      }
+    ],
+    "resumen": {
+      "total": 2,
+      "noLeidas": 1,
+      "heladas": 1,
+      "sequias": 1
+    },
+    "umbrales": {
+      "heladaC": 0,
+      "ventanaHeladaDias": 3,
+      "sequiaMm": 10,
+      "ventanaDedupeSequiaDias": 7
+    }
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/alertas without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "No autorizado"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/alertas?parcelaId=parcela-1 1`] = `
+{
+  "status": 200,
+  "body": {
+    "alertas": [
+      {
+        "id": "alerta-2",
+        "userId": "user-1",
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "parcelaHectareas": 42.5,
+        "tipo": "HELADA",
+        "fechaEvento": "2026-12-05",
+        "valorDetectado": -1.5,
+        "umbral": 0,
+        "mensaje": "Helada prevista en Lote Norte",
+        "emailEnviado": false,
+        "enviadoAt": null,
+        "leida": true,
+        "createdAt": "2026-12-04T09:00:00.000Z"
+      }
+    ],
+    "resumen": {
+      "total": 1,
+      "noLeidas": 0,
+      "heladas": 1,
+      "sequias": 0
+    },
+    "umbrales": {
+      "heladaC": 0,
+      "ventanaHeladaDias": 3,
+      "sequiaMm": 10,
+      "ventanaDedupeSequiaDias": 7
+    }
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/alertas?soloNoLeidas=true 1`] = `
+{
+  "status": 200,
+  "body": {
+    "alertas": [
+      {
+        "id": "alerta-1",
+        "userId": "user-1",
+        "parcelaId": "parcela-2",
+        "parcelaNombre": "Lote Sur",
+        "parcelaHectareas": 18,
+        "tipo": "SEQUIA",
+        "fechaEvento": "2026-12-08",
+        "valorDetectado": 2.5,
+        "umbral": 10,
+        "mensaje": "Sequía prevista en Lote Sur",
+        "emailEnviado": true,
+        "enviadoAt": "2026-12-08T09:00:00.000Z",
+        "leida": false,
+        "createdAt": "2026-12-08T09:00:00.000Z"
+      }
+    ],
+    "resumen": {
+      "total": 1,
+      "noLeidas": 1,
+      "heladas": 0,
+      "sequias": 1
+    },
+    "umbrales": {
+      "heladaC": 0,
+      "ventanaHeladaDias": 3,
+      "sequiaMm": 10,
+      "ventanaDedupeSequiaDias": 7
+    }
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/parcelas/:id/clima (associated tecnico) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "pronostico": [
+      {
+        "fecha": "2026-12-09",
+        "tempMax": 31,
+        "tempMin": 18,
+        "precipitacion": 0
+      },
+      {
+        "fecha": "2026-12-10",
+        "tempMax": 33,
+        "tempMin": 19,
+        "precipitacion": 0.4
+      },
+      {
+        "fecha": "2026-12-11",
+        "tempMax": 34,
+        "tempMin": 20,
+        "precipitacion": 0
+      }
+    ],
+    "stale": false,
+    "fetchedAt": "2026-12-09T11:00:00.000Z",
+    "parcelaId": "parcela-2",
+    "parcelaNombre": "Lote Sur"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/parcelas/:id/clima (fresh cache) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "pronostico": [
+      {
+        "fecha": "2026-12-09",
+        "tempMax": 31,
+        "tempMin": 18,
+        "precipitacion": 0
+      },
+      {
+        "fecha": "2026-12-10",
+        "tempMax": 33,
+        "tempMin": 19,
+        "precipitacion": 0.4
+      },
+      {
+        "fecha": "2026-12-11",
+        "tempMax": 34,
+        "tempMin": 20,
+        "precipitacion": 0
+      }
+    ],
+    "stale": false,
+    "fetchedAt": "2026-12-09T11:00:00.000Z",
+    "parcelaId": "parcela-2",
+    "parcelaNombre": "Lote Sur"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/parcelas/:id/clima (no cache: Open-Meteo) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "pronostico": [
+      {
+        "fecha": "2026-12-09",
+        "tempMax": 24,
+        "tempMin": 10,
+        "precipitacion": 0
+      },
+      {
+        "fecha": "2026-12-10",
+        "tempMax": 22,
+        "tempMin": 4,
+        "precipitacion": 0.2
+      },
+      {
+        "fecha": "2026-12-11",
+        "tempMax": 15,
+        "tempMin": -1.5,
+        "precipitacion": 0
+      },
+      {
+        "fecha": "2026-12-12",
+        "tempMax": 18,
+        "tempMin": 1,
+        "precipitacion": 0
+      },
+      {
+        "fecha": "2026-12-13",
+        "tempMax": 26,
+        "tempMin": 12,
+        "precipitacion": 0.1
+      },
+      {
+        "fecha": "2026-12-14",
+        "tempMax": 28,
+        "tempMin": 14,
+        "precipitacion": 0
+      },
+      {
+        "fecha": "2026-12-15",
+        "tempMax": 27,
+        "tempMin": 13,
+        "precipitacion": 0
+      }
+    ],
+    "stale": false,
+    "fetchedAt": "2026-12-09T12:00:00.000Z",
+    "parcelaId": "parcela-1",
+    "parcelaNombre": "Lote Norte"
+  },
+  "emails": [
+    {
+      "to": "productor@example.com",
+      "subject": "❄️ Alerta de Helada en Lote Norte (2026-12-11: -1.5 °C)",
+      "meta": {
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "tipo": "HELADA",
+        "fechaEvento": "2026-12-11",
+        "valorDetectado": -1.5,
+        "umbral": 0
+      }
+    },
+    {
+      "to": "productor@example.com",
+      "subject": "🌵 Alerta de Estrés Hídrico en Lote Norte (0.3 mm previstos)",
+      "meta": {
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "tipo": "SEQUIA",
+        "fechaEvento": "2026-12-09",
+        "valorDetectado": 0.3,
+        "umbral": 10
+      }
+    }
+  ]
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/parcelas/:id/clima (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/parcelas/:id/clima without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "No autorizado"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/parcelas/:id/rotacion (default horizon) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "parcelaId": "parcela-1",
+    "parcelaNombre": "Lote Norte",
+    "tieneHistorial": true,
+    "ultimoCultivo": {
+      "campania": "2025/2026",
+      "cultivo": "Soja",
+      "familiaBotanica": "Leguminosa"
+    },
+    "secuencia": [
+      {
+        "orden": 1,
+        "campania": "2026/2027",
+        "estado": "sugerido",
+        "cultivo": "Maíz",
+        "familiaBotanica": "Gramínea",
+        "aniosEsperaMismaFamilia": 1,
+        "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+        "motivoSeleccion": "Se sugiere Maíz luego de soja (Leguminosa) para rotar hacia Gramínea, respetando los 1 año(s) mínimos de espera de la familia.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)"
+      },
+      {
+        "orden": 2,
+        "campania": "2027/2028",
+        "estado": "sugerido",
+        "cultivo": "Girasol",
+        "familiaBotanica": "Asterácea",
+        "aniosEsperaMismaFamilia": 3,
+        "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Trigo.",
+        "motivoSeleccion": "Se sugiere Girasol luego de maiz (Gramínea) para rotar hacia Asterácea, respetando los 3 año(s) mínimos de espera de la familia.",
+        "fuente": "INTA EEA Balcarce / Manfredi — Guía de Manejo de Girasol y Control Cultural de Sclerotinia y Verticillium (inta.gob.ar)"
+      },
+      {
+        "orden": 3,
+        "campania": "2028/2029",
+        "estado": "sugerido",
+        "cultivo": "Maíz",
+        "familiaBotanica": "Gramínea",
+        "aniosEsperaMismaFamilia": 1,
+        "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+        "motivoSeleccion": "Se sugiere Maíz luego de girasol (Asterácea) para rotar hacia Gramínea, respetando los 1 año(s) mínimos de espera de la familia.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)"
+      },
+      {
+        "orden": 4,
+        "campania": "2029/2030",
+        "estado": "sugerido",
+        "cultivo": "Soja",
+        "familiaBotanica": "Leguminosa",
+        "aniosEsperaMismaFamilia": 2,
+        "efectoSuelo": "La soja corta el ciclo de plagas del maíz.",
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Maíz.",
+        "motivoSeleccion": "Se sugiere Soja luego de maiz (Gramínea) para rotar hacia Leguminosa, respetando los 2 año(s) mínimos de espera de la familia.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)"
+      }
+    ],
+    "catalogo": [
+      {
+        "nombre": "Soja",
+        "familiaBotanica": "Leguminosa",
+        "cicloDias": 140,
+        "tempMinCritica": 2,
+        "efectoSuelo": "La soja corta el ciclo de plagas del maíz.",
+        "aniosEsperaMismaFamilia": 2,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Maíz.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+        "prioridadBase": 4
+      },
+      {
+        "nombre": "Maíz",
+        "familiaBotanica": "Gramínea",
+        "cicloDias": 150,
+        "tempMinCritica": 0,
+        "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+        "aniosEsperaMismaFamilia": 1,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+        "prioridadBase": 5
+      },
+      {
+        "nombre": "Trigo",
+        "familiaBotanica": "Gramínea",
+        "cicloDias": 180,
+        "tempMinCritica": -4,
+        "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+        "aniosEsperaMismaFamilia": 1,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+        "prioridadBase": 3
+      },
+      {
+        "nombre": "Girasol",
+        "familiaBotanica": "Asterácea",
+        "cicloDias": 130,
+        "tempMinCritica": -2,
+        "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+        "aniosEsperaMismaFamilia": 3,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Trigo.",
+        "fuente": "INTA EEA Balcarce / Manfredi — Guía de Manejo de Girasol y Control Cultural de Sclerotinia y Verticillium (inta.gob.ar)",
+        "prioridadBase": 3
+      }
+    ],
+    "supuestos": [],
+    "registrosIgnorados": 0
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/parcelas/:id/rotacion (no history, tecnico) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "parcelaId": "parcela-2",
+    "parcelaNombre": "Lote Sur",
+    "tieneHistorial": false,
+    "ultimoCultivo": null,
+    "secuencia": [],
+    "catalogo": [
+      {
+        "nombre": "Soja",
+        "familiaBotanica": "Leguminosa",
+        "cicloDias": 140,
+        "tempMinCritica": 2,
+        "efectoSuelo": "La soja corta el ciclo de plagas del maíz.",
+        "aniosEsperaMismaFamilia": 2,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Maíz.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+        "prioridadBase": 4
+      },
+      {
+        "nombre": "Maíz",
+        "familiaBotanica": "Gramínea",
+        "cicloDias": 150,
+        "tempMinCritica": 0,
+        "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+        "aniosEsperaMismaFamilia": 1,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+        "prioridadBase": 5
+      },
+      {
+        "nombre": "Trigo",
+        "familiaBotanica": "Gramínea",
+        "cicloDias": 180,
+        "tempMinCritica": -4,
+        "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+        "aniosEsperaMismaFamilia": 1,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+        "prioridadBase": 3
+      },
+      {
+        "nombre": "Girasol",
+        "familiaBotanica": "Asterácea",
+        "cicloDias": 130,
+        "tempMinCritica": -2,
+        "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+        "aniosEsperaMismaFamilia": 3,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Trigo.",
+        "fuente": "INTA EEA Balcarce / Manfredi — Guía de Manejo de Girasol y Control Cultural de Sclerotinia y Verticillium (inta.gob.ar)",
+        "prioridadBase": 3
+      }
+    ],
+    "supuestos": [],
+    "registrosIgnorados": 0
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/parcelas/:id/rotacion (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/parcelas/:id/rotacion?anios=6 1`] = `
+{
+  "status": 200,
+  "body": {
+    "parcelaId": "parcela-1",
+    "parcelaNombre": "Lote Norte",
+    "tieneHistorial": true,
+    "ultimoCultivo": {
+      "campania": "2025/2026",
+      "cultivo": "Soja",
+      "familiaBotanica": "Leguminosa"
+    },
+    "secuencia": [
+      {
+        "orden": 1,
+        "campania": "2026/2027",
+        "estado": "sugerido",
+        "cultivo": "Maíz",
+        "familiaBotanica": "Gramínea",
+        "aniosEsperaMismaFamilia": 1,
+        "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+        "motivoSeleccion": "Se sugiere Maíz luego de soja (Leguminosa) para rotar hacia Gramínea, respetando los 1 año(s) mínimos de espera de la familia.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)"
+      },
+      {
+        "orden": 2,
+        "campania": "2027/2028",
+        "estado": "sugerido",
+        "cultivo": "Girasol",
+        "familiaBotanica": "Asterácea",
+        "aniosEsperaMismaFamilia": 3,
+        "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Trigo.",
+        "motivoSeleccion": "Se sugiere Girasol luego de maiz (Gramínea) para rotar hacia Asterácea, respetando los 3 año(s) mínimos de espera de la familia.",
+        "fuente": "INTA EEA Balcarce / Manfredi — Guía de Manejo de Girasol y Control Cultural de Sclerotinia y Verticillium (inta.gob.ar)"
+      },
+      {
+        "orden": 3,
+        "campania": "2028/2029",
+        "estado": "sugerido",
+        "cultivo": "Maíz",
+        "familiaBotanica": "Gramínea",
+        "aniosEsperaMismaFamilia": 1,
+        "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+        "motivoSeleccion": "Se sugiere Maíz luego de girasol (Asterácea) para rotar hacia Gramínea, respetando los 1 año(s) mínimos de espera de la familia.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)"
+      },
+      {
+        "orden": 4,
+        "campania": "2029/2030",
+        "estado": "sugerido",
+        "cultivo": "Soja",
+        "familiaBotanica": "Leguminosa",
+        "aniosEsperaMismaFamilia": 2,
+        "efectoSuelo": "La soja corta el ciclo de plagas del maíz.",
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Maíz.",
+        "motivoSeleccion": "Se sugiere Soja luego de maiz (Gramínea) para rotar hacia Leguminosa, respetando los 2 año(s) mínimos de espera de la familia.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)"
+      },
+      {
+        "orden": 5,
+        "campania": "2030/2031",
+        "estado": "sugerido",
+        "cultivo": "Trigo",
+        "familiaBotanica": "Gramínea",
+        "aniosEsperaMismaFamilia": 1,
+        "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+        "motivoSeleccion": "Se sugiere Trigo luego de soja (Leguminosa) para rotar hacia Gramínea, respetando los 1 año(s) mínimos de espera de la familia.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)"
+      },
+      {
+        "orden": 6,
+        "campania": "2031/2032",
+        "estado": "sugerido",
+        "cultivo": "Girasol",
+        "familiaBotanica": "Asterácea",
+        "aniosEsperaMismaFamilia": 3,
+        "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Trigo.",
+        "motivoSeleccion": "Se sugiere Girasol luego de trigo (Gramínea) para rotar hacia Asterácea, respetando los 3 año(s) mínimos de espera de la familia.",
+        "fuente": "INTA EEA Balcarce / Manfredi — Guía de Manejo de Girasol y Control Cultural de Sclerotinia y Verticillium (inta.gob.ar)"
+      }
+    ],
+    "catalogo": [
+      {
+        "nombre": "Soja",
+        "familiaBotanica": "Leguminosa",
+        "cicloDias": 140,
+        "tempMinCritica": 2,
+        "efectoSuelo": "La soja corta el ciclo de plagas del maíz.",
+        "aniosEsperaMismaFamilia": 2,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Maíz.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+        "prioridadBase": 4
+      },
+      {
+        "nombre": "Maíz",
+        "familiaBotanica": "Gramínea",
+        "cicloDias": 150,
+        "tempMinCritica": 0,
+        "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+        "aniosEsperaMismaFamilia": 1,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+        "prioridadBase": 5
+      },
+      {
+        "nombre": "Trigo",
+        "familiaBotanica": "Gramínea",
+        "cicloDias": 180,
+        "tempMinCritica": -4,
+        "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+        "aniosEsperaMismaFamilia": 1,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+        "prioridadBase": 3
+      },
+      {
+        "nombre": "Girasol",
+        "familiaBotanica": "Asterácea",
+        "cicloDias": 130,
+        "tempMinCritica": -2,
+        "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+        "aniosEsperaMismaFamilia": 3,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Trigo.",
+        "fuente": "INTA EEA Balcarce / Manfredi — Guía de Manejo de Girasol y Control Cultural de Sclerotinia y Verticillium (inta.gob.ar)",
+        "prioridadBase": 3
+      }
+    ],
+    "supuestos": [],
+    "registrosIgnorados": 0
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/parcelas/:id/rotacion?anios=7 (schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Bad Request"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > GET /api/parcelas/catalogo-rotacion 1`] = `
+{
+  "status": 200,
+  "body": {
+    "catalogo": [
+      {
+        "nombre": "Soja",
+        "familiaBotanica": "Leguminosa",
+        "cicloDias": 140,
+        "tempMinCritica": 2,
+        "efectoSuelo": "La soja corta el ciclo de plagas del maíz.",
+        "aniosEsperaMismaFamilia": 2,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Maíz.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+        "prioridadBase": 4
+      },
+      {
+        "nombre": "Maíz",
+        "familiaBotanica": "Gramínea",
+        "cicloDias": 150,
+        "tempMinCritica": 0,
+        "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+        "aniosEsperaMismaFamilia": 1,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+        "prioridadBase": 5
+      },
+      {
+        "nombre": "Trigo",
+        "familiaBotanica": "Gramínea",
+        "cicloDias": 180,
+        "tempMinCritica": -4,
+        "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+        "aniosEsperaMismaFamilia": 1,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+        "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+        "prioridadBase": 3
+      },
+      {
+        "nombre": "Girasol",
+        "familiaBotanica": "Asterácea",
+        "cicloDias": 130,
+        "tempMinCritica": -2,
+        "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+        "aniosEsperaMismaFamilia": 3,
+        "recomendacionSucesion": "Sucesores recomendados en rotación: Trigo.",
+        "fuente": "INTA EEA Balcarce / Manfredi — Guía de Manejo de Girasol y Control Cultural de Sclerotinia y Verticillium (inta.gob.ar)",
+        "prioridadBase": 3
+      }
+    ]
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > PATCH /api/alertas/:id/leida (mark unread) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "id": "alerta-2",
+    "userId": "user-1",
+    "parcelaId": "parcela-1",
+    "parcelaNombre": "Lote Norte",
+    "parcelaHectareas": 42.5,
+    "tipo": "HELADA",
+    "fechaEvento": "2026-12-05",
+    "valorDetectado": -1.5,
+    "umbral": 0,
+    "mensaje": "Helada prevista en Lote Norte",
+    "emailEnviado": false,
+    "enviadoAt": null,
+    "leida": false,
+    "createdAt": "2026-12-04T09:00:00.000Z"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > PATCH /api/alertas/:id/leida (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Alerta no encontrada"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > PATCH /api/alertas/:id/leida 1`] = `
+{
+  "status": 200,
+  "body": {
+    "id": "alerta-1",
+    "userId": "user-1",
+    "parcelaId": "parcela-2",
+    "parcelaNombre": "Lote Sur",
+    "parcelaHectareas": 18,
+    "tipo": "SEQUIA",
+    "fechaEvento": "2026-12-08",
+    "valorDetectado": 2.5,
+    "umbral": 10,
+    "mensaje": "Sequía prevista en Lote Sur",
+    "emailEnviado": true,
+    "enviadoAt": "2026-12-08T09:00:00.000Z",
+    "leida": true,
+    "createdAt": "2026-12-08T09:00:00.000Z"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > POST /api/alertas/:id/reenviar-email (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Alerta no encontrada o no pertenece al usuario"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > POST /api/alertas/:id/reenviar-email 1`] = `
+{
+  "status": 200,
+  "body": {
+    "alerta": {
+      "id": "alerta-2",
+      "userId": "user-1",
+      "parcelaId": "parcela-1",
+      "parcelaNombre": "Lote Norte",
+      "parcelaHectareas": 42.5,
+      "tipo": "HELADA",
+      "fechaEvento": "2026-12-05",
+      "valorDetectado": -1.5,
+      "umbral": 0,
+      "mensaje": "Helada prevista en Lote Norte",
+      "emailEnviado": true,
+      "enviadoAt": "2026-12-09T12:00:00.000Z",
+      "leida": true,
+      "createdAt": "2026-12-04T09:00:00.000Z"
+    },
+    "mensaje": "Correo enviado exitosamente a productor@example.com"
+  },
+  "emails": [
+    {
+      "to": "productor@example.com",
+      "subject": "❄️ Alerta de Helada en Lote Norte (2026-12-05: -1.5 °C)",
+      "meta": {
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "tipo": "HELADA",
+        "fechaEvento": "2026-12-05",
+        "valorDetectado": -1.5,
+        "umbral": 0
+      }
+    }
+  ]
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > POST /api/alertas/test-email 1`] = `
+{
+  "status": 200,
+  "body": {
+    "ok": true,
+    "mensaje": "Correo de prueba enviado con éxito a productor@example.com",
+    "destinatario": "productor@example.com"
+  },
+  "emails": [
+    {
+      "to": "productor@example.com",
+      "subject": "🧪 Verificación de Conexión SMTP — ProyectoDACS Alertas",
+      "meta": {
+        "parcelaId": "test",
+        "parcelaNombre": "Prueba de Conexión",
+        "tipo": "HELADA",
+        "fechaEvento": "9/12/2026",
+        "valorDetectado": 0,
+        "umbral": 0
+      }
+    }
+  ]
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > POST /api/alertas/verificar (all parcelas) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "parcelasEvaluadas": 2,
+    "nuevas": [
+      {
+        "id": "alerta-new-2",
+        "userId": "user-1",
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "parcelaHectareas": 42.5,
+        "tipo": "HELADA",
+        "fechaEvento": "2026-12-11",
+        "valorDetectado": -1.5,
+        "umbral": 0,
+        "mensaje": "Alerta de helada en \\"Lote Norte\\": se prevé una mínima de -1.5 °C para el 2026-12-11 (umbral ≤ 0 °C en las próximas 72 h).",
+        "emailEnviado": true,
+        "enviadoAt": "2026-12-09T12:00:00.000Z",
+        "leida": false,
+        "createdAt": "2026-12-09T12:00:00.000Z"
+      },
+      {
+        "id": "alerta-new-3",
+        "userId": "user-1",
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "parcelaHectareas": 42.5,
+        "tipo": "SEQUIA",
+        "fechaEvento": "2026-12-09",
+        "valorDetectado": 0.3,
+        "umbral": 10,
+        "mensaje": "Alerta de estrés hídrico en \\"Lote Norte\\": precipitación acumulada prevista de 0.3 mm entre 2026-12-09 y 2026-12-15 (umbral mínimo 10 mm).",
+        "emailEnviado": true,
+        "enviadoAt": "2026-12-09T12:00:00.000Z",
+        "leida": false,
+        "createdAt": "2026-12-09T12:00:00.000Z"
+      }
+    ],
+    "omitidasPorDedupe": 1,
+    "alertas": [
+      {
+        "id": "alerta-new-2",
+        "userId": "user-1",
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "parcelaHectareas": 42.5,
+        "tipo": "HELADA",
+        "fechaEvento": "2026-12-11",
+        "valorDetectado": -1.5,
+        "umbral": 0,
+        "mensaje": "Alerta de helada en \\"Lote Norte\\": se prevé una mínima de -1.5 °C para el 2026-12-11 (umbral ≤ 0 °C en las próximas 72 h).",
+        "emailEnviado": true,
+        "enviadoAt": "2026-12-09T12:00:00.000Z",
+        "leida": false,
+        "createdAt": "2026-12-09T12:00:00.000Z"
+      },
+      {
+        "id": "alerta-new-3",
+        "userId": "user-1",
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "parcelaHectareas": 42.5,
+        "tipo": "SEQUIA",
+        "fechaEvento": "2026-12-09",
+        "valorDetectado": 0.3,
+        "umbral": 10,
+        "mensaje": "Alerta de estrés hídrico en \\"Lote Norte\\": precipitación acumulada prevista de 0.3 mm entre 2026-12-09 y 2026-12-15 (umbral mínimo 10 mm).",
+        "emailEnviado": true,
+        "enviadoAt": "2026-12-09T12:00:00.000Z",
+        "leida": false,
+        "createdAt": "2026-12-09T12:00:00.000Z"
+      },
+      {
+        "id": "alerta-1",
+        "userId": "user-1",
+        "parcelaId": "parcela-2",
+        "parcelaNombre": "Lote Sur",
+        "parcelaHectareas": 18,
+        "tipo": "SEQUIA",
+        "fechaEvento": "2026-12-08",
+        "valorDetectado": 2.5,
+        "umbral": 10,
+        "mensaje": "Sequía prevista en Lote Sur",
+        "emailEnviado": true,
+        "enviadoAt": "2026-12-08T09:00:00.000Z",
+        "leida": false,
+        "createdAt": "2026-12-08T09:00:00.000Z"
+      },
+      {
+        "id": "alerta-2",
+        "userId": "user-1",
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "parcelaHectareas": 42.5,
+        "tipo": "HELADA",
+        "fechaEvento": "2026-12-05",
+        "valorDetectado": -1.5,
+        "umbral": 0,
+        "mensaje": "Helada prevista en Lote Norte",
+        "emailEnviado": false,
+        "enviadoAt": null,
+        "leida": true,
+        "createdAt": "2026-12-04T09:00:00.000Z"
+      }
+    ],
+    "resumen": {
+      "total": 4,
+      "noLeidas": 3,
+      "heladas": 2,
+      "sequias": 2
+    },
+    "umbrales": {
+      "heladaC": 0,
+      "ventanaHeladaDias": 3,
+      "sequiaMm": 10,
+      "ventanaDedupeSequiaDias": 7
+    }
+  },
+  "emails": [
+    {
+      "to": "productor@example.com",
+      "subject": "❄️ Alerta de Helada en Lote Norte (2026-12-11: -1.5 °C)",
+      "meta": {
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "tipo": "HELADA",
+        "fechaEvento": "2026-12-11",
+        "valorDetectado": -1.5,
+        "umbral": 0
+      }
+    },
+    {
+      "to": "productor@example.com",
+      "subject": "🌵 Alerta de Estrés Hídrico en Lote Norte (0.3 mm previstos)",
+      "meta": {
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "tipo": "SEQUIA",
+        "fechaEvento": "2026-12-09",
+        "valorDetectado": 0.3,
+        "umbral": 10
+      }
+    }
+  ]
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > POST /api/alertas/verificar (one parcela) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "parcelasEvaluadas": 1,
+    "nuevas": [
+      {
+        "id": "alerta-new-2",
+        "userId": "user-1",
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "parcelaHectareas": 42.5,
+        "tipo": "HELADA",
+        "fechaEvento": "2026-12-11",
+        "valorDetectado": -1.5,
+        "umbral": 0,
+        "mensaje": "Alerta de helada en \\"Lote Norte\\": se prevé una mínima de -1.5 °C para el 2026-12-11 (umbral ≤ 0 °C en las próximas 72 h).",
+        "emailEnviado": true,
+        "enviadoAt": "2026-12-09T12:00:00.000Z",
+        "leida": false,
+        "createdAt": "2026-12-09T12:00:00.000Z"
+      },
+      {
+        "id": "alerta-new-3",
+        "userId": "user-1",
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "parcelaHectareas": 42.5,
+        "tipo": "SEQUIA",
+        "fechaEvento": "2026-12-09",
+        "valorDetectado": 0.3,
+        "umbral": 10,
+        "mensaje": "Alerta de estrés hídrico en \\"Lote Norte\\": precipitación acumulada prevista de 0.3 mm entre 2026-12-09 y 2026-12-15 (umbral mínimo 10 mm).",
+        "emailEnviado": true,
+        "enviadoAt": "2026-12-09T12:00:00.000Z",
+        "leida": false,
+        "createdAt": "2026-12-09T12:00:00.000Z"
+      }
+    ],
+    "omitidasPorDedupe": 0,
+    "alertas": [
+      {
+        "id": "alerta-new-2",
+        "userId": "user-1",
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "parcelaHectareas": 42.5,
+        "tipo": "HELADA",
+        "fechaEvento": "2026-12-11",
+        "valorDetectado": -1.5,
+        "umbral": 0,
+        "mensaje": "Alerta de helada en \\"Lote Norte\\": se prevé una mínima de -1.5 °C para el 2026-12-11 (umbral ≤ 0 °C en las próximas 72 h).",
+        "emailEnviado": true,
+        "enviadoAt": "2026-12-09T12:00:00.000Z",
+        "leida": false,
+        "createdAt": "2026-12-09T12:00:00.000Z"
+      },
+      {
+        "id": "alerta-new-3",
+        "userId": "user-1",
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "parcelaHectareas": 42.5,
+        "tipo": "SEQUIA",
+        "fechaEvento": "2026-12-09",
+        "valorDetectado": 0.3,
+        "umbral": 10,
+        "mensaje": "Alerta de estrés hídrico en \\"Lote Norte\\": precipitación acumulada prevista de 0.3 mm entre 2026-12-09 y 2026-12-15 (umbral mínimo 10 mm).",
+        "emailEnviado": true,
+        "enviadoAt": "2026-12-09T12:00:00.000Z",
+        "leida": false,
+        "createdAt": "2026-12-09T12:00:00.000Z"
+      },
+      {
+        "id": "alerta-2",
+        "userId": "user-1",
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "parcelaHectareas": 42.5,
+        "tipo": "HELADA",
+        "fechaEvento": "2026-12-05",
+        "valorDetectado": -1.5,
+        "umbral": 0,
+        "mensaje": "Helada prevista en Lote Norte",
+        "emailEnviado": false,
+        "enviadoAt": null,
+        "leida": true,
+        "createdAt": "2026-12-04T09:00:00.000Z"
+      }
+    ],
+    "resumen": {
+      "total": 3,
+      "noLeidas": 2,
+      "heladas": 2,
+      "sequias": 1
+    },
+    "umbrales": {
+      "heladaC": 0,
+      "ventanaHeladaDias": 3,
+      "sequiaMm": 10,
+      "ventanaDedupeSequiaDias": 7
+    }
+  },
+  "emails": [
+    {
+      "to": "productor@example.com",
+      "subject": "❄️ Alerta de Helada en Lote Norte (2026-12-11: -1.5 °C)",
+      "meta": {
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "tipo": "HELADA",
+        "fechaEvento": "2026-12-11",
+        "valorDetectado": -1.5,
+        "umbral": 0
+      }
+    },
+    {
+      "to": "productor@example.com",
+      "subject": "🌵 Alerta de Estrés Hídrico en Lote Norte (0.3 mm previstos)",
+      "meta": {
+        "parcelaId": "parcela-1",
+        "parcelaNombre": "Lote Norte",
+        "tipo": "SEQUIA",
+        "fechaEvento": "2026-12-09",
+        "valorDetectado": 0.3,
+        "umbral": 10
+      }
+    }
+  ]
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > POST /api/alertas/verificar (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > POST /api/parcelas/:id/recomendacion (cached forecast) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "parcela": {
+      "id": "parcela-2",
+      "nombre": "Lote Sur"
+    },
+    "fecha": "2026-12-09T12:00:00.000Z",
+    "recomendacion": {
+      "cultivo": "Girasol",
+      "familiaBotanica": "Asterácea",
+      "puntaje": 100,
+      "motivo": "Girasol: sin historial de campañas no se aplicó rotación; se combinan clima y precio. Sin riesgo de helada: mínima de 7 días 18 °C contra umbral -2 °C.",
+      "factores": [
+        {
+          "nombre": "clima",
+          "peso": 1,
+          "valor": 100,
+          "aporte": 100,
+          "motivo": "Sin riesgo de helada: mínima de 7 días 18 °C contra umbral -2 °C."
+        }
+      ]
+    },
+    "alternativas": [
+      {
+        "cultivo": "Soja",
+        "puntaje": 100,
+        "motivo": "Soja: sin historial de campañas no se aplicó rotación; se combinan clima y precio. Sin riesgo de helada: mínima de 7 días 18 °C contra umbral 2 °C. Precio de referencia 330 USD/t (fuente: bd). Último dato de hace 1 día(s)."
+      },
+      {
+        "cultivo": "Trigo",
+        "puntaje": 72.4,
+        "motivo": "Trigo: sin historial de campañas no se aplicó rotación; se combinan clima y precio. Sin riesgo de helada: mínima de 7 días 18 °C contra umbral -4 °C. Precio de referencia 210 USD/t (fuente: bd). Último dato de hace 1 día(s)."
+      }
+    ],
+    "pesosAplicados": {
+      "rotacion": 0,
+      "clima": 0.5833333333333334,
+      "precio": 0.4166666666666667
+    },
+    "climaUtilizado": {
+      "fuente": "live",
+      "antiguedadHoras": 1,
+      "tempMinProxima": 18,
+      "diasConRiesgoHelada": 0,
+      "dias": [
+        {
+          "fecha": "2026-12-09",
+          "tempMax": 31,
+          "tempMin": 18,
+          "precipitacion": 0
+        },
+        {
+          "fecha": "2026-12-10",
+          "tempMax": 33,
+          "tempMin": 19,
+          "precipitacion": 0.4
+        },
+        {
+          "fecha": "2026-12-11",
+          "tempMax": 34,
+          "tempMin": 20,
+          "precipitacion": 0
+        }
+      ]
+    },
+    "precioUtilizado": {
+      "fuente": "bd",
+      "antiguedadDias": 1,
+      "moneda": "USD/t",
+      "valores": {
+        "Soja": 330,
+        "Maíz": 185,
+        "Trigo": 210
+      }
+    },
+    "historial": {
+      "tieneHistorial": false,
+      "ultimoCultivo": null,
+      "sugerencia": "Cargá tus campañas anteriores para que la recomendación respete la rotación de cultivos."
+    },
+    "advertencias": []
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > POST /api/parcelas/:id/recomendacion (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > POST /api/parcelas/:id/recomendacion (tecnico is not owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "emails": []
+}
+`;
+
+exports[`Contract: agro routes (clima, rotación, recomendación, alertas) > POST /api/parcelas/:id/recomendacion 1`] = `
+{
+  "status": 200,
+  "body": {
+    "parcela": {
+      "id": "parcela-1",
+      "nombre": "Lote Norte"
+    },
+    "fecha": "2026-12-09T12:00:00.000Z",
+    "recomendacion": {
+      "cultivo": "Girasol",
+      "familiaBotanica": "Asterácea",
+      "puntaje": 59.2,
+      "motivo": "Girasol: Sin regla explícita; alterna de familia respecto de Soja. Sin riesgo de helada: mínima de 7 días -1.5 °C contra umbral -2 °C.",
+      "factores": [
+        {
+          "nombre": "rotacion",
+          "peso": 0.5333333333333333,
+          "valor": 55,
+          "aporte": 29.3,
+          "motivo": "Sin regla explícita; alterna de familia respecto de Soja."
+        },
+        {
+          "nombre": "clima",
+          "peso": 0.4666666666666666,
+          "valor": 64,
+          "aporte": 29.9,
+          "motivo": "Sin riesgo de helada: mínima de 7 días -1.5 °C contra umbral -2 °C."
+        }
+      ]
+    },
+    "alternativas": [
+      {
+        "cultivo": "Trigo",
+        "puntaje": 58.5,
+        "motivo": "Trigo: Sin regla explícita; alterna de familia respecto de Soja. Sin riesgo de helada: mínima de 7 días -1.5 °C contra umbral -4 °C. Precio de referencia 210 USD/t (fuente: bd). Último dato de hace 1 día(s)."
+      },
+      {
+        "cultivo": "Maíz",
+        "puntaje": 55.5,
+        "motivo": "Maíz: Sucesor recomendado de Soja (prioridad 5). El maíz aprovecha el nitrógeno residual de la soja. Riesgo de helada: 1 día(s) con mínima ≤ 0 °C (mínima pronosticada -1.5 °C). Precio de referencia 185 USD/t (fuente: bd). Último dato de hace 1 día(s)."
+      }
+    ],
+    "pesosAplicados": {
+      "rotacion": 0.4,
+      "clima": 0.35,
+      "precio": 0.25
+    },
+    "climaUtilizado": {
+      "fuente": "live",
+      "antiguedadHoras": 0,
+      "tempMinProxima": -1.5,
+      "diasConRiesgoHelada": 0,
+      "dias": [
+        {
+          "fecha": "2026-12-09",
+          "tempMax": 24,
+          "tempMin": 10,
+          "precipitacion": 0
+        },
+        {
+          "fecha": "2026-12-10",
+          "tempMax": 22,
+          "tempMin": 4,
+          "precipitacion": 0.2
+        },
+        {
+          "fecha": "2026-12-11",
+          "tempMax": 15,
+          "tempMin": -1.5,
+          "precipitacion": 0
+        },
+        {
+          "fecha": "2026-12-12",
+          "tempMax": 18,
+          "tempMin": 1,
+          "precipitacion": 0
+        },
+        {
+          "fecha": "2026-12-13",
+          "tempMax": 26,
+          "tempMin": 12,
+          "precipitacion": 0.1
+        },
+        {
+          "fecha": "2026-12-14",
+          "tempMax": 28,
+          "tempMin": 14,
+          "precipitacion": 0
+        },
+        {
+          "fecha": "2026-12-15",
+          "tempMax": 27,
+          "tempMin": 13,
+          "precipitacion": 0
+        }
+      ]
+    },
+    "precioUtilizado": {
+      "fuente": "bd",
+      "antiguedadDias": 1,
+      "moneda": "USD/t",
+      "valores": {
+        "Soja": 330,
+        "Maíz": 185,
+        "Trigo": 210
+      }
+    },
+    "historial": {
+      "tieneHistorial": true,
+      "ultimoCultivo": {
+        "cultivo": "Soja",
+        "campania": "2025/26",
+        "familiaBotanica": "Leguminosa"
+      },
+      "sugerencia": null
+    },
+    "advertencias": []
+  },
+  "emails": []
+}
+`;
