@@ -54,6 +54,31 @@ services:
       db:
         condition: service_healthy
 
+  # Internal parcelas + usuarios service (parcelas, campañas, access check, user storage). No host
+  # port: the BFF and agro reach it at http://parcelas:8084. It trusts the compose network: it has no
+  # auth of its own and receives the already-authenticated user id/rol from the BFF.
+  parcelas:
+    image: node:24
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      PORT: "8084"
+      HOST: "0.0.0.0"
+      DATABASE_URL: "postgres://dacs:dacs@db:5432/dacs"
+    command: sh -c "npm run prisma:generate --workspace @proyectodacs/parcelas && npm run dev --workspace @proyectodacs/parcelas"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8084/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+    depends_on:
+      db:
+        condition: service_healthy
+      mercado:
+        condition: service_healthy
+
   # Internal agro service (clima, rotación, recomendación, alertas worker + email). No host port:
   # only the BFF reaches it at http://agro:8083. It waits for mercado (it reads market prices from
   # it, and mercado runs the shared `npm install` first).
@@ -70,6 +95,7 @@ services:
       HOST: "0.0.0.0"
       DATABASE_URL: "postgres://dacs:dacs@db:5432/dacs"
       MERCADO_SERVICE_URL: "http://mercado:8082"
+      PARCELAS_SERVICE_URL: "http://parcelas:8084"
     command: sh -c "npm run prisma:generate --workspace @proyectodacs/agro && npm run dev --workspace @proyectodacs/agro"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:8083/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -81,6 +107,8 @@ services:
       db:
         condition: service_healthy
       mercado:
+        condition: service_healthy
+      parcelas:
         condition: service_healthy
 
   bff:
@@ -104,6 +132,7 @@ services:
       KEYCLOAK_CLIENT_ID: "${KEYCLOAK_CLIENT_ID:-dacs-frontend}"
       MERCADO_SERVICE_URL: "http://mercado:8082"
       AGRO_SERVICE_URL: "http://agro:8083"
+      PARCELAS_SERVICE_URL: "http://parcelas:8084"
     command: sh -c "npm install --no-audit --no-fund && npm run dev --workspace @proyectodacs/bff"
     depends_on:
       db:
@@ -111,6 +140,8 @@ services:
       mercado:
         condition: service_healthy
       agro:
+        condition: service_healthy
+      parcelas:
         condition: service_healthy
       keycloak:
         condition: service_started

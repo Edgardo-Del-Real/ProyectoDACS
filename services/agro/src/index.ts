@@ -7,7 +7,7 @@ const HOST = process.env.HOST ?? '0.0.0.0';
 const app = await buildApp();
 
 // US-06: the scheduled alertas sweep lives in this service (it used to run inside the BFF).
-// It reads Parcela and Usuario read-only: temporary coupling until step 4 (parcelas + usuarios).
+// It asks the parcelas service (PARCELAS_SERVICE_URL) for the parcelas and their owners' emails.
 const detenerWorkerAlertas = iniciarWorkerAlertas(app.log);
 app.addHook('onClose', async () => {
   detenerWorkerAlertas();

@@ -1,7 +1,8 @@
 # Microservicios — estado y plan de extracción
 
-> **Actualización 2026-12-09:** los pasos 1, 2 y 3 están hechos. Existen `packages/contratos`,
-> `services/mercado` y `services/agro`; parcelas, usuarios y reportes siguen en el BFF. La §1
+> **Actualización 2026-12-09:** los pasos 1 a 4 están hechos. Existen `packages/contratos`,
+> `services/mercado`, `services/agro` y `services/parcelas`. El BFF valida y firma tokens, chequea
+> roles y compone los reportes. La §1
 > describe el punto de partida (2026-12-08) y se conserva como referencia.
 >
 > Documento de trabajo. Verificado el 2026-12-08 sobre `main`. Este documento
@@ -134,7 +135,8 @@ El orden prioriza bajo acoplamiento y capacidad de revertir. **Es una propuesta,
   - `services/agro` (puerto 8083, sin puerto publicado) es dueño de `PronosticoClima`, `Alerta`,
     `Cultivo` y `ReglaRotacion`. Schema de Prisma parcial y **sin migraciones**.
   - El worker de alertas arranca en `services/agro/src/index.ts` y se detiene al cerrar el servicio.
-    Lee `Parcela` y `Usuario` **en modo solo lectura**: acople temporal aceptado hasta el paso 4.
+    En el paso 3 leía `Parcela` y `Usuario` en modo solo lectura; desde el paso 4 se los pide al
+    servicio parcelas por HTTP.
   - El BFF valida token y propiedad de la parcela (dueño o técnico asociado en clima y rotación;
     solo dueño en recomendación y alertas), lee las campañas y se las pasa a agro. El informe PDF y
     la simulación le piden a agro el plan de rotación y el catálogo de cultivos.
@@ -149,6 +151,22 @@ El orden prioriza bajo acoplamiento y capacidad de revertir. **Es una propuesta,
 - **Entrada:** los pasos 2 y 3 estables y con contract tests.
 - **Salida:** CRUD y auth en un servicio con su schema; el BFF deja de acceder a esas tablas.
 - **Riesgo:** muy alto por claves foráneas, autorización por propietario y migración de datos.
+- **Estado: hecho** (rama `feature/microservicio-parcelas`), **sin mover tablas de schema**: eso es
+  migración de datos y queda como paso aparte, con backup. Detalles:
+  - `services/parcelas` (puerto 8084, sin puerto publicado) es dueño de `Usuario`, `Parcela`,
+    `CampaniaCultivo` y `AsociacionProductor`: CRUD de parcelas y campañas, chequeo de acceso (dueño
+    o técnico asociado), vínculos productor–técnico, alta de usuarios, verificación de contraseña
+    con bcrypt y la parte de base de datos de la sincronización con Keycloak.
+  - **Decisión (opción A):** el BFF sigue validando los tokens (JWT local y Keycloak por JWKS) y
+    firmando el JWT local; `JWT_SECRET` no existe en ningún servicio y el hash de la contraseña no
+    sale de parcelas.
+  - Los chequeos de propiedad corren en el servicio con el id/rol que manda el BFF (siempre 404 para
+    no revelar parcelas ajenas). Los endpoints `/internos/*` no filtran por usuario: los usa solo agro.
+  - **Confianza en la red interna:** el servicio no tiene autenticación propia y acepta el id/rol
+    (incluido el `rol` de la sincronización con Keycloak) que le pasa el BFF. Exponerlo fuera de la
+    red del compose rompería el modelo de seguridad.
+  - El BFF ya no lee tablas de dominio. Contract tests: `apps/bff/src/contract/parcelas-auth.contract.test.ts`
+    (138 casos). Si parcelas no responde, el BFF contesta 502.
 
 ### Paso 5 — BFF como composición
 
@@ -209,4 +227,5 @@ una parte, el corte natural es **pasos 1 y 2**: dejan un servicio real y el patr
 
 **Estado:** los cinco puntos están hechos. Los tests de mercado y simulación se movieron con el
 código: hoy son 129 en el BFF (incluidos los contract tests), 62 en el servicio y 29 en el frontend.
-Después se hizo el paso 3 (`agro`, ver §5). El siguiente es `parcelas + usuarios` (paso 4).
+Después se hicieron el paso 3 (`agro`) y el paso 4 (`parcelas + usuarios`), ver §5. Quedan: mover
+las tablas de cada servicio a su propio schema (con backup) y el paso 5 (BFF solo como composición).

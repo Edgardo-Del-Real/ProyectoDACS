@@ -732,7 +732,7 @@ export function calcularPlanRotacion(params: ParametrosPlan): PlanRotacionRespon
 
 /**
  * Plan de rotación a partir de los registros de campañas de la parcela.
- * Los registros los lee el BFF (dueño de `CampaniaCultivo`) y los envía al servicio.
+ * Los registros los obtiene el BFF del servicio parcelas (dueño de `CampaniaCultivo`) y los envía a este servicio.
  */
 export async function obtenerPlanRotacion(
   registros: RegistroHistorial[],

@@ -30,7 +30,6 @@
     "@prisma/client": "^7.10.0",
     "@turf/turf": "^7.4.0",
     "@types/pg": "^8.23.1",
-    "bcryptjs": "^2.4.3",
     "fastify": "^5.12.7",
     "jose": "^6.3.0",
     "pg": "^8.23.1"
@@ -41,6 +40,7 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^24.0.0",
+    "bcryptjs": "^2.4.3",
     "eslint": "^10.9.0",
     "globals": "^17.11.0",
     "prisma": "^7.10.0",

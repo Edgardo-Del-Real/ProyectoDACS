@@ -1,6 +1,5 @@
 import type { FastifyPluginAsync, FastifyReply } from 'fastify';
 import type { ContextoParcelaSimulacion, SimulacionRequest } from '@proyectodacs/contratos';
-import { prisma } from '../db.js';
 import {
   ERROR_SERVICIO_NO_DISPONIBLE,
   MercadoServiceError,
@@ -8,6 +7,7 @@ import {
   obtenerParametrosSimulacion,
 } from '../clients/mercado.js';
 import { obtenerCultivosAgro, responderErrorAgro } from '../clients/agro.js';
+import { obtenerContextoSimulacion, responderErrorParcelas } from '../clients/parcelas.js';
 
 /**
  * Public input limits. They mirror the ones the mercado service enforces
@@ -27,35 +27,21 @@ const ERROR_RESPONSE_SCHEMA = {
 } as const;
 
 /**
- * Loads the parcela-domain data the simulation needs, only if the parcela belongs to the user.
+ * Loads the parcela-domain data the simulation needs (parcelas service) and the crop catalog (agro
+ * service), only if the parcela belongs to the user.
  * Returns null when it does not exist or is someone else's (the route answers 404).
  */
 async function cargarContextoParcela(
   parcelaId: string,
   userId: string,
 ): Promise<ContextoParcelaSimulacion | null> {
-  const parcela = await prisma.parcela.findFirst({
-    where: { id: parcelaId, userId },
-    select: { id: true, nombre: true, hectareas: true },
-  });
-  if (!parcela) return null;
+  const contexto = await obtenerContextoSimulacion(parcelaId, userId);
+  if (!contexto) return null;
 
-  // El catálogo de cultivos es del servicio agro; las campañas con rinde siguen siendo del BFF.
-  const [{ cultivos }, campaniasConRinde] = await Promise.all([
-    obtenerCultivosAgro(),
-    prisma.campaniaCultivo.findMany({
-      where: { parcelaId: parcela.id, rindeReal: { not: null } },
-      select: { cultivo: true, rindeReal: true },
-    }),
-  ]);
+  // El catálogo de cultivos es del servicio agro; las campañas con rinde son del servicio parcelas.
+  const { cultivos } = await obtenerCultivosAgro();
 
-  return {
-    parcela,
-    cultivos,
-    rindesHistoricos: campaniasConRinde.flatMap((c) =>
-      c.rindeReal === null ? [] : [{ cultivo: c.cultivo, rindeReal: c.rindeReal }],
-    ),
-  };
+  return { parcela: contexto.parcela, cultivos, rindesHistoricos: contexto.rindesHistoricos };
 }
 
 /** Relays the service error (status + body); 502 when the service cannot be reached. */
@@ -98,7 +84,7 @@ export const simulacionRoutes: FastifyPluginAsync = async (app) => {
         contexto = await cargarContextoParcela(request.params.id, request.user.id);
       } catch (error) {
         app.log.error(error);
-        const respondido = responderErrorAgro(reply, error);
+        const respondido = responderErrorParcelas(reply, error) ?? responderErrorAgro(reply, error);
         if (respondido) return respondido;
         return reply
           .code(500)
@@ -197,7 +183,7 @@ export const simulacionRoutes: FastifyPluginAsync = async (app) => {
         contexto = await cargarContextoParcela(request.params.id, request.user.id);
       } catch (error) {
         app.log.error(error);
-        const respondido = responderErrorAgro(reply, error);
+        const respondido = responderErrorParcelas(reply, error) ?? responderErrorAgro(reply, error);
         if (respondido) return respondido;
         return reply.code(500).send({ error: 'No se pudo ejecutar la simulación de escenarios' });
       }

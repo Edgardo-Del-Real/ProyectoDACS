@@ -1,5 +1,13 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { prisma } from '../db.js';
+import {
+  desvincularProductor,
+  listarProductoresDelTecnico,
+  listarTecnicosDelProductor,
+  relayParcelas,
+  responderErrorParcelas,
+  revocarTecnico,
+  vincularTecnico,
+} from '../clients/parcelas.js';
 import { buscarParcelaConAcceso } from '../services/acceso-parcela.js';
 import {
   InformePdfService,
@@ -71,6 +79,8 @@ export const reportesRoutes: FastifyPluginAsync = async (app) => {
           .send(pdfBuffer);
       } catch (error) {
         request.log.error({ err: error, parcelaId }, 'Error al generar informe PDF de la parcela');
+        const respondido = responderErrorParcelas(reply, error);
+        if (respondido) return respondido;
         return reply.code(500).send({
           error: 'Error interno al generar el informe técnico en PDF',
         });
@@ -121,6 +131,8 @@ export const reportesRoutes: FastifyPluginAsync = async (app) => {
         return datos;
       } catch (error) {
         request.log.error({ err: error, parcelaId }, 'Error al consultar datos del informe');
+        const respondido = responderErrorParcelas(reply, error);
+        if (respondido) return respondido;
         return reply.code(500).send({
           error: 'Error interno al consultar los datos del informe',
         });
@@ -171,64 +183,9 @@ export const reportesRoutes: FastifyPluginAsync = async (app) => {
         });
       }
 
-      // Respuesta uniforme anti-enumeración: tanto si el email no existe como si no es TECNICO
-      const tecnico = await prisma.usuario.findFirst({
-        where: {
-          email: email.toLowerCase().trim(),
-          rol: 'TECNICO',
-        },
-        select: { id: true, nombre: true, email: true, rol: true },
-      });
-
-      if (!tecnico) {
-        return reply.code(404).send({
-          error: 'No se encontró un técnico extensionista registrado con ese correo electrónico',
-        });
-      }
-
-      if (tecnico.id === productorId) {
-        return reply.code(400).send({
-          error: 'No podés asignarte a vos mismo como asesor técnico',
-        });
-      }
-
-      const existente = await prisma.asociacionProductor.findUnique({
-        where: {
-          tecnicoId_productorId: {
-            tecnicoId: tecnico.id,
-            productorId,
-          },
-        },
-      });
-
-      if (existente) {
-        return reply.code(200).send({
-          mensaje: 'El técnico ya tiene acceso autorizado a tus parcelas',
-          asociacionId: existente.id,
-          tecnico: {
-            id: tecnico.id,
-            nombre: tecnico.nombre,
-            email: tecnico.email,
-          },
-        });
-      }
-
-      const nueva = await prisma.asociacionProductor.create({
-        data: {
-          tecnicoId: tecnico.id,
-          productorId,
-        },
-      });
-
-      return reply.code(201).send({
-        mensaje: 'Técnico extensionista vinculado con éxito',
-        asociacionId: nueva.id,
-        tecnico: {
-          id: tecnico.id,
-          nombre: tecnico.nombre,
-          email: tecnico.email,
-        },
-      });
+      // El servicio parcelas (dueño de Usuario y AsociacionProductor) busca al técnico por email con
+      // respuesta uniforme anti-enumeración, rechaza la autoasignación y crea el vínculo.
+      return relayParcelas(reply, () => vincularTecnico({ productorId, email }));
     },
   );
 
@@ -247,30 +204,8 @@ export const reportesRoutes: FastifyPluginAsync = async (app) => {
       },
       preHandler: [app.authenticate],
     },
-    async (request) => {
-      const productorId = request.user.id;
-
-      const asociaciones = await prisma.asociacionProductor.findMany({
-        where: { productorId },
-        include: {
-          tecnico: {
-            select: {
-              id: true,
-              nombre: true,
-              email: true,
-              rol: true,
-            },
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-      });
-
-      return asociaciones.map((a) => ({
-        asociacionId: a.id,
-        fechaAsociacion: a.createdAt.toISOString(),
-        tecnico: a.tecnico,
-      }));
-    },
+    async (request, reply) =>
+      relayParcelas(reply, () => listarTecnicosDelProductor(request.user.id)),
   );
 
   // DELETE /api/productor/tecnicos/:tecnicoId - Revocar acceso a un técnico
@@ -295,27 +230,7 @@ export const reportesRoutes: FastifyPluginAsync = async (app) => {
       preHandler: [app.authenticate],
     },
     async (request, reply) => {
-      const productorId = request.user.id;
-      const { tecnicoId } = request.params;
-
-      const asociacion = await prisma.asociacionProductor.findUnique({
-        where: {
-          tecnicoId_productorId: {
-            tecnicoId,
-            productorId,
-          },
-        },
-      });
-
-      if (!asociacion) {
-        return reply.code(404).send({ error: 'Asociación no encontrada' });
-      }
-
-      await prisma.asociacionProductor.delete({
-        where: { id: asociacion.id },
-      });
-
-      return { ok: true, mensaje: 'Acceso técnico revocado con éxito' };
+      return relayParcelas(reply, () => revocarTecnico(request.user.id, request.params.tecnicoId));
     },
   );
 
@@ -346,37 +261,7 @@ export const reportesRoutes: FastifyPluginAsync = async (app) => {
         });
       }
 
-      const tecnicoId = request.user.id;
-
-      const asociaciones = await prisma.asociacionProductor.findMany({
-        where: { tecnicoId },
-        include: {
-          productor: {
-            select: {
-              id: true,
-              nombre: true,
-              email: true,
-              rol: true,
-              parcelas: {
-                select: {
-                  id: true,
-                  nombre: true,
-                  hectareas: true,
-                  createdAt: true,
-                },
-                orderBy: { createdAt: 'desc' },
-              },
-            },
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-      });
-
-      return asociaciones.map((a) => ({
-        asociacionId: a.id,
-        fechaAsociacion: a.createdAt.toISOString(),
-        productor: a.productor,
-      }));
+      return relayParcelas(reply, () => listarProductoresDelTecnico(request.user.id));
     },
   );
 
@@ -409,27 +294,7 @@ export const reportesRoutes: FastifyPluginAsync = async (app) => {
         });
       }
 
-      const tecnicoId = request.user.id;
-      const { productorId } = request.params;
-
-      const asociacion = await prisma.asociacionProductor.findUnique({
-        where: {
-          tecnicoId_productorId: {
-            tecnicoId,
-            productorId,
-          },
-        },
-      });
-
-      if (!asociacion) {
-        return reply.code(404).send({ error: 'Asociación no encontrada' });
-      }
-
-      await prisma.asociacionProductor.delete({
-        where: { id: asociacion.id },
-      });
-
-      return { ok: true, mensaje: 'Productor desvinculado con éxito' };
+      return relayParcelas(reply, () => desvincularProductor(request.user.id, request.params.productorId));
     },
   );
 };

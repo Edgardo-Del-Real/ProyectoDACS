@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { buscarParcelaConAcceso } from '../services/acceso-parcela.js';
 import { obtenerClima, responderErrorAgro } from '../clients/agro.js';
+import { responderErrorParcelas } from '../clients/parcelas.js';
 
 export const climaRoutes: FastifyPluginAsync = async (app) => {
   // GET /api/parcelas/:id/clima - Obtener pronóstico de 7 días
@@ -38,7 +39,7 @@ export const climaRoutes: FastifyPluginAsync = async (app) => {
         };
       } catch (error) {
         app.log.error(error);
-        const respondido = responderErrorAgro(reply, error);
+        const respondido = responderErrorParcelas(reply, error) ?? responderErrorAgro(reply, error);
         if (respondido) return respondido;
         return reply.code(500).send({
           error: 'Error al obtener el pronóstico',

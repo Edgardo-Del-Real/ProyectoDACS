@@ -11,11 +11,16 @@ import { prisma } from '../db.js';
 
 type Delegate = Record<string, (...args: unknown[]) => Promise<unknown>>;
 const cultivo = prisma.cultivo as unknown as Delegate;
+const pronostico = prisma.pronosticoClima as unknown as Delegate;
 const db = prisma as unknown as { $queryRaw: unknown };
 
 describe('Internal agro endpoints', () => {
   let app: FastifyInstance;
-  const originals = { cultivoFindMany: cultivo.findMany, queryRaw: db.$queryRaw };
+  const originals = {
+    cultivoFindMany: cultivo.findMany,
+    pronosticoFindUnique: pronostico.findUnique,
+    queryRaw: db.$queryRaw,
+  };
 
   before(async () => {
     app = await buildApp({ logger: false });
@@ -24,6 +29,7 @@ describe('Internal agro endpoints', () => {
 
   after(async () => {
     cultivo.findMany = originals.cultivoFindMany;
+    pronostico.findUnique = originals.pronosticoFindUnique;
     db.$queryRaw = originals.queryRaw;
     await app.close();
   });
@@ -41,6 +47,32 @@ describe('Internal agro endpoints', () => {
     const res = await app.inject({ method: 'GET', url: '/ready' });
     assert.equal(res.statusCode, 503);
     assert.equal(res.json().db, 'down');
+  });
+
+  it('GET /clima/:parcelaId/cache returns the cached forecast of any age without asking for a fresh one', async () => {
+    let received: unknown;
+    pronostico.findUnique = async (args: unknown) => {
+      received = args;
+      return {
+        datos: [{ fecha: '2026-12-09', tempMax: 30, tempMin: 12, precipitacion: 0 }],
+        fetchedAt: new Date('2020-01-01T00:00:00.000Z'),
+      };
+    };
+
+    const res = await app.inject({ method: 'GET', url: '/clima/parcela-1/cache' });
+
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(res.json(), {
+      pronostico: {
+        datos: [{ fecha: '2026-12-09', tempMax: 30, tempMin: 12, precipitacion: 0 }],
+        fetchedAt: '2020-01-01T00:00:00.000Z',
+      },
+    });
+    assert.deepEqual(received, { where: { parcelaId: 'parcela-1' } });
+
+    pronostico.findUnique = async () => null;
+    const vacio = await app.inject({ method: 'GET', url: '/clima/parcela-2/cache' });
+    assert.deepEqual(vacio.json(), { pronostico: null });
   });
 
   it('GET /rotacion/cultivos returns name and family ordered by name', async () => {

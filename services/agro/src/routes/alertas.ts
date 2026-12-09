@@ -161,7 +161,7 @@ export const alertasRoutes: FastifyPluginAsync = async (app) => {
         tags: ['Alertas'],
         summary: 'Enviar correo de prueba mediante Nodemailer (US-06)',
         description:
-          'Verifica la conexión con el servidor SMTP configurado y despacha un correo de comprobación al destinatario que envía el BFF (dueño de `Usuario`).',
+          'Verifica la conexión con el servidor SMTP configurado y despacha un correo de comprobación al destinatario que envía el BFF (que lo obtiene del servicio parcelas, dueño de `Usuario`).',
         body: {
           type: 'object',
           required: ['email'],

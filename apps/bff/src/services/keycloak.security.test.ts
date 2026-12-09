@@ -1,14 +1,12 @@
-import { describe, it, before } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from 'jose';
 import {
-  KEYCLOAK_MANAGED_PASSWORD_HASH,
   buildKeycloakIssuer,
+  KeycloakAccountLinkError,
   syncKeycloakUser,
   verifyKeycloakAccessToken,
   type KeycloakConfig,
-  type SyncedUsuario,
-  type UsuarioSyncRepository,
 } from './keycloak.js';
 
 const config: KeycloakConfig = {
@@ -71,93 +69,111 @@ describe('services/keycloak — verifyKeycloakAccessToken', () => {
   });
 });
 
-function repoWith(existing: SyncedUsuario | null, overrides: Partial<UsuarioSyncRepository> = {}) {
-  const calls = { create: 0, update: 0 };
-  const repo: UsuarioSyncRepository = {
-    findUnique: async () => existing,
-    create: async (args) => {
-      calls.create += 1;
-      return { id: 'nuevo', ...args.data };
-    },
-    update: async (args) => {
-      calls.update += 1;
-      return { ...(existing as SyncedUsuario), ...args.data };
-    },
-    ...overrides,
-  };
-  return { repo, calls };
-}
+describe('services/keycloak — syncKeycloakUser (identity sent to the parcelas service)', () => {
+  const sincronizado = { id: 'u1', email: 'victima@dacs.com', nombre: 'Víctima', rol: 'AGRICULTOR' as const };
 
-describe('services/keycloak — account linking safety', () => {
-  const localAccount: SyncedUsuario = {
-    id: 'victima',
-    email: 'victima@dacs.com',
-    nombre: 'Víctima',
-    rol: 'AGRICULTOR',
-    passwordHash: '$2b$10$hashlocal',
-  };
-
-  it('refuses to link a pre-existing local account when the email is not verified', async () => {
-    const { repo, calls } = repoWith(localAccount);
-    await assert.rejects(
-      syncKeycloakUser(
-        { sub: 'atacante', email: 'victima@dacs.com', email_verified: false },
-        config,
-        repo,
-      ),
-      /verificado/,
-    );
-    assert.deepEqual(calls, { create: 0, update: 0 });
-  });
-
-  it('links a pre-existing local account when the email is verified', async () => {
-    const { repo } = repoWith(localAccount);
+  it('sends the normalized identity, the resolved role and the verified flag', async () => {
+    let enviado: unknown;
     const user = await syncKeycloakUser(
-      { sub: 'kc-victima', email: 'victima@dacs.com', email_verified: true, name: 'Víctima' },
+      {
+        sub: 'kc-1',
+        email: '  Victima@DACS.com ',
+        email_verified: true,
+        name: 'Víctima',
+        realm_access: { roles: ['TECNICO'] },
+      },
       config,
-      repo,
+      async (identidad) => {
+        enviado = identidad;
+        return { ...sincronizado, rol: 'TECNICO' };
+      },
     );
-    assert.equal(user.id, 'victima');
-    assert.equal('passwordHash' in user, false);
+    assert.deepEqual(enviado, {
+      email: 'victima@dacs.com',
+      nombre: 'Víctima',
+      rol: 'TECNICO',
+      emailVerified: true,
+    });
+    assert.equal(user.rol, 'TECNICO');
   });
 
-  it('keeps working for a Keycloak-managed row with an unverified email', async () => {
-    const { repo } = repoWith({ ...localAccount, passwordHash: KEYCLOAK_MANAGED_PASSWORD_HASH });
-    const user = await syncKeycloakUser(
-      { sub: 'kc-1', email: 'victima@dacs.com', email_verified: false, name: 'Víctima' },
-      config,
-      repo,
-    );
-    assert.equal(user.id, 'victima');
+  it('treats a missing or false email_verified claim as not verified', async () => {
+    const flags: boolean[] = [];
+    const registrar = async (identidad: { emailVerified: boolean }) => {
+      flags.push(identidad.emailVerified);
+      return sincronizado;
+    };
+    await syncKeycloakUser({ sub: 'kc-1', email: 'victima@dacs.com' }, config, registrar);
+    await syncKeycloakUser({ sub: 'kc-1', email: 'victima@dacs.com', email_verified: false }, config, registrar);
+    assert.deepEqual(flags, [false, false]);
   });
 
-  it('does not use preferred_username as the email', async () => {
-    const { repo, calls } = repoWith(localAccount);
+  it('does not use preferred_username as the email and never calls the service without one', async () => {
+    let llamadas = 0;
     await assert.rejects(
       syncKeycloakUser(
         { sub: 'kc-1', preferred_username: 'victima@dacs.com', email_verified: true },
         config,
-        repo,
+        async () => {
+          llamadas += 1;
+          return sincronizado;
+        },
       ),
       /email/,
     );
-    assert.deepEqual(calls, { create: 0, update: 0 });
+    assert.equal(llamadas, 0);
+  });
+});
+
+describe('services/keycloak — account linking refusal of the parcelas service', () => {
+  const originalFetch = globalThis.fetch;
+  const previousUrl = process.env.PARCELAS_SERVICE_URL;
+
+  before(() => {
+    process.env.PARCELAS_SERVICE_URL = 'http://parcelas.test:8084';
   });
 
-  it('recovers when a parallel request created the row first (unique violation)', async () => {
-    const created = { ...localAccount, passwordHash: KEYCLOAK_MANAGED_PASSWORD_HASH };
-    let lookups = 0;
-    const { repo } = repoWith(null, {
-      findUnique: async () => (lookups++ === 0 ? null : created),
-      create: async () => {
-        throw Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
-      },
-    });
-    const user = await syncKeycloakUser(
-      { sub: 'kc-1', email: 'victima@dacs.com', email_verified: true, name: 'Víctima' },
-      config,
-      repo,
+  after(() => {
+    globalThis.fetch = originalFetch;
+    if (previousUrl === undefined) delete process.env.PARCELAS_SERVICE_URL;
+    else process.env.PARCELAS_SERVICE_URL = previousUrl;
+  });
+
+  it('maps the service 403 to KeycloakAccountLinkError with its message', async () => {
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ error: 'Forbidden', message: 'El email no está verificado' }), {
+        status: 403,
+        headers: { 'content-type': 'application/json' },
+      })) as typeof fetch;
+
+    await assert.rejects(
+      syncKeycloakUser({ sub: 'atacante', email: 'victima@dacs.com', email_verified: false }, config),
+      (err: unknown) => err instanceof KeycloakAccountLinkError && /verificado/.test(err.message),
     );
+  });
+
+  it('posts the identity to the service and returns the stored user', async () => {
+    let received: { url: string; body: unknown } | undefined;
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      received = { url: String(input), body: JSON.parse(String(init?.body)) };
+      return new Response(JSON.stringify({ user: { id: 'victima', email: 'victima@dacs.com', nombre: 'Víctima', rol: 'AGRICULTOR' } }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    const user = await syncKeycloakUser(
+      { sub: 'kc-victima', email: 'victima@dacs.com', email_verified: true, name: 'Víctima' },
+      config,
+    );
+    assert.equal(received?.url, 'http://parcelas.test:8084/usuarios/sincronizar-keycloak');
+    assert.deepEqual(received?.body, {
+      email: 'victima@dacs.com',
+      nombre: 'Víctima',
+      rol: 'AGRICULTOR',
+      emailVerified: true,
+    });
     assert.equal(user.id, 'victima');
+    assert.equal('passwordHash' in user, false);
   });
 });

@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { PdfDocumentBuilder, sanitizePdfText } from './pdf-builder.js';
-import {
-  evaluarAccesoParcela,
-  type SolicitanteInforme,
-} from './informe-pdf.js';
 
 describe('PdfDocumentBuilder (US-11)', () => {
   it('genera un buffer PDF estándar válido que inicia con %PDF-1.4 y concluye con %%EOF', () => {
@@ -115,66 +111,5 @@ describe('sanitizePdfText (WinAnsiEncoding)', () => {
     assert.ok(sanitized.includes('\\('));
     assert.ok(sanitized.includes('\\)'));
     assert.ok(sanitized.includes('\\\\'));
-  });
-});
-
-describe('evaluarAccesoParcela — Reglas de Autorización US-11 CA 3', () => {
-  const USUARIO_PRODUCTOR: SolicitanteInforme = {
-    id: 'usr_productor_1',
-    email: 'productor@dacs.com',
-    nombre: 'Productor Titular',
-    rol: 'AGRICULTOR',
-  };
-
-  const USUARIO_TECNICO_ASOCIADO: SolicitanteInforme = {
-    id: 'usr_tecnico_1',
-    email: 'tecnico@dacs.com',
-    nombre: 'Ing. Extensionista INTA',
-    rol: 'TECNICO',
-  };
-
-  const USUARIO_AJENO: SolicitanteInforme = {
-    id: 'usr_ajeno_9',
-    email: 'ajeno@dacs.com',
-    nombre: 'Usuario Sin Relación',
-    rol: 'AGRICULTOR',
-  };
-
-  const PARCELA_TEST = {
-    id: 'parc_100',
-    userId: USUARIO_PRODUCTOR.id,
-    nombre: 'Lote Norte',
-    hectareas: 120.0,
-  };
-
-  it('permite el acceso si el usuario es el dueño legítimo de la parcela (PROPIETARIO)', () => {
-    const res = evaluarAccesoParcela(USUARIO_PRODUCTOR, PARCELA_TEST.userId, false);
-    assert.equal(res.permitida, true);
-    assert.equal(res.motivo, 'PROPIETARIO');
-  });
-
-  it('permite el acceso si el usuario es un técnico extensionista con el productor asociado (US-11)', () => {
-    const res = evaluarAccesoParcela(USUARIO_TECNICO_ASOCIADO, PARCELA_TEST.userId, true);
-    assert.equal(res.permitida, true);
-    assert.equal(res.motivo, 'TECNICO_ASOCIADO');
-  });
-
-  it('rechaza con 403 Forbidden si el usuario es técnico pero no está asociado al productor', () => {
-    const res = evaluarAccesoParcela(USUARIO_TECNICO_ASOCIADO, PARCELA_TEST.userId, false);
-    assert.equal(res.permitida, false);
-    assert.equal(res.motivo, 'FORBIDDEN');
-    assert.equal(res.error, 'Parcela no encontrada');
-  });
-
-  it('rechaza con 403 Forbidden si un usuario no técnico intenta acceder a parcela ajena aun con supuesto flag asociado', () => {
-    const res = evaluarAccesoParcela(USUARIO_AJENO, PARCELA_TEST.userId, true);
-    assert.equal(res.permitida, false);
-    assert.equal(res.motivo, 'FORBIDDEN');
-  });
-
-  it('rechaza con 403 Forbidden si la parcela no es propia ni de un productor asociado (US-11 CA 3)', () => {
-    const res = evaluarAccesoParcela(USUARIO_AJENO, PARCELA_TEST.userId, false);
-    assert.equal(res.permitida, false);
-    assert.equal(res.motivo, 'FORBIDDEN');
   });
 });

@@ -1,4 +1,5 @@
 import { prisma } from '../../db.js';
+import { parcelasClient, type ParcelasClient, type ParcelaResumen } from '../../clients/parcelas.js';
 import { obtenerPronostico, type PronosticoDia } from '../openmeteo.js';
 import {
   AlertaEmailService,
@@ -286,13 +287,6 @@ interface AlertaRow {
   createdAt: Date;
 }
 
-interface AlertaConParcelaRow extends AlertaRow {
-  parcela: {
-    nombre: string | null;
-    hectareas: number;
-  };
-}
-
 /**
  * Contrato tipado del modelo `Alerta` sobre PrismaClient.
  * Garantiza seguridad de tipos en el IDE aun antes de regenerar los artefactos locales de `.prisma/client`.
@@ -301,13 +295,9 @@ interface AlertaPrismaDelegate {
   findMany(args: {
     where: Record<string, unknown>;
     select?: Record<string, boolean>;
-    include?: Record<string, unknown>;
     orderBy?: Array<Record<string, 'asc' | 'desc'>>;
-  }): Promise<AlertaConParcelaRow[]>;
-  findFirst(args: {
-    where: Record<string, unknown>;
-    include: Record<string, unknown>;
-  }): Promise<AlertaConParcelaRow | null>;
+  }): Promise<AlertaRow[]>;
+  findFirst(args: { where: Record<string, unknown> }): Promise<AlertaRow | null>;
   upsert(args: {
     where: {
       parcelaId_tipo_fechaEvento: {
@@ -398,22 +388,19 @@ export async function verificarAlertasDeParcela(
     pronosticoPreCargado?: PronosticoDia[];
     sender?: EmailSender;
     umbrales?: Partial<UmbralesAlerta>;
+    /** Cliente Prisma alternativo para la tabla `Alerta` (tests). */
     db?: unknown;
+    /** Cliente alternativo del servicio parcelas (tests). */
+    parcelas?: ParcelasClient;
   },
 ): Promise<VerificacionParcelaResultado | null> {
-  const dbClient = (opciones?.db ?? prisma) as typeof prisma;
-  const parcela = await dbClient.parcela.findUnique({
-    where: { id: parcelaId },
-    include: {
-      usuario: {
-        select: { id: true, email: true, nombre: true },
-      },
-    },
-  });
+  // La parcela y su titular son del servicio parcelas: se consultan por HTTP.
+  const datosParcela = await (opciones?.parcelas ?? parcelasClient).obtenerParcela(parcelaId);
 
-  if (!parcela) {
+  if (!datosParcela) {
     return null;
   }
+  const { parcela, usuario } = datosParcela;
 
   let diasPronostico = opciones?.pronosticoPreCargado;
   if (!diasPronostico) {
@@ -506,8 +493,8 @@ export async function verificarAlertasDeParcela(
     }
 
     const emailPayload = alertaEmailService.construirEmail({
-      destinatarioEmail: parcela.usuario.email,
-      destinatarioNombre: parcela.usuario.nombre,
+      destinatarioEmail: usuario.email,
+      destinatarioNombre: usuario.nombre,
       parcelaId: parcela.id,
       parcelaNombre: parcela.nombre,
       alerta: candidata,
@@ -529,7 +516,7 @@ export async function verificarAlertasDeParcela(
       });
 
       console.warn(
-        `[alertas-worker] ⚠️ No se pudo enviar el email a <${parcela.usuario.email}> (intento ${intentos}, próximo reintento en ${Math.round(backoffMs / 1000)}s):`,
+        `[alertas-worker] ⚠️ No se pudo enviar el email a <${usuario.email}> (intento ${intentos}, próximo reintento en ${Math.round(backoffMs / 1000)}s):`,
         err instanceof Error ? err.message : err,
       );
       // Si el envío falla, revertí el flag (o registrá el fallo) para que pueda reintentarse al vencer el backoff
@@ -577,18 +564,13 @@ export async function verificarAlertasDeParcela(
 export async function verificarAlertasDeUsuario(
   userId: string,
   parcelaId?: string,
+  parcelasApi: ParcelasClient = parcelasClient,
 ): Promise<{
   parcelasEvaluadas: number;
   nuevas: AlertaRegistradaDTO[];
   omitidasPorDedupe: number;
 }> {
-  const parcelas = await prisma.parcela.findMany({
-    where: {
-      userId,
-      ...(parcelaId ? { id: parcelaId } : {}),
-    },
-    select: { id: true },
-  });
+  const parcelas = await parcelasApi.listarParcelaIds({ userId, parcelaId });
 
   const nuevasTotales: AlertaRegistradaDTO[] = [];
   let omitidasTotales = 0;
@@ -596,7 +578,7 @@ export async function verificarAlertasDeUsuario(
 
   for (const p of parcelas) {
     try {
-      const res = await verificarAlertasDeParcela(p.id);
+      const res = await verificarAlertasDeParcela(p.id, { parcelas: parcelasApi });
       if (res) {
         evaluadas++;
         nuevasTotales.push(...res.nuevas);
@@ -614,12 +596,17 @@ export async function verificarAlertasDeUsuario(
   };
 }
 
+function indexarParcelas(parcelas: ParcelaResumen[]): Map<string, ParcelaResumen> {
+  return new Map(parcelas.map((p) => [p.id, p]));
+}
+
 /**
  * Lista las alertas registradas para un productor, ordenadas de más reciente a más antigua.
  */
 export async function listarAlertasDeUsuario(
   userId: string,
   filtros?: { parcelaId?: string; soloNoLeidas?: boolean },
+  parcelasApi: ParcelasClient = parcelasClient,
 ): Promise<{
   alertas: AlertaRegistradaDTO[];
   resumen: {
@@ -637,33 +624,37 @@ export async function listarAlertasDeUsuario(
       ...(filtros?.parcelaId ? { parcelaId: filtros.parcelaId } : {}),
       ...(filtros?.soloNoLeidas ? { leida: false } : {}),
     },
-    include: {
-      parcela: {
-        select: {
-          nombre: true,
-          hectareas: true,
-        },
-      },
-    },
     orderBy: [{ leida: 'asc' }, { createdAt: 'desc' }],
   });
 
-  const alertas: AlertaRegistradaDTO[] = registros.map((r: AlertaConParcelaRow) => ({
-    id: r.id,
-    userId: r.userId,
-    parcelaId: r.parcelaId,
-    parcelaNombre: r.parcela.nombre,
-    parcelaHectareas: r.parcela.hectareas,
-    tipo: r.tipo,
-    fechaEvento: r.fechaEvento,
-    valorDetectado: r.valorDetectado,
-    umbral: r.umbral,
-    mensaje: r.mensaje,
-    emailEnviado: r.emailEnviado,
-    enviadoAt: r.enviadoAt ? r.enviadoAt.toISOString() : null,
-    leida: r.leida,
-    createdAt: r.createdAt.toISOString(),
-  }));
+  // Nombre y superficie de las parcelas son del servicio parcelas (una consulta para todas).
+  const parcelasPorId = indexarParcelas(
+    await parcelasApi.obtenerParcelasPorIds([...new Set(registros.map((r) => r.parcelaId))]),
+  );
+
+  // La base mantiene la FK alerta -> parcela (cascada): una alerta sin parcela no debería existir.
+  const alertas: AlertaRegistradaDTO[] = registros.flatMap((r) => {
+    const parcela = parcelasPorId.get(r.parcelaId);
+    if (!parcela) return [];
+    return [
+      {
+        id: r.id,
+        userId: r.userId,
+        parcelaId: r.parcelaId,
+        parcelaNombre: parcela.nombre,
+        parcelaHectareas: parcela.hectareas,
+        tipo: r.tipo,
+        fechaEvento: r.fechaEvento,
+        valorDetectado: r.valorDetectado,
+        umbral: r.umbral,
+        mensaje: r.mensaje,
+        emailEnviado: r.emailEnviado,
+        enviadoAt: r.enviadoAt ? r.enviadoAt.toISOString() : null,
+        leida: r.leida,
+        createdAt: r.createdAt.toISOString(),
+      },
+    ];
+  });
 
   const noLeidas = alertas.filter((a) => !a.leida).length;
   const heladas = alertas.filter((a) => a.tipo === 'HELADA').length;
@@ -688,18 +679,19 @@ export async function marcarAlertaLeida(
   userId: string,
   alertaId: string,
   leida = true,
+  parcelasApi: ParcelasClient = parcelasClient,
 ): Promise<AlertaRegistradaDTO | null> {
   const repoAlerta = obtenerRepositorioAlerta();
   const existente = await repoAlerta.findFirst({
     where: { id: alertaId, userId },
-    include: {
-      parcela: {
-        select: { nombre: true, hectareas: true },
-      },
-    },
   });
 
   if (!existente) {
+    return null;
+  }
+
+  const [parcela] = await parcelasApi.obtenerParcelasPorIds([existente.parcelaId]);
+  if (!parcela) {
     return null;
   }
 
@@ -712,8 +704,8 @@ export async function marcarAlertaLeida(
     id: actualizada.id,
     userId: actualizada.userId,
     parcelaId: actualizada.parcelaId,
-    parcelaNombre: existente.parcela.nombre,
-    parcelaHectareas: existente.parcela.hectareas,
+    parcelaNombre: parcela.nombre,
+    parcelaHectareas: parcela.hectareas,
     tipo: actualizada.tipo,
     fechaEvento: actualizada.fechaEvento,
     valorDetectado: actualizada.valorDetectado,
@@ -745,36 +737,34 @@ export async function reenviarEmailAlerta(
   userId: string,
   alertaId: string,
   dbOverride?: unknown,
+  parcelasApi: ParcelasClient = parcelasClient,
 ): Promise<{ alerta: AlertaRegistradaDTO; mensaje: string }> {
-  const dbClient = (dbOverride ?? prisma) as typeof prisma;
   const repoAlerta = obtenerRepositorioAlerta(dbOverride);
   const existente = await repoAlerta.findFirst({
     where: { id: alertaId, userId },
-    include: {
-      parcela: {
-        select: { nombre: true, hectareas: true },
-      },
-    },
   });
 
   if (!existente) {
     throw new AlertaNotFoundError('Alerta no encontrada o no pertenece al usuario');
   }
 
-  const usuario = await dbClient.usuario.findUnique({
-    where: { id: userId },
-    select: { email: true, nombre: true },
-  });
+  // El destinatario y la parcela son del servicio parcelas.
+  const usuario = await parcelasApi.obtenerUsuario(userId);
 
   if (!usuario) {
     throw new AlertaNotFoundError('Usuario no encontrado');
+  }
+
+  const [parcela] = await parcelasApi.obtenerParcelasPorIds([existente.parcelaId]);
+  if (!parcela) {
+    throw new AlertaNotFoundError('Alerta no encontrada o no pertenece al usuario');
   }
 
   const emailPayload = alertaEmailService.construirEmail({
     destinatarioEmail: usuario.email,
     destinatarioNombre: usuario.nombre,
     parcelaId: existente.parcelaId,
-    parcelaNombre: existente.parcela.nombre,
+    parcelaNombre: parcela.nombre,
     alerta: {
       tipo: existente.tipo as TipoAlertaClimatica,
       fechaEvento: existente.fechaEvento,
@@ -800,8 +790,8 @@ export async function reenviarEmailAlerta(
       id: actualizada.id,
       userId: actualizada.userId,
       parcelaId: actualizada.parcelaId,
-      parcelaNombre: existente.parcela.nombre,
-      parcelaHectareas: existente.parcela.hectareas,
+      parcelaNombre: parcela.nombre,
+      parcelaHectareas: parcela.hectareas,
       tipo: actualizada.tipo,
       fechaEvento: actualizada.fechaEvento,
       valorDetectado: actualizada.valorDetectado,
@@ -823,6 +813,11 @@ export async function reenviarEmailAlerta(
 const colaParcelasPendientes = new Set<string>();
 export const pronosticosPreCargadosCache = new Map<string, PronosticoDia[]>();
 let procesandoCola = false;
+
+/** Indica si la cola de evaluación asíncrona de parcelas todavía está procesando (tests). */
+export function isColaAlertasProcesando(): boolean {
+  return procesandoCola;
+}
 
 /**
  * Encola la evaluación asíncrona de una parcela sin bloquear la respuesta HTTP del BFF.
@@ -883,7 +878,10 @@ export interface ResultadoBarridaProgramada {
 }
 
 export interface OpcionesBarridaProgramada {
+  /** Cliente Prisma alternativo para la tabla `Alerta` (tests). */
   db?: unknown;
+  /** Cliente alternativo del servicio parcelas (tests). */
+  parcelas?: ParcelasClient;
   limiteConcurrencia?: number;
   verificador?: (parcelaId: string) => Promise<VerificacionParcelaResultado | null>;
 }
@@ -935,15 +933,14 @@ export async function ejecutarBarridaProgramadaAlertas(
 
   barridaEnEjecucion = true;
   try {
-    const dbClient = (opciones?.db ?? prisma) as typeof prisma;
-    const parcelas = await dbClient.parcela.findMany({
-      select: { id: true },
-    });
+    const parcelasApi = opciones?.parcelas ?? parcelasClient;
+    // Todas las parcelas son del servicio parcelas: la barrida le pide los ids por HTTP.
+    const parcelas = await parcelasApi.listarParcelaIds();
 
     const limite = opciones?.limiteConcurrencia ?? 5;
     const verificar =
       opciones?.verificador ??
-      ((id: string) => verificarAlertasDeParcela(id, { db: opciones?.db }));
+      ((id: string) => verificarAlertasDeParcela(id, { db: opciones?.db, parcelas: parcelasApi }));
 
     let parcelasEvaluadas = 0;
     let alertasEmitidas = 0;

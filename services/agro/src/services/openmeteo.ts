@@ -1,6 +1,7 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import * as turf from '@turf/turf';
 import { prisma } from '../db.js';
+import { parcelasClient } from '../clients/parcelas.js';
 import { CircuitBreaker, NonRetryableError } from '../utils/circuit-breaker.js';
 
 // RNF-08: TTL de caché de pronóstico (3 horas)
@@ -95,6 +96,18 @@ async function fetchJsonConReintentos<T>(
 }
 
 /**
+ * Último pronóstico cacheado de la parcela, sin importar su antigüedad y sin consultar Open-Meteo
+ * ni encolar alertas. Lo usa el informe técnico del BFF (que no es dueño de `PronosticoClima`).
+ */
+export async function obtenerPronosticoCacheado(
+  parcelaId: string,
+): Promise<{ datos: PronosticoDia[]; fetchedAt: string } | null> {
+  const cache = await prisma.pronosticoClima.findUnique({ where: { parcelaId } });
+  if (!cache) return null;
+  return { datos: cache.datos as unknown as PronosticoDia[], fetchedAt: cache.fetchedAt.toISOString() };
+}
+
+/**
  * Obtiene el pronóstico de 7 días para una parcela.
  * Aplica:
  * 1. Caché de 3 horas en Postgres (RNF-08).
@@ -119,16 +132,14 @@ export async function obtenerPronostico(parcelaId: string): Promise<PronosticoRe
     }
   }
 
-  // 2. Obtener geometría de la parcela para calcular su centroide geográfico
-  const parcela = await prisma.parcela.findUnique({
-    where: { id: parcelaId },
-  });
+  // 2. Obtener geometría de la parcela (servicio parcelas) para calcular su centroide geográfico
+  const datosParcela = await parcelasClient.obtenerParcela(parcelaId);
 
-  if (!parcela) {
+  if (!datosParcela) {
     return null;
   }
 
-  const poligono = parcela.poligono as unknown as GeoJSON.Polygon;
+  const poligono = datosParcela.parcela.poligono as GeoJSON.Polygon;
   const centroide = turf.centroid(poligono);
   const [lng, lat] = centroide.geometry.coordinates;
 

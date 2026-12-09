@@ -68,7 +68,7 @@ export const rotacionRoutes: FastifyPluginAsync = async (app) => {
         tags: ['Rotacion'],
         summary: 'Calcular el plan de rotación plurianual sugerido (US-09)',
         description:
-          'Genera una secuencia plurianual de cultivos alternando familias botánicas según los años de espera del catálogo. El BFF envía los registros de campañas de la parcela (es dueño de `CampaniaCultivo`).',
+          'Genera una secuencia plurianual de cultivos alternando familias botánicas según los años de espera del catálogo. El BFF envía los registros de campañas de la parcela (que obtiene del servicio parcelas, dueño de `CampaniaCultivo`).',
         body: {
           type: 'object',
           required: ['registros'],

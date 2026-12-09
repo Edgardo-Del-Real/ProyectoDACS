@@ -1,0 +1,7453 @@
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/parcelas/:id (associated tecnico is not owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ],
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/parcelas/:id (cascades campañas) 1`] = `
+{
+  "status": 204,
+  "body": null,
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ],
+    "campaniaCultivo": [
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/parcelas/:id (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ],
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/parcelas/:id (unknown) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/parcelas/:id without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/parcelas/:id/campanias/:campaniaId (associated tecnico is not owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/parcelas/:id/campanias/:campaniaId (campaña of another parcela) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Campaña no encontrada"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/parcelas/:id/campanias/:campaniaId (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/parcelas/:id/campanias/:campaniaId 1`] = `
+{
+  "status": 200,
+  "body": {
+    "message": "Campaña eliminada correctamente"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/parcelas/:id/campanias/:campaniaId without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/productor/tecnicos/:tecnicoId (not linked) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Asociación no encontrada"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/productor/tecnicos/:tecnicoId 1`] = `
+{
+  "status": 200,
+  "body": {
+    "ok": true,
+    "mensaje": "Acceso técnico revocado con éxito"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/productor/tecnicos/:tecnicoId without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/tecnico/productores/:productorId (not a tecnico) 1`] = `
+{
+  "status": 403,
+  "body": {
+    "error": "Acceso denegado: solo los técnicos extensionistas pueden gestionar asociaciones de productores"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/tecnico/productores/:productorId (not linked) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Asociación no encontrada"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/tecnico/productores/:productorId 1`] = `
+{
+  "status": 200,
+  "body": {
+    "ok": true,
+    "mensaje": "Productor desvinculado con éxito"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > DELETE /api/tecnico/productores/:productorId without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/auth/config (keycloak + local JWT window) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "provider": "keycloak",
+    "keycloak": {
+      "url": "http://keycloak.contract.test",
+      "realm": "dacs",
+      "clientId": "dacs-frontend"
+    }
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/auth/config (keycloak) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "provider": "keycloak",
+    "keycloak": {
+      "url": "http://keycloak.contract.test",
+      "realm": "dacs",
+      "clientId": "dacs-frontend"
+    }
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/auth/config (local) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "provider": "local"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/auth/me (expired token) 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/auth/me (keycloak + local JWT window: local token accepted) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "user": {
+      "id": "user-1",
+      "email": "productor@example.com",
+      "nombre": "Ana Productora",
+      "rol": "AGRICULTOR",
+      "createdAt": "2026-06-01T10:00:00.000Z"
+    }
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/auth/me (keycloak: local token rejected) 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/auth/me (keycloak: without token) 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/auth/me (malformed token) 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/auth/me (tecnico) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "user": {
+      "id": "tecnico-1",
+      "email": "tecnico@example.com",
+      "nombre": "Tito Técnico",
+      "rol": "TECNICO",
+      "createdAt": "2026-06-03T10:00:00.000Z"
+    }
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/auth/me (token signed with another secret) 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/auth/me (valid token of a deleted user) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Not Found",
+    "message": "Usuario no encontrado"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/auth/me 1`] = `
+{
+  "status": 200,
+  "body": {
+    "user": {
+      "id": "user-1",
+      "email": "productor@example.com",
+      "nombre": "Ana Productora",
+      "rol": "AGRICULTOR",
+      "createdAt": "2026-06-01T10:00:00.000Z"
+    }
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/auth/me without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas (keycloak: local token rejected) 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas (other user) 1`] = `
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "parcela-ajena",
+      "userId": "user-2",
+      "nombre": "Ajena",
+      "hectareas": 10,
+      "poligono": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -61,
+              -34
+            ],
+            [
+              -60.99,
+              -34
+            ],
+            [
+              -60.99,
+              -33.99
+            ],
+            [
+              -61,
+              -33.99
+            ],
+            [
+              -61,
+              -34
+            ]
+          ]
+        ]
+      },
+      "createdAt": "2026-07-15T10:00:00.000Z",
+      "updatedAt": "2026-07-15T10:00:00.000Z"
+    }
+  ]
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas (tecnico lists only its own) 1`] = `
+{
+  "status": 200,
+  "body": []
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas 1`] = `
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "parcela-2",
+      "userId": "user-1",
+      "nombre": "Lote Sur",
+      "hectareas": 18,
+      "poligono": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -60.6,
+              -33.4
+            ],
+            [
+              -60.59,
+              -33.4
+            ],
+            [
+              -60.59,
+              -33.39
+            ],
+            [
+              -60.6,
+              -33.39
+            ],
+            [
+              -60.6,
+              -33.4
+            ]
+          ]
+        ]
+      },
+      "createdAt": "2026-08-01T10:00:00.000Z",
+      "updatedAt": "2026-08-01T10:00:00.000Z"
+    },
+    {
+      "id": "parcela-1",
+      "userId": "user-1",
+      "nombre": "Lote Norte",
+      "hectareas": 42.5,
+      "poligono": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -60.5,
+              -33.2
+            ],
+            [
+              -60.49,
+              -33.2
+            ],
+            [
+              -60.49,
+              -33.190000000000005
+            ],
+            [
+              -60.5,
+              -33.190000000000005
+            ],
+            [
+              -60.5,
+              -33.2
+            ]
+          ]
+        ]
+      },
+      "createdAt": "2026-07-01T10:00:00.000Z",
+      "updatedAt": "2026-07-01T10:00:00.000Z"
+    }
+  ]
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id (associated tecnico) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "id": "parcela-1",
+    "nombre": "Lote Norte",
+    "poligono": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -60.5,
+            -33.2
+          ],
+          [
+            -60.49,
+            -33.2
+          ],
+          [
+            -60.49,
+            -33.190000000000005
+          ],
+          [
+            -60.5,
+            -33.190000000000005
+          ],
+          [
+            -60.5,
+            -33.2
+          ]
+        ]
+      ]
+    },
+    "hectareas": 42.5,
+    "createdAt": "2026-07-01T10:00:00.000Z"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id (not associated tecnico) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id (unknown) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id 1`] = `
+{
+  "status": 200,
+  "body": {
+    "id": "parcela-1",
+    "nombre": "Lote Norte",
+    "poligono": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -60.5,
+            -33.2
+          ],
+          [
+            -60.49,
+            -33.2
+          ],
+          [
+            -60.49,
+            -33.190000000000005
+          ],
+          [
+            -60.5,
+            -33.190000000000005
+          ],
+          [
+            -60.5,
+            -33.2
+          ]
+        ]
+      ]
+    },
+    "hectareas": 42.5,
+    "createdAt": "2026-07-01T10:00:00.000Z"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/campanias (associated tecnico) 1`] = `
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "cc-3",
+      "parcelaId": "parcela-1",
+      "campania": "2025/26",
+      "cultivo": "Soja",
+      "rindeReal": 3.4,
+      "observaciones": null,
+      "createdAt": "2025-10-01T00:00:00.000Z",
+      "updatedAt": "2025-10-01T00:00:00.000Z"
+    },
+    {
+      "id": "cc-2",
+      "parcelaId": "parcela-1",
+      "campania": "2024/25",
+      "cultivo": "Soja",
+      "rindeReal": null,
+      "observaciones": "Sequía en enero",
+      "createdAt": "2024-10-01T00:00:00.000Z",
+      "updatedAt": "2024-10-01T00:00:00.000Z"
+    },
+    {
+      "id": "cc-1",
+      "parcelaId": "parcela-1",
+      "campania": "2023/24",
+      "cultivo": "Maíz",
+      "rindeReal": 9.1,
+      "observaciones": null,
+      "createdAt": "2023-10-01T00:00:00.000Z",
+      "updatedAt": "2023-10-01T00:00:00.000Z"
+    }
+  ]
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/campanias (no history) 1`] = `
+{
+  "status": 200,
+  "body": []
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/campanias (not associated tecnico) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/campanias (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/campanias 1`] = `
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "cc-3",
+      "parcelaId": "parcela-1",
+      "campania": "2025/26",
+      "cultivo": "Soja",
+      "rindeReal": 3.4,
+      "observaciones": null,
+      "createdAt": "2025-10-01T00:00:00.000Z",
+      "updatedAt": "2025-10-01T00:00:00.000Z"
+    },
+    {
+      "id": "cc-2",
+      "parcelaId": "parcela-1",
+      "campania": "2024/25",
+      "cultivo": "Soja",
+      "rindeReal": null,
+      "observaciones": "Sequía en enero",
+      "createdAt": "2024-10-01T00:00:00.000Z",
+      "updatedAt": "2024-10-01T00:00:00.000Z"
+    },
+    {
+      "id": "cc-1",
+      "parcelaId": "parcela-1",
+      "campania": "2023/24",
+      "cultivo": "Maíz",
+      "rindeReal": 9.1,
+      "observaciones": null,
+      "createdAt": "2023-10-01T00:00:00.000Z",
+      "updatedAt": "2023-10-01T00:00:00.000Z"
+    }
+  ]
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/campanias without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe (agro service down) 1`] = `
+{
+  "status": 500,
+  "body": {
+    "error": "Error interno al consultar los datos del informe"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe (associated tecnico) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "idInforme": "INF-PARCELA--20261209",
+    "fechaEmision": "9 de diciembre de 2026",
+    "parcela": {
+      "id": "parcela-1",
+      "nombre": "Lote Norte",
+      "hectareas": 42.5,
+      "coordenadasCentroide": [
+        -33.195,
+        -60.495
+      ],
+      "createdAt": "2026-07-01"
+    },
+    "productor": {
+      "id": "user-1",
+      "nombre": "Ana Productora",
+      "email": "productor@example.com"
+    },
+    "tecnico": {
+      "id": "tecnico-1",
+      "nombre": "tecnico",
+      "email": "tecnico@example.com",
+      "rol": "TECNICO"
+    },
+    "cultivoSugerido": {
+      "cultivo": "Maíz",
+      "campania": "2026/2027",
+      "familiaBotanica": "Gramínea",
+      "cicloDias": 140,
+      "tempMinCritica": 0,
+      "motivoSeleccion": "Se sugiere Maíz luego de soja (Leguminosa) para rotar hacia Gramínea, respetando los 1 año(s) mínimos de espera de la familia.",
+      "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+      "recomendacionSucesion": "Sucesores recomendados en rotación: Soja."
+    },
+    "rotacion": {
+      "tieneHistorial": true,
+      "ultimoCultivo": {
+        "campania": "2025/2026",
+        "cultivo": "Soja",
+        "familiaBotanica": "Leguminosa"
+      },
+      "secuencia": [
+        {
+          "orden": 1,
+          "campania": "2026/2027",
+          "estado": "sugerido",
+          "cultivo": "Maíz",
+          "familiaBotanica": "Gramínea",
+          "aniosEsperaMismaFamilia": 1,
+          "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+          "motivoSeleccion": "Se sugiere Maíz luego de soja (Leguminosa) para rotar hacia Gramínea, respetando los 1 año(s) mínimos de espera de la familia.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)"
+        },
+        {
+          "orden": 2,
+          "campania": "2027/2028",
+          "estado": "sugerido",
+          "cultivo": "Girasol",
+          "familiaBotanica": "Asterácea",
+          "aniosEsperaMismaFamilia": 3,
+          "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Trigo.",
+          "motivoSeleccion": "Se sugiere Girasol luego de maiz (Gramínea) para rotar hacia Asterácea, respetando los 3 año(s) mínimos de espera de la familia.",
+          "fuente": "INTA EEA Balcarce / Manfredi — Guía de Manejo de Girasol y Control Cultural de Sclerotinia y Verticillium (inta.gob.ar)"
+        },
+        {
+          "orden": 3,
+          "campania": "2028/2029",
+          "estado": "sugerido",
+          "cultivo": "Maíz",
+          "familiaBotanica": "Gramínea",
+          "aniosEsperaMismaFamilia": 1,
+          "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+          "motivoSeleccion": "Se sugiere Maíz luego de girasol (Asterácea) para rotar hacia Gramínea, respetando los 1 año(s) mínimos de espera de la familia.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)"
+        },
+        {
+          "orden": 4,
+          "campania": "2029/2030",
+          "estado": "sugerido",
+          "cultivo": "Soja",
+          "familiaBotanica": "Leguminosa",
+          "aniosEsperaMismaFamilia": 2,
+          "efectoSuelo": "La soja corta el ciclo de plagas del maíz.",
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Maíz.",
+          "motivoSeleccion": "Se sugiere Soja luego de maiz (Gramínea) para rotar hacia Leguminosa, respetando los 2 año(s) mínimos de espera de la familia.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)"
+        }
+      ],
+      "catalogo": [
+        {
+          "nombre": "Soja",
+          "familiaBotanica": "Leguminosa",
+          "cicloDias": 140,
+          "tempMinCritica": 2,
+          "efectoSuelo": "La soja corta el ciclo de plagas del maíz.",
+          "aniosEsperaMismaFamilia": 2,
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Maíz.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+          "prioridadBase": 4
+        },
+        {
+          "nombre": "Maíz",
+          "familiaBotanica": "Gramínea",
+          "cicloDias": 150,
+          "tempMinCritica": 0,
+          "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+          "aniosEsperaMismaFamilia": 1,
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+          "prioridadBase": 5
+        },
+        {
+          "nombre": "Trigo",
+          "familiaBotanica": "Gramínea",
+          "cicloDias": 180,
+          "tempMinCritica": -4,
+          "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+          "aniosEsperaMismaFamilia": 1,
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+          "prioridadBase": 3
+        },
+        {
+          "nombre": "Girasol",
+          "familiaBotanica": "Asterácea",
+          "cicloDias": 130,
+          "tempMinCritica": -2,
+          "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+          "aniosEsperaMismaFamilia": 3,
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Trigo.",
+          "fuente": "INTA EEA Balcarce / Manfredi — Guía de Manejo de Girasol y Control Cultural de Sclerotinia y Verticillium (inta.gob.ar)",
+          "prioridadBase": 3
+        }
+      ],
+      "supuestos": [],
+      "registrosIgnorados": 0
+    },
+    "clima": {
+      "tempMinimaAbsoluta": -1,
+      "tempMaximaPromedio": 32.7,
+      "precipitacionTotal7Dias": 12.4,
+      "alertaHelada": true,
+      "alertaEstresHidrico": false,
+      "diasPronostico": [
+        {
+          "fecha": "2026-12-09",
+          "tempMax": 31,
+          "tempMin": 18,
+          "precipitacion": 0
+        },
+        {
+          "fecha": "2026-12-10",
+          "tempMax": 33,
+          "tempMin": -1,
+          "precipitacion": 0.4
+        },
+        {
+          "fecha": "2026-12-11",
+          "tempMax": 34,
+          "tempMin": 20,
+          "precipitacion": 12
+        }
+      ],
+      "stale": false
+    },
+    "preciosConsiderados": [
+      {
+        "cultivo": "Soja 1ra",
+        "posicion": "DISPONIBLE",
+        "valorUsd": 301.5,
+        "fuente": "Bolsa de Cereales",
+        "fecha": "2026-12-08"
+      },
+      {
+        "cultivo": "Trigo pan",
+        "posicion": "JUL25",
+        "valorUsd": 215,
+        "fuente": "Bolsa de Cereales",
+        "fecha": "2026-12-08"
+      },
+      {
+        "cultivo": "Maíz",
+        "posicion": "DISPONIBLE (Estimado)",
+        "valorUsd": 220,
+        "fuente": "Referencia Estimada (Sin cotización oficial reciente)",
+        "fecha": "2026-12-09",
+        "esEstimado": true
+      },
+      {
+        "cultivo": "Maíz tardío",
+        "posicion": "DISPONIBLE (Estimado)",
+        "valorUsd": 178,
+        "fuente": "Referencia Estimada (Sin cotización oficial reciente)",
+        "fecha": "2026-12-09",
+        "esEstimado": true
+      },
+      {
+        "cultivo": "Girasol",
+        "posicion": "DISPONIBLE (Estimado)",
+        "valorUsd": 315,
+        "fuente": "Referencia Estimada (Sin cotización oficial reciente)",
+        "fecha": "2026-12-09",
+        "esEstimado": true
+      }
+    ],
+    "proyeccion": {
+      "cultivo": "Maíz",
+      "rendimientoEstimadoTnHa": 4,
+      "precioRefUsd": 220,
+      "retencionPct": 12,
+      "precioNetoUsd": 193.6,
+      "ingresoBrutoPorHaUsd": 774.4,
+      "costoDirectoPorHaUsd": 320,
+      "margenBrutoPorHaUsd": 454.4,
+      "margenBrutoTotalLoteUsd": 19312
+    }
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe (mercado service down) 1`] = `
+{
+  "status": 500,
+  "body": {
+    "error": "Error interno al consultar los datos del informe"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe (no history, no cached forecast) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "idInforme": "INF-PARCELA--20261209",
+    "fechaEmision": "9 de diciembre de 2026",
+    "parcela": {
+      "id": "parcela-2",
+      "nombre": "Lote Sur",
+      "hectareas": 18,
+      "coordenadasCentroide": [
+        -33.395,
+        -60.595
+      ],
+      "createdAt": "2026-08-01"
+    },
+    "productor": {
+      "id": "user-1",
+      "nombre": "Ana Productora",
+      "email": "productor@example.com"
+    },
+    "tecnico": {
+      "id": "user-1",
+      "nombre": "productor",
+      "email": "productor@example.com",
+      "rol": "AGRICULTOR"
+    },
+    "cultivoSugerido": {
+      "cultivo": "Soja 1ra",
+      "campania": "2026/2027",
+      "familiaBotanica": "Leguminosa",
+      "cicloDias": 140,
+      "tempMinCritica": 0,
+      "motivoSeleccion": "Establecimiento inicial sustentable con fijación biológica de nitrógeno y rotura de ciclo de malezas.",
+      "efectoSuelo": "Aporte biológico de nitrógeno al perfil y balance favorable de materia orgánica.",
+      "recomendacionSucesion": "Alternar con gramínea estival en la siguiente campaña."
+    },
+    "rotacion": {
+      "tieneHistorial": false,
+      "ultimoCultivo": null,
+      "secuencia": [
+        {
+          "orden": 1,
+          "campania": "2026/2027",
+          "estado": "sugerido",
+          "cultivo": "Soja 1ra",
+          "familiaBotanica": "Leguminosa",
+          "aniosEsperaMismaFamilia": 1,
+          "motivoSeleccion": "Establecimiento inicial sustentable con fijación biológica de nitrógeno y rotura de ciclo de malezas.",
+          "efectoSuelo": "Aporte biológico de nitrógeno al perfil y balance favorable de materia orgánica.",
+          "recomendacionSucesion": "Alternar con gramínea estival en la siguiente campaña.",
+          "fuente": "INTA"
+        },
+        {
+          "orden": 2,
+          "campania": "2027/2028",
+          "estado": "sugerido",
+          "cultivo": "Maíz tardío",
+          "familiaBotanica": "Gramínea",
+          "aniosEsperaMismaFamilia": 1,
+          "motivoSeleccion": "Alternancia obligatoria hacia gramínea para aporte masivo de rastrojo y corte sanitario.",
+          "efectoSuelo": "Descompactación radicular profunda, aporte de carbono y cobertura contra erosión.",
+          "recomendacionSucesion": "Excelente antecesor para cereales de invierno o leguminosa.",
+          "fuente": "INTA"
+        },
+        {
+          "orden": 3,
+          "campania": "2028/2029",
+          "estado": "sugerido",
+          "cultivo": "Trigo pan",
+          "familiaBotanica": "Gramínea",
+          "aniosEsperaMismaFamilia": 1,
+          "motivoSeleccion": "Cereal de invierno para aprovechamiento del agua invernal y cobertura continua.",
+          "efectoSuelo": "Mantenimiento del suelo cubierto durante el invierno y corte de ciclo de malezas estivales.",
+          "recomendacionSucesion": "Habilita siembra de Soja 2da inmediata tras la cosecha.",
+          "fuente": "INTA"
+        },
+        {
+          "orden": 4,
+          "campania": "2029/2030",
+          "estado": "sugerido",
+          "cultivo": "Girasol",
+          "familiaBotanica": "Oleaginosa",
+          "aniosEsperaMismaFamilia": 2,
+          "motivoSeleccion": "Oleaginosa para diversificación de familia botánica y control de patógenos.",
+          "efectoSuelo": "Exploración profunda del perfil hídrico y balance equilibrado de nutrientes.",
+          "recomendacionSucesion": "Reiniciar ciclo con leguminosa según balance de fósforo.",
+          "fuente": "INTA"
+        }
+      ],
+      "catalogo": [
+        {
+          "nombre": "Soja",
+          "familiaBotanica": "Leguminosa",
+          "cicloDias": 140,
+          "tempMinCritica": 2,
+          "efectoSuelo": "La soja corta el ciclo de plagas del maíz.",
+          "aniosEsperaMismaFamilia": 2,
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Maíz.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+          "prioridadBase": 4
+        },
+        {
+          "nombre": "Maíz",
+          "familiaBotanica": "Gramínea",
+          "cicloDias": 150,
+          "tempMinCritica": 0,
+          "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+          "aniosEsperaMismaFamilia": 1,
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+          "prioridadBase": 5
+        },
+        {
+          "nombre": "Trigo",
+          "familiaBotanica": "Gramínea",
+          "cicloDias": 180,
+          "tempMinCritica": -4,
+          "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+          "aniosEsperaMismaFamilia": 1,
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+          "prioridadBase": 3
+        },
+        {
+          "nombre": "Girasol",
+          "familiaBotanica": "Asterácea",
+          "cicloDias": 130,
+          "tempMinCritica": -2,
+          "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+          "aniosEsperaMismaFamilia": 3,
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Trigo.",
+          "fuente": "INTA EEA Balcarce / Manfredi — Guía de Manejo de Girasol y Control Cultural de Sclerotinia y Verticillium (inta.gob.ar)",
+          "prioridadBase": 3
+        }
+      ],
+      "supuestos": [
+        "Lote sin campañas previas registradas: se presenta la secuencia agronómica base sustentable recomendada por INTA (Leguminosa -> Gramínea -> Gramínea invernal -> Oleaginosa)."
+      ],
+      "registrosIgnorados": 0
+    },
+    "clima": {
+      "tempMinimaAbsoluta": 15,
+      "tempMaximaPromedio": 24,
+      "precipitacionTotal7Dias": 0,
+      "alertaHelada": false,
+      "alertaEstresHidrico": true,
+      "diasPronostico": [],
+      "stale": false
+    },
+    "preciosConsiderados": [
+      {
+        "cultivo": "Soja 1ra",
+        "posicion": "DISPONIBLE",
+        "valorUsd": 301.5,
+        "fuente": "Bolsa de Cereales",
+        "fecha": "2026-12-08"
+      },
+      {
+        "cultivo": "Trigo pan",
+        "posicion": "JUL25",
+        "valorUsd": 215,
+        "fuente": "Bolsa de Cereales",
+        "fecha": "2026-12-08"
+      },
+      {
+        "cultivo": "Maíz tardío",
+        "posicion": "DISPONIBLE (Estimado)",
+        "valorUsd": 178,
+        "fuente": "Referencia Estimada (Sin cotización oficial reciente)",
+        "fecha": "2026-12-09",
+        "esEstimado": true
+      },
+      {
+        "cultivo": "Girasol",
+        "posicion": "DISPONIBLE (Estimado)",
+        "valorUsd": 315,
+        "fuente": "Referencia Estimada (Sin cotización oficial reciente)",
+        "fecha": "2026-12-09",
+        "esEstimado": true
+      }
+    ],
+    "proyeccion": {
+      "cultivo": "Soja 1ra",
+      "rendimientoEstimadoTnHa": 3.2,
+      "precioRefUsd": 301.5,
+      "retencionPct": 24,
+      "precioNetoUsd": 229.14,
+      "ingresoBrutoPorHaUsd": 733.25,
+      "costoDirectoPorHaUsd": 410,
+      "margenBrutoPorHaUsd": 323.25,
+      "margenBrutoTotalLoteUsd": 5818.5
+    }
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe (not associated tecnico) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe (unknown) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe 1`] = `
+{
+  "status": 200,
+  "body": {
+    "idInforme": "INF-PARCELA--20261209",
+    "fechaEmision": "9 de diciembre de 2026",
+    "parcela": {
+      "id": "parcela-1",
+      "nombre": "Lote Norte",
+      "hectareas": 42.5,
+      "coordenadasCentroide": [
+        -33.195,
+        -60.495
+      ],
+      "createdAt": "2026-07-01"
+    },
+    "productor": {
+      "id": "user-1",
+      "nombre": "Ana Productora",
+      "email": "productor@example.com"
+    },
+    "tecnico": {
+      "id": "user-1",
+      "nombre": "productor",
+      "email": "productor@example.com",
+      "rol": "AGRICULTOR"
+    },
+    "cultivoSugerido": {
+      "cultivo": "Maíz",
+      "campania": "2026/2027",
+      "familiaBotanica": "Gramínea",
+      "cicloDias": 140,
+      "tempMinCritica": 0,
+      "motivoSeleccion": "Se sugiere Maíz luego de soja (Leguminosa) para rotar hacia Gramínea, respetando los 1 año(s) mínimos de espera de la familia.",
+      "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+      "recomendacionSucesion": "Sucesores recomendados en rotación: Soja."
+    },
+    "rotacion": {
+      "tieneHistorial": true,
+      "ultimoCultivo": {
+        "campania": "2025/2026",
+        "cultivo": "Soja",
+        "familiaBotanica": "Leguminosa"
+      },
+      "secuencia": [
+        {
+          "orden": 1,
+          "campania": "2026/2027",
+          "estado": "sugerido",
+          "cultivo": "Maíz",
+          "familiaBotanica": "Gramínea",
+          "aniosEsperaMismaFamilia": 1,
+          "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+          "motivoSeleccion": "Se sugiere Maíz luego de soja (Leguminosa) para rotar hacia Gramínea, respetando los 1 año(s) mínimos de espera de la familia.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)"
+        },
+        {
+          "orden": 2,
+          "campania": "2027/2028",
+          "estado": "sugerido",
+          "cultivo": "Girasol",
+          "familiaBotanica": "Asterácea",
+          "aniosEsperaMismaFamilia": 3,
+          "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Trigo.",
+          "motivoSeleccion": "Se sugiere Girasol luego de maiz (Gramínea) para rotar hacia Asterácea, respetando los 3 año(s) mínimos de espera de la familia.",
+          "fuente": "INTA EEA Balcarce / Manfredi — Guía de Manejo de Girasol y Control Cultural de Sclerotinia y Verticillium (inta.gob.ar)"
+        },
+        {
+          "orden": 3,
+          "campania": "2028/2029",
+          "estado": "sugerido",
+          "cultivo": "Maíz",
+          "familiaBotanica": "Gramínea",
+          "aniosEsperaMismaFamilia": 1,
+          "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+          "motivoSeleccion": "Se sugiere Maíz luego de girasol (Asterácea) para rotar hacia Gramínea, respetando los 1 año(s) mínimos de espera de la familia.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)"
+        },
+        {
+          "orden": 4,
+          "campania": "2029/2030",
+          "estado": "sugerido",
+          "cultivo": "Soja",
+          "familiaBotanica": "Leguminosa",
+          "aniosEsperaMismaFamilia": 2,
+          "efectoSuelo": "La soja corta el ciclo de plagas del maíz.",
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Maíz.",
+          "motivoSeleccion": "Se sugiere Soja luego de maiz (Gramínea) para rotar hacia Leguminosa, respetando los 2 año(s) mínimos de espera de la familia.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)"
+        }
+      ],
+      "catalogo": [
+        {
+          "nombre": "Soja",
+          "familiaBotanica": "Leguminosa",
+          "cicloDias": 140,
+          "tempMinCritica": 2,
+          "efectoSuelo": "La soja corta el ciclo de plagas del maíz.",
+          "aniosEsperaMismaFamilia": 2,
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Maíz.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+          "prioridadBase": 4
+        },
+        {
+          "nombre": "Maíz",
+          "familiaBotanica": "Gramínea",
+          "cicloDias": 150,
+          "tempMinCritica": 0,
+          "efectoSuelo": "El maíz aprovecha el nitrógeno residual de la soja.",
+          "aniosEsperaMismaFamilia": 1,
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+          "prioridadBase": 5
+        },
+        {
+          "nombre": "Trigo",
+          "familiaBotanica": "Gramínea",
+          "cicloDias": 180,
+          "tempMinCritica": -4,
+          "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+          "aniosEsperaMismaFamilia": 1,
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Soja.",
+          "fuente": "INTA EEA Pergamino / Marcos Juárez — Ensayos de Larga Duración en Secuencias de Cultivos, Rastrojos y Balance de Carbono (inta.gob.ar)",
+          "prioridadBase": 3
+        },
+        {
+          "nombre": "Girasol",
+          "familiaBotanica": "Asterácea",
+          "cicloDias": 130,
+          "tempMinCritica": -2,
+          "efectoSuelo": "El trigo aprovecha la estructura que deja el girasol.",
+          "aniosEsperaMismaFamilia": 3,
+          "recomendacionSucesion": "Sucesores recomendados en rotación: Trigo.",
+          "fuente": "INTA EEA Balcarce / Manfredi — Guía de Manejo de Girasol y Control Cultural de Sclerotinia y Verticillium (inta.gob.ar)",
+          "prioridadBase": 3
+        }
+      ],
+      "supuestos": [],
+      "registrosIgnorados": 0
+    },
+    "clima": {
+      "tempMinimaAbsoluta": -1,
+      "tempMaximaPromedio": 32.7,
+      "precipitacionTotal7Dias": 12.4,
+      "alertaHelada": true,
+      "alertaEstresHidrico": false,
+      "diasPronostico": [
+        {
+          "fecha": "2026-12-09",
+          "tempMax": 31,
+          "tempMin": 18,
+          "precipitacion": 0
+        },
+        {
+          "fecha": "2026-12-10",
+          "tempMax": 33,
+          "tempMin": -1,
+          "precipitacion": 0.4
+        },
+        {
+          "fecha": "2026-12-11",
+          "tempMax": 34,
+          "tempMin": 20,
+          "precipitacion": 12
+        }
+      ],
+      "stale": false
+    },
+    "preciosConsiderados": [
+      {
+        "cultivo": "Soja 1ra",
+        "posicion": "DISPONIBLE",
+        "valorUsd": 301.5,
+        "fuente": "Bolsa de Cereales",
+        "fecha": "2026-12-08"
+      },
+      {
+        "cultivo": "Trigo pan",
+        "posicion": "JUL25",
+        "valorUsd": 215,
+        "fuente": "Bolsa de Cereales",
+        "fecha": "2026-12-08"
+      },
+      {
+        "cultivo": "Maíz",
+        "posicion": "DISPONIBLE (Estimado)",
+        "valorUsd": 220,
+        "fuente": "Referencia Estimada (Sin cotización oficial reciente)",
+        "fecha": "2026-12-09",
+        "esEstimado": true
+      },
+      {
+        "cultivo": "Maíz tardío",
+        "posicion": "DISPONIBLE (Estimado)",
+        "valorUsd": 178,
+        "fuente": "Referencia Estimada (Sin cotización oficial reciente)",
+        "fecha": "2026-12-09",
+        "esEstimado": true
+      },
+      {
+        "cultivo": "Girasol",
+        "posicion": "DISPONIBLE (Estimado)",
+        "valorUsd": 315,
+        "fuente": "Referencia Estimada (Sin cotización oficial reciente)",
+        "fecha": "2026-12-09",
+        "esEstimado": true
+      }
+    ],
+    "proyeccion": {
+      "cultivo": "Maíz",
+      "rendimientoEstimadoTnHa": 4,
+      "precioRefUsd": 220,
+      "retencionPct": 12,
+      "precioNetoUsd": 193.6,
+      "ingresoBrutoPorHaUsd": 774.4,
+      "costoDirectoPorHaUsd": 320,
+      "margenBrutoPorHaUsd": 454.4,
+      "margenBrutoTotalLoteUsd": 19312
+    }
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe-pdf (agro service down) 1`] = `
+{
+  "status": 500,
+  "body": {
+    "error": "Error interno al generar el informe técnico en PDF"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe-pdf (associated tecnico) 1`] = `
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/pdf",
+    "content-disposition": "attachment; filename=\\"informe-lote_norte-parcel.pdf\\""
+  },
+  "startsWithPdfMagic": true,
+  "contentLengthMatchesBody": true,
+  "texts": [
+    "PROYECTODACS",
+    "ID: INF-PARCELA--20261209",
+    "INFORME T\\\\311CNICO DE PLANIFICACI\\\\323N Y PROYECCIONES AGR\\\\315COLAS",
+    "Evaluaci\\\\363n integral agron\\\\363mica \\\\267 Secuencia plurianual de cultivos \\\\267 Clima y Mercado",
+    "LOTE / PARCELA",
+    "Lote Norte",
+    "Superficie: 42.5 ha \\\\(-33.195, -60.495\\\\)",
+    "Registrada: 2026-07-01",
+    "PRODUCTOR TITULAR",
+    "Ana Productora",
+    "productor@example.com",
+    "T\\\\311CNICO ASESOR",
+    "tecnico",
+    "Rol: TECNICO",
+    "Fecha emisi\\\\363n: 9 de diciembre de 2026",
+    "1. RECOMENDACI\\\\323N PARA LA PR\\\\323XIMA CAMPA\\\\321A",
+    "CULTIVO RECOMENDADO:",
+    "Ma\\\\355z",
+    "Familia: Gram\\\\355nea",
+    "Campa\\\\361a: 2026/2027",
+    "Motivo agron\\\\363mico: Se sugiere Ma\\\\355z luego de soja \\\\(Leguminosa\\\\) para rotar hacia Gram\\\\355nea, respetando los 1 a\\\\361o\\\\(s\\\\)",
+    "m\\\\355nimos de espera de la familia.",
+    "Efecto en el suelo: El ma\\\\355z aprovecha el nitr\\\\363geno residual de la soja.",
+    "2. PLAN DE ROTACI\\\\323N PLURIANUAL SUGERIDO \\\\(INTA\\\\)",
+    "Campa\\\\361a",
+    "Cultivo Sugerido",
+    "Familia Bot\\\\341nica",
+    "Espera M\\\\355n.",
+    "Efecto Agron\\\\363mico sobre el Suelo",
+    "2026/2027",
+    "Ma\\\\355z",
+    "Gram\\\\355nea",
+    "1 a\\\\361o\\\\(s\\\\)",
+    "El ma\\\\355z aprovecha el nitr\\\\363geno residual de la soja.",
+    "2027/2028",
+    "Girasol",
+    "Aster\\\\341cea",
+    "3 a\\\\361o\\\\(s\\\\)",
+    "El trigo aprovecha la estructura que deja el girasol.",
+    "2028/2029",
+    "Ma\\\\355z",
+    "Gram\\\\355nea",
+    "1 a\\\\361o\\\\(s\\\\)",
+    "El ma\\\\355z aprovecha el nitr\\\\363geno residual de la soja.",
+    "2029/2030",
+    "Soja",
+    "Leguminosa",
+    "2 a\\\\361o\\\\(s\\\\)",
+    "La soja corta el ciclo de plagas del ma\\\\355z.",
+    "ProyectoDACS \\\\267 Informe T\\\\351cnico Agr\\\\363nomo \\\\267 Documento confidencial de apoyo a la decisi\\\\363n",
+    "P\\\\341gina 1 de 2",
+    "PROYECTODACS \\\\267 INFORME T\\\\311CNICO",
+    "Parcela: Lote Norte",
+    "3. CONDICIONES AGROCLIM\\\\301TICAS CONSIDERADAS \\\\(OPEN-METEO\\\\)",
+    "Temperatura M\\\\355nima Prevista:",
+    "-1.0 \\\\260C",
+    "Precipitaci\\\\363n Acumulada \\\\(7 d\\\\355as\\\\):",
+    "12.4 mm",
+    "Diagn\\\\363stico Inmediato:",
+    "Riesgo de Helada \\\\(<= 0 \\\\260C\\\\)",
+    "4. PRECIOS DE MERCADO CONSIDERADOS \\\\(BOLSA DE CEREALES / MATBA ROFEX\\\\)",
+    "Cultivo",
+    "Posici\\\\363n",
+    "Precio Referencia",
+    "Fecha",
+    "Fuente",
+    "Soja 1ra",
+    "DISPONIBLE",
+    "301.50 USD/tn",
+    "2026-12-08",
+    "Bolsa de Cereales",
+    "Trigo pan",
+    "JUL25",
+    "215.00 USD/tn",
+    "2026-12-08",
+    "Bolsa de Cereales",
+    "Ma\\\\355z",
+    "DISPONIBLE",
+    "\\\\(Estimado\\\\)",
+    "220.00 USD/tn \\\\(*\\\\)",
+    "2026-12-09",
+    "Referencia Estimada \\\\(Sin cotizaci\\\\363n oficial",
+    "reciente\\\\)",
+    "Ma\\\\355z tard\\\\355o",
+    "DISPONIBLE",
+    "\\\\(Estimado\\\\)",
+    "178.00 USD/tn \\\\(*\\\\)",
+    "2026-12-09",
+    "Referencia Estimada \\\\(Sin cotizaci\\\\363n oficial",
+    "reciente\\\\)",
+    "Girasol",
+    "DISPONIBLE",
+    "\\\\(Estimado\\\\)",
+    "315.00 USD/tn \\\\(*\\\\)",
+    "2026-12-09",
+    "Referencia Estimada \\\\(Sin cotizaci\\\\363n oficial",
+    "reciente\\\\)",
+    "\\\\(*\\\\) Cotizaci\\\\363n de referencia estimada ante ausencia de operaciones oficiales recientes registradas.",
+    "5. PROYECCI\\\\323N ECON\\\\323MICA ESTIMADA PARA EL LOTE",
+    "Cultivo",
+    "Rinde Est. \\\\(tn/ha\\\\)",
+    "DEX \\\\(%\\\\)",
+    "Precio Neto",
+    "Costo Directo",
+    "Margen Bruto/ha",
+    "Margen Total \\\\(42.5 ha\\\\)",
+    "Ma\\\\355z",
+    "4.0 tn/ha",
+    "12%",
+    "193.6 USD",
+    "320 USD/ha",
+    "454.4 USD/ha",
+    "19.312 USD",
+    "PAUTAS DE MANEJO AGRON\\\\323MICO RECOMENDADAS:",
+    "* Mantener cobertura vegetal permanente mediante siembra directa para mitigar p\\\\351rdida de humedad ed\\\\341fica. * En rotaciones hacia",
+    "leguminosas \\\\(soja\\\\), realizar inoculaci\\\\363n obligatoria con cepas certificadas de Bradyrhizobium. * Ante temperaturas m\\\\355nimas <= 0 \\\\260C en",
+    "etapas vegetativas cr\\\\355ticas, diferir aplicaciones de agroqu\\\\355micos de estr\\\\351s.",
+    "Firma: tecnico",
+    "T\\\\351cnico Extensionista Asesor \\\\(tecnico@example.com\\\\)",
+    "ProyectoDACS \\\\267 Informe T\\\\351cnico Agr\\\\363nomo \\\\267 Documento confidencial de apoyo a la decisi\\\\363n",
+    "P\\\\341gina 2 de 2"
+  ]
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe-pdf (mercado service down) 1`] = `
+{
+  "status": 500,
+  "body": {
+    "error": "Error interno al generar el informe técnico en PDF"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe-pdf (no history, no cached forecast) 1`] = `
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/pdf",
+    "content-disposition": "attachment; filename=\\"informe-lote_sur-parcel.pdf\\""
+  },
+  "startsWithPdfMagic": true,
+  "contentLengthMatchesBody": true,
+  "texts": [
+    "PROYECTODACS",
+    "ID: INF-PARCELA--20261209",
+    "INFORME T\\\\311CNICO DE PLANIFICACI\\\\323N Y PROYECCIONES AGR\\\\315COLAS",
+    "Evaluaci\\\\363n integral agron\\\\363mica \\\\267 Secuencia plurianual de cultivos \\\\267 Clima y Mercado",
+    "LOTE / PARCELA",
+    "Lote Sur",
+    "Superficie: 18.0 ha \\\\(-33.395, -60.595\\\\)",
+    "Registrada: 2026-08-01",
+    "PRODUCTOR TITULAR",
+    "Ana Productora",
+    "productor@example.com",
+    "T\\\\311CNICO ASESOR",
+    "productor",
+    "Rol: AGRICULTOR",
+    "Fecha emisi\\\\363n: 9 de diciembre de 2026",
+    "1. RECOMENDACI\\\\323N PARA LA PR\\\\323XIMA CAMPA\\\\321A",
+    "CULTIVO RECOMENDADO:",
+    "Soja 1ra",
+    "Familia: Leguminosa",
+    "Campa\\\\361a: 2026/2027",
+    "Motivo agron\\\\363mico: Establecimiento inicial sustentable con fijaci\\\\363n biol\\\\363gica de nitr\\\\363geno y rotura de ciclo de malezas.",
+    "Efecto en el suelo: Aporte biol\\\\363gico de nitr\\\\363geno al perfil y balance favorable de materia org\\\\341nica.",
+    "2. PLAN DE ROTACI\\\\323N PLURIANUAL SUGERIDO \\\\(INTA\\\\)",
+    "Campa\\\\361a",
+    "Cultivo Sugerido",
+    "Familia Bot\\\\341nica",
+    "Espera M\\\\355n.",
+    "Efecto Agron\\\\363mico sobre el Suelo",
+    "2026/2027",
+    "Soja 1ra",
+    "Leguminosa",
+    "1 a\\\\361o\\\\(s\\\\)",
+    "Aporte biol\\\\363gico de nitr\\\\363geno al perfil y balance",
+    "favorable de materia org\\\\341nica.",
+    "2027/2028",
+    "Ma\\\\355z tard\\\\355o",
+    "Gram\\\\355nea",
+    "1 a\\\\361o\\\\(s\\\\)",
+    "Descompactaci\\\\363n radicular profunda, aporte de carbono y",
+    "cobertura contra erosi\\\\363n.",
+    "2028/2029",
+    "Trigo pan",
+    "Gram\\\\355nea",
+    "1 a\\\\361o\\\\(s\\\\)",
+    "Mantenimiento del suelo cubierto durante el invierno y",
+    "corte de ciclo de malezas estivales.",
+    "2029/2030",
+    "Girasol",
+    "Oleaginosa",
+    "2 a\\\\361o\\\\(s\\\\)",
+    "Exploraci\\\\363n profunda del perfil h\\\\355drico y balance",
+    "equilibrado de nutrientes.",
+    "ProyectoDACS \\\\267 Informe T\\\\351cnico Agr\\\\363nomo \\\\267 Documento confidencial de apoyo a la decisi\\\\363n",
+    "P\\\\341gina 1 de 2",
+    "PROYECTODACS \\\\267 INFORME T\\\\311CNICO",
+    "Parcela: Lote Sur",
+    "3. CONDICIONES AGROCLIM\\\\301TICAS CONSIDERADAS \\\\(OPEN-METEO\\\\)",
+    "Temperatura M\\\\355nima Prevista:",
+    "15.0 \\\\260C",
+    "Precipitaci\\\\363n Acumulada \\\\(7 d\\\\355as\\\\):",
+    "0.0 mm",
+    "Diagn\\\\363stico Inmediato:",
+    "D\\\\351ficit H\\\\355drico \\\\(< 10 mm\\\\)",
+    "4. PRECIOS DE MERCADO CONSIDERADOS \\\\(BOLSA DE CEREALES / MATBA ROFEX\\\\)",
+    "Cultivo",
+    "Posici\\\\363n",
+    "Precio Referencia",
+    "Fecha",
+    "Fuente",
+    "Soja 1ra",
+    "DISPONIBLE",
+    "301.50 USD/tn",
+    "2026-12-08",
+    "Bolsa de Cereales",
+    "Trigo pan",
+    "JUL25",
+    "215.00 USD/tn",
+    "2026-12-08",
+    "Bolsa de Cereales",
+    "Ma\\\\355z tard\\\\355o",
+    "DISPONIBLE",
+    "\\\\(Estimado\\\\)",
+    "178.00 USD/tn \\\\(*\\\\)",
+    "2026-12-09",
+    "Referencia Estimada \\\\(Sin cotizaci\\\\363n oficial",
+    "reciente\\\\)",
+    "Girasol",
+    "DISPONIBLE",
+    "\\\\(Estimado\\\\)",
+    "315.00 USD/tn \\\\(*\\\\)",
+    "2026-12-09",
+    "Referencia Estimada \\\\(Sin cotizaci\\\\363n oficial",
+    "reciente\\\\)",
+    "\\\\(*\\\\) Cotizaci\\\\363n de referencia estimada ante ausencia de operaciones oficiales recientes registradas.",
+    "5. PROYECCI\\\\323N ECON\\\\323MICA ESTIMADA PARA EL LOTE",
+    "Cultivo",
+    "Rinde Est. \\\\(tn/ha\\\\)",
+    "DEX \\\\(%\\\\)",
+    "Precio Neto",
+    "Costo Directo",
+    "Margen Bruto/ha",
+    "Margen Total \\\\(18.0 ha\\\\)",
+    "Soja 1ra",
+    "3.2 tn/ha",
+    "24%",
+    "229.1 USD",
+    "410 USD/ha",
+    "323.3 USD/ha",
+    "5.818,5 USD",
+    "PAUTAS DE MANEJO AGRON\\\\323MICO RECOMENDADAS:",
+    "* Mantener cobertura vegetal permanente mediante siembra directa para mitigar p\\\\351rdida de humedad ed\\\\341fica. * En rotaciones hacia",
+    "leguminosas \\\\(soja\\\\), realizar inoculaci\\\\363n obligatoria con cepas certificadas de Bradyrhizobium. * Ante temperaturas m\\\\355nimas <= 0 \\\\260C en",
+    "etapas vegetativas cr\\\\355ticas, diferir aplicaciones de agroqu\\\\355micos de estr\\\\351s.",
+    "Firma: productor",
+    "T\\\\351cnico Extensionista Asesor \\\\(productor@example.com\\\\)",
+    "ProyectoDACS \\\\267 Informe T\\\\351cnico Agr\\\\363nomo \\\\267 Documento confidencial de apoyo a la decisi\\\\363n",
+    "P\\\\341gina 2 de 2"
+  ]
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe-pdf (not associated tecnico) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe-pdf (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe-pdf (unknown) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe-pdf 1`] = `
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/pdf",
+    "content-disposition": "attachment; filename=\\"informe-lote_norte-parcel.pdf\\""
+  },
+  "startsWithPdfMagic": true,
+  "contentLengthMatchesBody": true,
+  "texts": [
+    "PROYECTODACS",
+    "ID: INF-PARCELA--20261209",
+    "INFORME T\\\\311CNICO DE PLANIFICACI\\\\323N Y PROYECCIONES AGR\\\\315COLAS",
+    "Evaluaci\\\\363n integral agron\\\\363mica \\\\267 Secuencia plurianual de cultivos \\\\267 Clima y Mercado",
+    "LOTE / PARCELA",
+    "Lote Norte",
+    "Superficie: 42.5 ha \\\\(-33.195, -60.495\\\\)",
+    "Registrada: 2026-07-01",
+    "PRODUCTOR TITULAR",
+    "Ana Productora",
+    "productor@example.com",
+    "T\\\\311CNICO ASESOR",
+    "productor",
+    "Rol: AGRICULTOR",
+    "Fecha emisi\\\\363n: 9 de diciembre de 2026",
+    "1. RECOMENDACI\\\\323N PARA LA PR\\\\323XIMA CAMPA\\\\321A",
+    "CULTIVO RECOMENDADO:",
+    "Ma\\\\355z",
+    "Familia: Gram\\\\355nea",
+    "Campa\\\\361a: 2026/2027",
+    "Motivo agron\\\\363mico: Se sugiere Ma\\\\355z luego de soja \\\\(Leguminosa\\\\) para rotar hacia Gram\\\\355nea, respetando los 1 a\\\\361o\\\\(s\\\\)",
+    "m\\\\355nimos de espera de la familia.",
+    "Efecto en el suelo: El ma\\\\355z aprovecha el nitr\\\\363geno residual de la soja.",
+    "2. PLAN DE ROTACI\\\\323N PLURIANUAL SUGERIDO \\\\(INTA\\\\)",
+    "Campa\\\\361a",
+    "Cultivo Sugerido",
+    "Familia Bot\\\\341nica",
+    "Espera M\\\\355n.",
+    "Efecto Agron\\\\363mico sobre el Suelo",
+    "2026/2027",
+    "Ma\\\\355z",
+    "Gram\\\\355nea",
+    "1 a\\\\361o\\\\(s\\\\)",
+    "El ma\\\\355z aprovecha el nitr\\\\363geno residual de la soja.",
+    "2027/2028",
+    "Girasol",
+    "Aster\\\\341cea",
+    "3 a\\\\361o\\\\(s\\\\)",
+    "El trigo aprovecha la estructura que deja el girasol.",
+    "2028/2029",
+    "Ma\\\\355z",
+    "Gram\\\\355nea",
+    "1 a\\\\361o\\\\(s\\\\)",
+    "El ma\\\\355z aprovecha el nitr\\\\363geno residual de la soja.",
+    "2029/2030",
+    "Soja",
+    "Leguminosa",
+    "2 a\\\\361o\\\\(s\\\\)",
+    "La soja corta el ciclo de plagas del ma\\\\355z.",
+    "ProyectoDACS \\\\267 Informe T\\\\351cnico Agr\\\\363nomo \\\\267 Documento confidencial de apoyo a la decisi\\\\363n",
+    "P\\\\341gina 1 de 2",
+    "PROYECTODACS \\\\267 INFORME T\\\\311CNICO",
+    "Parcela: Lote Norte",
+    "3. CONDICIONES AGROCLIM\\\\301TICAS CONSIDERADAS \\\\(OPEN-METEO\\\\)",
+    "Temperatura M\\\\355nima Prevista:",
+    "-1.0 \\\\260C",
+    "Precipitaci\\\\363n Acumulada \\\\(7 d\\\\355as\\\\):",
+    "12.4 mm",
+    "Diagn\\\\363stico Inmediato:",
+    "Riesgo de Helada \\\\(<= 0 \\\\260C\\\\)",
+    "4. PRECIOS DE MERCADO CONSIDERADOS \\\\(BOLSA DE CEREALES / MATBA ROFEX\\\\)",
+    "Cultivo",
+    "Posici\\\\363n",
+    "Precio Referencia",
+    "Fecha",
+    "Fuente",
+    "Soja 1ra",
+    "DISPONIBLE",
+    "301.50 USD/tn",
+    "2026-12-08",
+    "Bolsa de Cereales",
+    "Trigo pan",
+    "JUL25",
+    "215.00 USD/tn",
+    "2026-12-08",
+    "Bolsa de Cereales",
+    "Ma\\\\355z",
+    "DISPONIBLE",
+    "\\\\(Estimado\\\\)",
+    "220.00 USD/tn \\\\(*\\\\)",
+    "2026-12-09",
+    "Referencia Estimada \\\\(Sin cotizaci\\\\363n oficial",
+    "reciente\\\\)",
+    "Ma\\\\355z tard\\\\355o",
+    "DISPONIBLE",
+    "\\\\(Estimado\\\\)",
+    "178.00 USD/tn \\\\(*\\\\)",
+    "2026-12-09",
+    "Referencia Estimada \\\\(Sin cotizaci\\\\363n oficial",
+    "reciente\\\\)",
+    "Girasol",
+    "DISPONIBLE",
+    "\\\\(Estimado\\\\)",
+    "315.00 USD/tn \\\\(*\\\\)",
+    "2026-12-09",
+    "Referencia Estimada \\\\(Sin cotizaci\\\\363n oficial",
+    "reciente\\\\)",
+    "\\\\(*\\\\) Cotizaci\\\\363n de referencia estimada ante ausencia de operaciones oficiales recientes registradas.",
+    "5. PROYECCI\\\\323N ECON\\\\323MICA ESTIMADA PARA EL LOTE",
+    "Cultivo",
+    "Rinde Est. \\\\(tn/ha\\\\)",
+    "DEX \\\\(%\\\\)",
+    "Precio Neto",
+    "Costo Directo",
+    "Margen Bruto/ha",
+    "Margen Total \\\\(42.5 ha\\\\)",
+    "Ma\\\\355z",
+    "4.0 tn/ha",
+    "12%",
+    "193.6 USD",
+    "320 USD/ha",
+    "454.4 USD/ha",
+    "19.312 USD",
+    "PAUTAS DE MANEJO AGRON\\\\323MICO RECOMENDADAS:",
+    "* Mantener cobertura vegetal permanente mediante siembra directa para mitigar p\\\\351rdida de humedad ed\\\\341fica. * En rotaciones hacia",
+    "leguminosas \\\\(soja\\\\), realizar inoculaci\\\\363n obligatoria con cepas certificadas de Bradyrhizobium. * Ante temperaturas m\\\\355nimas <= 0 \\\\260C en",
+    "etapas vegetativas cr\\\\355ticas, diferir aplicaciones de agroqu\\\\355micos de estr\\\\351s.",
+    "Firma: productor",
+    "T\\\\351cnico Extensionista Asesor \\\\(productor@example.com\\\\)",
+    "ProyectoDACS \\\\267 Informe T\\\\351cnico Agr\\\\363nomo \\\\267 Documento confidencial de apoyo a la decisi\\\\363n",
+    "P\\\\341gina 2 de 2"
+  ]
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/parcelas/:id/informe-pdf without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/productor/tecnicos (no tecnicos) 1`] = `
+{
+  "status": 200,
+  "body": []
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/productor/tecnicos 1`] = `
+{
+  "status": 200,
+  "body": [
+    {
+      "asociacionId": "asoc-1",
+      "fechaAsociacion": "2026-09-01T10:00:00.000Z",
+      "tecnico": {
+        "id": "tecnico-1",
+        "nombre": "Tito Técnico",
+        "email": "tecnico@example.com",
+        "rol": "TECNICO"
+      }
+    }
+  ]
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/productor/tecnicos without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/tecnico/productores (not a tecnico) 1`] = `
+{
+  "status": 403,
+  "body": {
+    "error": "Acceso denegado: solo los técnicos extensionistas pueden consultar productores asesorados"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/tecnico/productores (tecnico without productores) 1`] = `
+{
+  "status": 200,
+  "body": []
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/tecnico/productores 1`] = `
+{
+  "status": 200,
+  "body": [
+    {
+      "asociacionId": "asoc-2",
+      "fechaAsociacion": "2026-10-01T10:00:00.000Z",
+      "productor": {
+        "id": "user-2",
+        "nombre": null,
+        "email": "otro@example.com",
+        "rol": "AGRICULTOR",
+        "parcelas": [
+          {
+            "id": "parcela-ajena",
+            "nombre": "Ajena",
+            "hectareas": 10,
+            "createdAt": "2026-07-15T10:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "asociacionId": "asoc-1",
+      "fechaAsociacion": "2026-09-01T10:00:00.000Z",
+      "productor": {
+        "id": "user-1",
+        "nombre": "Ana Productora",
+        "email": "productor@example.com",
+        "rol": "AGRICULTOR",
+        "parcelas": [
+          {
+            "id": "parcela-2",
+            "nombre": "Lote Sur",
+            "hectareas": 18,
+            "createdAt": "2026-08-01T10:00:00.000Z"
+          },
+          {
+            "id": "parcela-1",
+            "nombre": "Lote Norte",
+            "hectareas": 42.5,
+            "createdAt": "2026-07-01T10:00:00.000Z"
+          }
+        ]
+      }
+    }
+  ]
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > GET /api/tecnico/productores without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/login (invalid email: schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body/email must match format \\"email\\""
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/login (keycloak + local JWT window) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "token": "<jwt>",
+    "user": {
+      "id": "user-1",
+      "email": "productor@example.com",
+      "nombre": "Ana Productora",
+      "rol": "AGRICULTOR"
+    }
+  },
+  "claims": {
+    "id": "user-1",
+    "email": "productor@example.com",
+    "rol": "AGRICULTOR",
+    "ttlSeconds": 28800
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/login (keycloak: disabled) 1`] = `
+{
+  "status": 403,
+  "body": {
+    "error": "Forbidden",
+    "message": "La autenticación local está deshabilitada: iniciá sesión con Keycloak."
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/login (missing password: schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body must have required property 'password'"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/login (padded email) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body/email must match format \\"email\\""
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/login (tecnico, email normalized) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "token": "<jwt>",
+    "user": {
+      "id": "tecnico-1",
+      "email": "tecnico@example.com",
+      "nombre": "Tito Técnico",
+      "rol": "TECNICO"
+    }
+  },
+  "claims": {
+    "id": "tecnico-1",
+    "email": "tecnico@example.com",
+    "rol": "TECNICO",
+    "ttlSeconds": 28800
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/login (unknown user) 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Credenciales inválidas"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/login (wrong password) 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Credenciales inválidas"
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/login 1`] = `
+{
+  "status": 200,
+  "body": {
+    "token": "<jwt>",
+    "user": {
+      "id": "user-1",
+      "email": "productor@example.com",
+      "nombre": "Ana Productora",
+      "rol": "AGRICULTOR"
+    }
+  },
+  "claims": {
+    "id": "user-1",
+    "email": "productor@example.com",
+    "rol": "AGRICULTOR",
+    "ttlSeconds": 28800
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/register (duplicate email) 1`] = `
+{
+  "status": 409,
+  "body": {
+    "error": "Conflict",
+    "message": "El correo electrónico ya está registrado"
+  },
+  "store": {
+    "usuario": [
+      {
+        "id": "user-1",
+        "email": "productor@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Ana Productora",
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-01T10:00:00.000Z"
+      },
+      {
+        "id": "user-2",
+        "email": "otro@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": null,
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-02T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-1",
+        "email": "tecnico@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tito Técnico",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-03T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-2",
+        "email": "tecnico2@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tamara Técnica",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-04T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/register (duplicate email, different case) 1`] = `
+{
+  "status": 409,
+  "body": {
+    "error": "Conflict",
+    "message": "El correo electrónico ya está registrado"
+  },
+  "store": {
+    "usuario": [
+      {
+        "id": "user-1",
+        "email": "productor@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Ana Productora",
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-01T10:00:00.000Z"
+      },
+      {
+        "id": "user-2",
+        "email": "otro@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": null,
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-02T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-1",
+        "email": "tecnico@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tito Técnico",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-03T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-2",
+        "email": "tecnico2@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tamara Técnica",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-04T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/register (email normalized, COOPERATIVA, nombre trimmed) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body/email must match format \\"email\\""
+  },
+  "store": {
+    "usuario": [
+      {
+        "id": "user-1",
+        "email": "productor@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Ana Productora",
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-01T10:00:00.000Z"
+      },
+      {
+        "id": "user-2",
+        "email": "otro@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": null,
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-02T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-1",
+        "email": "tecnico@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tito Técnico",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-03T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-2",
+        "email": "tecnico2@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tamara Técnica",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-04T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/register (invalid email) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body/email must match format \\"email\\""
+  },
+  "store": {
+    "usuario": [
+      {
+        "id": "user-1",
+        "email": "productor@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Ana Productora",
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-01T10:00:00.000Z"
+      },
+      {
+        "id": "user-2",
+        "email": "otro@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": null,
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-02T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-1",
+        "email": "tecnico@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tito Técnico",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-03T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-2",
+        "email": "tecnico2@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tamara Técnica",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-04T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/register (keycloak + local JWT window) 1`] = `
+{
+  "status": 201,
+  "body": {
+    "message": "Usuario registrado exitosamente",
+    "user": {
+      "id": "usuario-new-1",
+      "email": "nuevo@example.com",
+      "nombre": null,
+      "rol": "AGRICULTOR",
+      "createdAt": "2026-12-09T12:00:00.000Z"
+    }
+  },
+  "store": {
+    "usuario": [
+      {
+        "id": "user-1",
+        "email": "productor@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Ana Productora",
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-01T10:00:00.000Z"
+      },
+      {
+        "id": "user-2",
+        "email": "otro@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": null,
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-02T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-1",
+        "email": "tecnico@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tito Técnico",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-03T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-2",
+        "email": "tecnico2@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tamara Técnica",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-04T10:00:00.000Z"
+      },
+      {
+        "id": "usuario-new-1",
+        "createdAt": "2026-12-09T12:00:00.000Z",
+        "updatedAt": "2026-12-09T12:00:00.000Z",
+        "rol": "AGRICULTOR",
+        "email": "nuevo@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": null
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/register (keycloak: disabled) 1`] = `
+{
+  "status": 403,
+  "body": {
+    "error": "Forbidden",
+    "message": "La autenticación local está deshabilitada: iniciá sesión con Keycloak."
+  },
+  "store": {
+    "usuario": [
+      {
+        "id": "user-1",
+        "email": "productor@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Ana Productora",
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-01T10:00:00.000Z"
+      },
+      {
+        "id": "user-2",
+        "email": "otro@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": null,
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-02T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-1",
+        "email": "tecnico@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tito Técnico",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-03T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-2",
+        "email": "tecnico2@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tamara Técnica",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-04T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/register (missing password) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body must have required property 'password'"
+  },
+  "store": {
+    "usuario": [
+      {
+        "id": "user-1",
+        "email": "productor@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Ana Productora",
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-01T10:00:00.000Z"
+      },
+      {
+        "id": "user-2",
+        "email": "otro@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": null,
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-02T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-1",
+        "email": "tecnico@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tito Técnico",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-03T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-2",
+        "email": "tecnico2@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tamara Técnica",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-04T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/register (rol TECNICO is rejected by the schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body/rol must be equal to one of the allowed values"
+  },
+  "store": {
+    "usuario": [
+      {
+        "id": "user-1",
+        "email": "productor@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Ana Productora",
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-01T10:00:00.000Z"
+      },
+      {
+        "id": "user-2",
+        "email": "otro@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": null,
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-02T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-1",
+        "email": "tecnico@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tito Técnico",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-03T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-2",
+        "email": "tecnico2@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tamara Técnica",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-04T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/register (short password) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body/password must NOT have fewer than 8 characters"
+  },
+  "store": {
+    "usuario": [
+      {
+        "id": "user-1",
+        "email": "productor@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Ana Productora",
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-01T10:00:00.000Z"
+      },
+      {
+        "id": "user-2",
+        "email": "otro@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": null,
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-02T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-1",
+        "email": "tecnico@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tito Técnico",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-03T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-2",
+        "email": "tecnico2@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tamara Técnica",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-04T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/auth/register 1`] = `
+{
+  "status": 201,
+  "body": {
+    "message": "Usuario registrado exitosamente",
+    "user": {
+      "id": "usuario-new-1",
+      "email": "nuevo@example.com",
+      "nombre": null,
+      "rol": "AGRICULTOR",
+      "createdAt": "2026-12-09T12:00:00.000Z"
+    }
+  },
+  "store": {
+    "usuario": [
+      {
+        "id": "user-1",
+        "email": "productor@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Ana Productora",
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-01T10:00:00.000Z"
+      },
+      {
+        "id": "user-2",
+        "email": "otro@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": null,
+        "rol": "AGRICULTOR",
+        "createdAt": "2026-06-02T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-1",
+        "email": "tecnico@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tito Técnico",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-03T10:00:00.000Z"
+      },
+      {
+        "id": "tecnico-2",
+        "email": "tecnico2@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": "Tamara Técnica",
+        "rol": "TECNICO",
+        "createdAt": "2026-06-04T10:00:00.000Z"
+      },
+      {
+        "id": "usuario-new-1",
+        "createdAt": "2026-12-09T12:00:00.000Z",
+        "updatedAt": "2026-12-09T12:00:00.000Z",
+        "rol": "AGRICULTOR",
+        "email": "nuevo@example.com",
+        "passwordHash": "<bcrypt>",
+        "nombre": null
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas (empty nombre: schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body/nombre must NOT have fewer than 1 characters"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas (hectareas from client ignored) 1`] = `
+{
+  "status": 201,
+  "body": {
+    "id": "parcela-new-1",
+    "createdAt": "2026-12-09T12:00:00.000Z",
+    "updatedAt": "2026-12-09T12:00:00.000Z",
+    "nombre": "Otro",
+    "poligono": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -60.5,
+            -33.2
+          ],
+          [
+            -60.49,
+            -33.2
+          ],
+          [
+            -60.49,
+            -33.190000000000005
+          ],
+          [
+            -60.5,
+            -33.190000000000005
+          ],
+          [
+            -60.5,
+            -33.2
+          ]
+        ]
+      ]
+    },
+    "hectareas": 103.46634145927844,
+    "userId": "user-1"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-new-1",
+        "createdAt": "2026-12-09T12:00:00.000Z",
+        "updatedAt": "2026-12-09T12:00:00.000Z",
+        "nombre": "Otro",
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "hectareas": 103.46634145927844,
+        "userId": "user-1"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas (missing hectareas: schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body must have required property 'hectareas'"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas (missing nombre: schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body must have required property 'nombre'"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas (negative hectareas: schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body/hectareas must be >= 0"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas (not a Polygon) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Geometría inválida",
+    "message": "El polígono debe tener type \\"Polygon\\""
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas (over max area) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Área excedida",
+    "message": "El polígono supera el máximo de 5.000 ha por parcela (ingresó 1.018.965 ha). Delimitá una parcela más chica o dividí el campo."
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas (repeated points) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Geometría inválida",
+    "message": "El polígono debe tener al menos 3 puntos distintos"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas (ring too short) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Geometría inválida",
+    "message": "El polígono debe tener al menos 3 puntos (4 coordenadas cerrando el ring)"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas (self-intersecting) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Geometría inválida",
+    "message": "El polígono tiene lados cruzados (geometría inválida)"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas (unclosed ring) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Geometría inválida",
+    "message": "El polígono debe estar cerrado (primer punto debe coincidir con el último)"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas 1`] = `
+{
+  "status": 201,
+  "body": {
+    "id": "parcela-new-1",
+    "createdAt": "2026-12-09T12:00:00.000Z",
+    "updatedAt": "2026-12-09T12:00:00.000Z",
+    "nombre": "Lote Nuevo",
+    "poligono": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -60.5,
+            -33.2
+          ],
+          [
+            -60.49,
+            -33.2
+          ],
+          [
+            -60.49,
+            -33.190000000000005
+          ],
+          [
+            -60.5,
+            -33.190000000000005
+          ],
+          [
+            -60.5,
+            -33.2
+          ]
+        ]
+      ]
+    },
+    "hectareas": 103.46634145927844,
+    "userId": "user-1"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-new-1",
+        "createdAt": "2026-12-09T12:00:00.000Z",
+        "updatedAt": "2026-12-09T12:00:00.000Z",
+        "nombre": "Lote Nuevo",
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "hectareas": 103.46634145927844,
+        "userId": "user-1"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas/:id/campanias (associated tecnico is not owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas/:id/campanias (blank observaciones becomes null) 1`] = `
+{
+  "status": 201,
+  "body": {
+    "id": "campaniaCultivo-new-1",
+    "createdAt": "2026-12-09T12:00:00.000Z",
+    "updatedAt": "2026-12-09T12:00:00.000Z",
+    "parcelaId": "parcela-2",
+    "cultivo": "Soja",
+    "campania": "2026/27",
+    "rindeReal": null,
+    "observaciones": null
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "campaniaCultivo-new-1",
+        "createdAt": "2026-12-09T12:00:00.000Z",
+        "updatedAt": "2026-12-09T12:00:00.000Z",
+        "parcelaId": "parcela-2",
+        "cultivo": "Soja",
+        "campania": "2026/27",
+        "rindeReal": null,
+        "observaciones": null
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas/:id/campanias (campania too short: schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body/campania must NOT have fewer than 4 characters"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas/:id/campanias (missing cultivo: schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body must have required property 'cultivo'"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas/:id/campanias (optional fields omitted) 1`] = `
+{
+  "status": 201,
+  "body": {
+    "id": "campaniaCultivo-new-1",
+    "createdAt": "2026-12-09T12:00:00.000Z",
+    "updatedAt": "2026-12-09T12:00:00.000Z",
+    "parcelaId": "parcela-2",
+    "cultivo": "Girasol",
+    "campania": "2026",
+    "rindeReal": null,
+    "observaciones": null
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "campaniaCultivo-new-1",
+        "createdAt": "2026-12-09T12:00:00.000Z",
+        "updatedAt": "2026-12-09T12:00:00.000Z",
+        "parcelaId": "parcela-2",
+        "cultivo": "Girasol",
+        "campania": "2026",
+        "rindeReal": null,
+        "observaciones": null
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas/:id/campanias (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas/:id/campanias 1`] = `
+{
+  "status": 201,
+  "body": {
+    "id": "campaniaCultivo-new-1",
+    "createdAt": "2026-12-09T12:00:00.000Z",
+    "updatedAt": "2026-12-09T12:00:00.000Z",
+    "parcelaId": "parcela-2",
+    "cultivo": "Trigo",
+    "campania": "2026/27",
+    "rindeReal": 3.8,
+    "observaciones": "Buena napa"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "campaniaCultivo-new-1",
+        "createdAt": "2026-12-09T12:00:00.000Z",
+        "updatedAt": "2026-12-09T12:00:00.000Z",
+        "parcelaId": "parcela-2",
+        "cultivo": "Trigo",
+        "campania": "2026/27",
+        "rindeReal": 3.8,
+        "observaciones": "Buena napa"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/parcelas/:id/campanias without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/productor/tecnicos (already linked) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "mensaje": "El técnico ya tiene acceso autorizado a tus parcelas",
+    "asociacionId": "asoc-1",
+    "tecnico": {
+      "id": "tecnico-1",
+      "nombre": "Tito Técnico",
+      "email": "tecnico@example.com"
+    }
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/productor/tecnicos (email normalized) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Bad Request"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/productor/tecnicos (email of a non-tecnico) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "No se encontró un técnico extensionista registrado con ese correo electrónico"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/productor/tecnicos (invalid email: schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Bad Request"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/productor/tecnicos (missing email: schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "Bad Request"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/productor/tecnicos (tecnico links itself) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "No podés asignarte a vos mismo como asesor técnico"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/productor/tecnicos (unknown email) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "No se encontró un técnico extensionista registrado con ese correo electrónico"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/productor/tecnicos 1`] = `
+{
+  "status": 201,
+  "body": {
+    "mensaje": "Técnico extensionista vinculado con éxito",
+    "asociacionId": "asociacionProductor-new-1",
+    "tecnico": {
+      "id": "tecnico-2",
+      "nombre": "Tamara Técnica",
+      "email": "tecnico2@example.com"
+    }
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      },
+      {
+        "id": "asociacionProductor-new-1",
+        "createdAt": "2026-12-09T12:00:00.000Z",
+        "updatedAt": "2026-12-09T12:00:00.000Z",
+        "tecnicoId": "tecnico-2",
+        "productorId": "user-1"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > POST /api/productor/tecnicos without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized"
+  },
+  "store": {
+    "asociacionProductor": [
+      {
+        "id": "asoc-1",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-1",
+        "createdAt": "2026-09-01T10:00:00.000Z"
+      },
+      {
+        "id": "asoc-2",
+        "tecnicoId": "tecnico-1",
+        "productorId": "user-2",
+        "createdAt": "2026-10-01T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id (associated tecnico is not owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id (blank nombre) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "error": "El nombre de la parcela no puede estar vacío"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id (empty nombre: schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body/nombre must NOT have fewer than 1 characters"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id (missing nombre: schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body must have required property 'nombre'"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id (nombre too long: schema) 1`] = `
+{
+  "status": 400,
+  "body": {
+    "statusCode": 400,
+    "code": "FST_ERR_VALIDATION",
+    "error": "Bad Request",
+    "message": "body/nombre must NOT have more than 120 characters"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id (unknown) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id 1`] = `
+{
+  "status": 200,
+  "body": {
+    "id": "parcela-1",
+    "nombre": "Lote Renombrado",
+    "poligono": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -60.5,
+            -33.2
+          ],
+          [
+            -60.49,
+            -33.2
+          ],
+          [
+            -60.49,
+            -33.190000000000005
+          ],
+          [
+            -60.5,
+            -33.190000000000005
+          ],
+          [
+            -60.5,
+            -33.2
+          ]
+        ]
+      ]
+    },
+    "hectareas": 42.5,
+    "createdAt": "2026-07-01T10:00:00.000Z"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Renombrado",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-12-09T12:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  },
+  "store": {
+    "parcela": [
+      {
+        "id": "parcela-1",
+        "userId": "user-1",
+        "nombre": "Lote Norte",
+        "hectareas": 42.5,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.5,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.2
+              ],
+              [
+                -60.49,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.190000000000005
+              ],
+              [
+                -60.5,
+                -33.2
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-01T10:00:00.000Z",
+        "updatedAt": "2026-07-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-2",
+        "userId": "user-1",
+        "nombre": "Lote Sur",
+        "hectareas": 18,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -60.6,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.4
+              ],
+              [
+                -60.59,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.39
+              ],
+              [
+                -60.6,
+                -33.4
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-08-01T10:00:00.000Z",
+        "updatedAt": "2026-08-01T10:00:00.000Z"
+      },
+      {
+        "id": "parcela-ajena",
+        "userId": "user-2",
+        "nombre": "Ajena",
+        "hectareas": 10,
+        "poligono": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -61,
+                -34
+              ],
+              [
+                -60.99,
+                -34
+              ],
+              [
+                -60.99,
+                -33.99
+              ],
+              [
+                -61,
+                -33.99
+              ],
+              [
+                -61,
+                -34
+              ]
+            ]
+          ]
+        },
+        "createdAt": "2026-07-15T10:00:00.000Z",
+        "updatedAt": "2026-07-15T10:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id/campanias/:campaniaId (associated tecnico is not owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id/campanias/:campaniaId (campaña of another parcela) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Campaña no encontrada"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id/campanias/:campaniaId (empty body keeps the row) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "id": "cc-3",
+    "parcelaId": "parcela-1",
+    "campania": "2025/26",
+    "cultivo": "Soja",
+    "rindeReal": 3.4,
+    "observaciones": null,
+    "createdAt": "2025-10-01T00:00:00.000Z",
+    "updatedAt": "2026-12-09T12:00:00.000Z"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2026-12-09T12:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id/campanias/:campaniaId (other owner) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Parcela no encontrada"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id/campanias/:campaniaId (partial, observaciones cleared) 1`] = `
+{
+  "status": 200,
+  "body": {
+    "id": "cc-2",
+    "parcelaId": "parcela-1",
+    "campania": "2024/25",
+    "cultivo": "Soja",
+    "rindeReal": null,
+    "observaciones": null,
+    "createdAt": "2024-10-01T00:00:00.000Z",
+    "updatedAt": "2026-12-09T12:00:00.000Z"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2026-12-09T12:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id/campanias/:campaniaId (unknown campaña) 1`] = `
+{
+  "status": 404,
+  "body": {
+    "error": "Campaña no encontrada"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id/campanias/:campaniaId 1`] = `
+{
+  "status": 200,
+  "body": {
+    "id": "cc-2",
+    "parcelaId": "parcela-1",
+    "campania": "2024/25",
+    "cultivo": "Maíz",
+    "rindeReal": 0,
+    "observaciones": "Corregido",
+    "createdAt": "2024-10-01T00:00:00.000Z",
+    "updatedAt": "2026-12-09T12:00:00.000Z"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Maíz",
+        "rindeReal": 0,
+        "observaciones": "Corregido",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2026-12-09T12:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
+
+exports[`Contract: parcelas, auth and reportes routes > PUT /api/parcelas/:id/campanias/:campaniaId without token 1`] = `
+{
+  "status": 401,
+  "body": {
+    "error": "Unauthorized",
+    "message": "Token inválido o expirado"
+  },
+  "store": {
+    "campaniaCultivo": [
+      {
+        "id": "cc-1",
+        "parcelaId": "parcela-1",
+        "campania": "2023/24",
+        "cultivo": "Maíz",
+        "rindeReal": 9.1,
+        "observaciones": null,
+        "createdAt": "2023-10-01T00:00:00.000Z",
+        "updatedAt": "2023-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-2",
+        "parcelaId": "parcela-1",
+        "campania": "2024/25",
+        "cultivo": "Soja",
+        "rindeReal": null,
+        "observaciones": "Sequía en enero",
+        "createdAt": "2024-10-01T00:00:00.000Z",
+        "updatedAt": "2024-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-3",
+        "parcelaId": "parcela-1",
+        "campania": "2025/26",
+        "cultivo": "Soja",
+        "rindeReal": 3.4,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      },
+      {
+        "id": "cc-ajena",
+        "parcelaId": "parcela-ajena",
+        "campania": "2025/26",
+        "cultivo": "Trigo",
+        "rindeReal": null,
+        "observaciones": null,
+        "createdAt": "2025-10-01T00:00:00.000Z",
+        "updatedAt": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+`;
