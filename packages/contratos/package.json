@@ -1,0 +1,19 @@
+{
+  "name": "@proyectodacs/contratos",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Shared request/response types between the BFF and the internal services (types only, no runtime code)",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2"
+  }
+}
