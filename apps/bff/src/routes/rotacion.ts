@@ -1,12 +1,21 @@
 import type { FastifyPluginAsync } from 'fastify';
+import { prisma } from '../db.js';
 import { buscarParcelaConAcceso } from '../services/acceso-parcela.js';
 import {
-  HORIZONTE_MAXIMO,
-  HORIZONTE_MINIMO,
-  HORIZONTE_POR_DEFECTO,
+  aRegistrosCampania,
   obtenerCatalogoRotacion,
   obtenerPlanRotacion,
-} from '../services/rotacion.js';
+  responderErrorAgro,
+} from '../clients/agro.js';
+
+/**
+ * Límites del horizonte del plan. Mismos valores que el servicio agro
+ * (services/agro/src/services/rotacion.ts): el BFF valida en el borde para que las respuestas
+ * públicas no cambien y el servicio vuelve a validar como contrato propio.
+ */
+const HORIZONTE_MINIMO = 1;
+const HORIZONTE_MAXIMO = 6;
+const HORIZONTE_POR_DEFECTO = 4;
 
 const errorSchema = {
   type: 'object',
@@ -27,10 +36,11 @@ export const rotacionRoutes: FastifyPluginAsync = async (app) => {
     },
     async (request, reply) => {
       try {
-        const catalogo = await obtenerCatalogoRotacion();
-        return { catalogo };
+        return await obtenerCatalogoRotacion();
       } catch (error) {
         request.log.error({ err: error }, 'Error al obtener el catálogo de rotación');
+        const respondido = responderErrorAgro(reply, error);
+        if (respondido) return respondido;
         return reply.code(500).send({ error: 'Error al obtener el catálogo de rotación' });
       }
     },
@@ -110,7 +120,17 @@ export const rotacionRoutes: FastifyPluginAsync = async (app) => {
           return reply.code(404).send({ error: 'Parcela no encontrada' });
         }
 
-        const plan = await obtenerPlanRotacion(parcelaId, horizonteAnios, cultivosExcluidos);
+        // El BFF es dueño de CampaniaCultivo: lee el historial y se lo pasa al servicio agro.
+        const registros = await prisma.campaniaCultivo.findMany({
+          where: { parcelaId },
+          select: { campania: true, cultivo: true, createdAt: true },
+        });
+
+        const plan = await obtenerPlanRotacion({
+          registros: aRegistrosCampania(registros),
+          anios: horizonteAnios,
+          excluir: cultivosExcluidos,
+        });
 
         return {
           parcelaId,
@@ -119,6 +139,8 @@ export const rotacionRoutes: FastifyPluginAsync = async (app) => {
         };
       } catch (error) {
         request.log.error({ err: error, parcelaId }, 'Error al obtener el plan de rotación');
+        const respondido = responderErrorAgro(reply, error);
+        if (respondido) return respondido;
         return reply.code(500).send({ error: 'Error al obtener el plan de rotación' });
       }
     },

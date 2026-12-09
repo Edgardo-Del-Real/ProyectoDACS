@@ -14,7 +14,6 @@ import { recomendacionRoutes } from './routes/recomendacion.js';
 import { simulacionRoutes } from './routes/simulacion.js';
 import { alertasRoutes } from './routes/alertas.js';
 import { healthRoutes } from './routes/health.js';
-import { iniciarWorkerAlertas } from './services/alertas/alertas.js';
 
 // Cargar variables de entorno desde .env si process.loadEnvFile existe en Node
 if (typeof process.loadEnvFile === 'function') {
@@ -105,11 +104,6 @@ await app.register(alertasRoutes, { prefix: '/api/alertas' });
 
 // Rutas de informes técnicos en PDF y asesoramiento (US-11)
 await app.register(reportesRoutes, { prefix: '/api' });
-
-const detenerWorkerAlertas = iniciarWorkerAlertas(app.log);
-app.addHook('onClose', async () => {
-  detenerWorkerAlertas();
-});
 
 try {
   await app.listen({ port: PORT, host: HOST });

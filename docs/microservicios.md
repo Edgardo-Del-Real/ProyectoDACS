@@ -1,7 +1,7 @@
 # Microservicios — estado y plan de extracción
 
-> **Actualización 2026-12-09 (rama `feature/microservicio-mercado`):** los pasos 1 y 2 están hechos.
-> Existen `packages/contratos` y `services/mercado`; el resto del dominio sigue en el BFF. La §1
+> **Actualización 2026-12-09:** los pasos 1, 2 y 3 están hechos. Existen `packages/contratos`,
+> `services/mercado` y `services/agro`; parcelas, usuarios y reportes siguen en el BFF. La §1
 > describe el punto de partida (2026-12-08) y se conserva como referencia.
 >
 > Documento de trabajo. Verificado el 2026-12-08 sobre `main`. Este documento
@@ -130,6 +130,17 @@ El orden prioriza bajo acoplamiento y capacidad de revertir. **Es una propuesta,
 - **Entrada:** el servicio de mercado ya demostró el patrón (contrato, health, auth).
 - **Salida:** clima, rotación y alertas fuera del BFF; el worker de alertas corre en su servicio.
 - **Riesgo:** alto por volumen de lógica y por el worker con email.
+- **Estado: hecho** (rama `feature/microservicio-agro`). Detalles:
+  - `services/agro` (puerto 8083, sin puerto publicado) es dueño de `PronosticoClima`, `Alerta`,
+    `Cultivo` y `ReglaRotacion`. Schema de Prisma parcial y **sin migraciones**.
+  - El worker de alertas arranca en `services/agro/src/index.ts` y se detiene al cerrar el servicio.
+    Lee `Parcela` y `Usuario` **en modo solo lectura**: acople temporal aceptado hasta el paso 4.
+  - El BFF valida token y propiedad de la parcela (dueño o técnico asociado en clima y rotación;
+    solo dueño en recomendación y alertas), lee las campañas y se las pasa a agro. El informe PDF y
+    la simulación le piden a agro el plan de rotación y el catálogo de cultivos.
+  - Agro le pide los precios a mercado (`MERCADO_SERVICE_URL`): primera dependencia entre servicios.
+  - Contract tests en `apps/bff/src/contract/agro.contract.test.ts` (28 casos, incluidos los emails
+    enviados). Si agro no responde, sus rutas y la simulación responden 502 y el informe PDF 500.
 
 ### Paso 4 — `parcelas + usuarios`
 
@@ -198,4 +209,4 @@ una parte, el corte natural es **pasos 1 y 2**: dejan un servicio real y el patr
 
 **Estado:** los cinco puntos están hechos. Los tests de mercado y simulación se movieron con el
 código: hoy son 129 en el BFF (incluidos los contract tests), 62 en el servicio y 29 en el frontend.
-El siguiente paso es `agro` (§5, paso 3).
+Después se hizo el paso 3 (`agro`, ver §5). El siguiente es `parcelas + usuarios` (paso 4).

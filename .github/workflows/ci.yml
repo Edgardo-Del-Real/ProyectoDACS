@@ -81,6 +81,11 @@ jobs:
 
       # Runner nativo de Node con el loader de tsx: sin dependencias extra.
       # Los tests no tocan la base, así que no hace falta un servicio de Postgres.
+      # The contract tests boot the internal services in-process, so their Prisma clients
+      # (gitignored, generated per service) must exist before the BFF tests run.
+      - name: Generar clientes de Prisma de los servicios
+        run: npm run prisma:generate --workspace services/mercado --workspace services/agro
+
       - name: Tests
         run: npm run test --workspace apps/bff
 
@@ -125,3 +130,41 @@ jobs:
       # Only validates the subset schema; this service owns no migrations yet.
       - name: Validar schema de Prisma
         run: npm run prisma:validate --workspace services/mercado
+
+  agro:
+    name: Servicio agro — prisma generate, typecheck, lint y tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Cache motores de Prisma
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/prisma
+          key: prisma-engines-${{ runner.os }}-${{ hashFiles('services/agro/prisma/schema.prisma', 'services/agro/package.json') }}
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint --workspace services/agro
+
+      # Same as the BFF: build runs `prisma generate` before `tsc`.
+      - name: Build (prisma generate + tsc)
+        run: npm run build --workspace services/agro
+
+      # Tests do not touch the database: no Postgres service needed.
+      - name: Tests
+        run: npm run test --workspace services/agro
+
+      # Only validates the subset schema; this service owns no migrations yet.
+      - name: Validar schema de Prisma
+        run: npm run prisma:validate --workspace services/agro

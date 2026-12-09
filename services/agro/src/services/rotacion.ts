@@ -1,4 +1,12 @@
+import type {
+  CultivoCatalogoItem,
+  PasoRotacion,
+  PlanRotacionResponse,
+} from '@proyectodacs/contratos';
 import { prisma } from '../db.js';
+
+// Shared with the BFF through the contratos package: it is the same payload the plan endpoint returns.
+export type { CultivoCatalogoItem, PasoRotacion, PlanRotacionResponse };
 
 export type FamiliaCodigo = 'POACEAE' | 'FABACEAE' | 'ASTERACEAE' | 'COBERTURA' | 'OTRA';
 
@@ -8,46 +16,6 @@ export interface ReglaTransicionItem {
   aniosEsperaMin: number;
   efectoSuelo: string;
   prioridadSugerencia: number;
-}
-
-export interface CultivoCatalogoItem {
-  nombre: string;
-  familiaBotanica: string;
-  cicloDias?: number;
-  tempMinCritica?: number;
-  efectoSuelo: string;
-  aniosEsperaMismaFamilia: number;
-  recomendacionSucesion: string;
-  fuente: string;
-  prioridadBase?: number;
-}
-
-/** Los pasos sin recomendación devuelven los campos del cultivo en null. */
-export interface PasoRotacion {
-  orden: number;
-  campania: string;
-  estado: 'sugerido' | 'sin_alternativa' | 'datos_insuficientes';
-  cultivo: string | null;
-  familiaBotanica: string | null;
-  aniosEsperaMismaFamilia: number | null;
-  efectoSuelo: string | null;
-  recomendacionSucesion: string | null;
-  motivoSeleccion: string;
-  fuente: string | null;
-}
-
-export interface PlanRotacionResponse {
-  tieneHistorial: boolean;
-  ultimoCultivo: {
-    campania: string;
-    cultivo: string;
-    familiaBotanica: string;
-  } | null;
-  secuencia: PasoRotacion[];
-  catalogo: CultivoCatalogoItem[];
-  supuestos: string[];
-  /** Registros guardados que el motor no pudo usar (campaña inválida o futura). */
-  registrosIgnorados: number;
 }
 
 export interface RegistroHistorial {
@@ -762,17 +730,17 @@ export function calcularPlanRotacion(params: ParametrosPlan): PlanRotacionRespon
   };
 }
 
+/**
+ * Plan de rotación a partir de los registros de campañas de la parcela.
+ * Los registros los lee el BFF (dueño de `CampaniaCultivo`) y los envía al servicio.
+ */
 export async function obtenerPlanRotacion(
-  parcelaId: string,
+  registros: RegistroHistorial[],
   horizonteAnios = HORIZONTE_POR_DEFECTO,
   cultivosExcluidos: string[] = [],
   fecha: Date = new Date(),
 ): Promise<PlanRotacionResponse> {
   const { catalogo, reglasTransicion } = await obtenerDatosCatalogoRotacion();
-
-  const registros = await prisma.campaniaCultivo.findMany({
-    where: { parcelaId },
-  });
 
   return calcularPlanRotacion({
     registros: registros.map((r) => ({

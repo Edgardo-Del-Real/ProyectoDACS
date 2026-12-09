@@ -7,6 +7,7 @@ import {
   ejecutarSimulacion,
   obtenerParametrosSimulacion,
 } from '../clients/mercado.js';
+import { obtenerCultivosAgro, responderErrorAgro } from '../clients/agro.js';
 
 /**
  * Public input limits. They mirror the ones the mercado service enforces
@@ -39,11 +40,9 @@ async function cargarContextoParcela(
   });
   if (!parcela) return null;
 
-  const [cultivos, campaniasConRinde] = await Promise.all([
-    prisma.cultivo.findMany({
-      orderBy: { nombre: 'asc' },
-      select: { nombre: true, familiaBotanica: true },
-    }),
+  // El catálogo de cultivos es del servicio agro; las campañas con rinde siguen siendo del BFF.
+  const [{ cultivos }, campaniasConRinde] = await Promise.all([
+    obtenerCultivosAgro(),
     prisma.campaniaCultivo.findMany({
       where: { parcelaId: parcela.id, rindeReal: { not: null } },
       select: { cultivo: true, rindeReal: true },
@@ -99,6 +98,8 @@ export const simulacionRoutes: FastifyPluginAsync = async (app) => {
         contexto = await cargarContextoParcela(request.params.id, request.user.id);
       } catch (error) {
         app.log.error(error);
+        const respondido = responderErrorAgro(reply, error);
+        if (respondido) return respondido;
         return reply
           .code(500)
           .send({ error: 'No se pudieron obtener los parámetros de simulación' });
@@ -196,6 +197,8 @@ export const simulacionRoutes: FastifyPluginAsync = async (app) => {
         contexto = await cargarContextoParcela(request.params.id, request.user.id);
       } catch (error) {
         app.log.error(error);
+        const respondido = responderErrorAgro(reply, error);
+        if (respondido) return respondido;
         return reply.code(500).send({ error: 'No se pudo ejecutar la simulación de escenarios' });
       }
       if (!contexto) {

@@ -2,7 +2,8 @@ import * as turf from '@turf/turf';
 import type { Polygon } from 'geojson';
 import { prisma } from '../../db.js';
 import { obtenerParametroEconomico, obtenerPreciosRecientes } from '../../clients/mercado.js';
-import { obtenerPlanRotacion, type PlanRotacionResponse } from '../rotacion.js';
+import type { PlanRotacionResponse } from '@proyectodacs/contratos';
+import { aRegistrosCampania, obtenerPlanRotacion } from '../../clients/agro.js';
 import { PdfDocumentBuilder, sanitizePdfText } from './pdf-builder.js';
 
 export { sanitizePdfText, PdfDocumentBuilder };
@@ -202,7 +203,11 @@ export async function recopilarDatosInforme(
   }
 
   // 2. Plan de rotación y cultivo sugerido para la próxima campaña
-  let planRotacion = await obtenerPlanRotacion(parcelaId, 4);
+  // El plan lo calcula el servicio agro con las campañas de la parcela (que el BFF ya leyó).
+  let planRotacion = await obtenerPlanRotacion({
+    registros: aRegistrosCampania(parcela.campanias),
+    anios: 4,
+  });
 
   // Si la parcela no tiene historial de campañas registrado, se provee una rotación base sustentable (INTA)
   if (!planRotacion.secuencia || planRotacion.secuencia.length === 0) {

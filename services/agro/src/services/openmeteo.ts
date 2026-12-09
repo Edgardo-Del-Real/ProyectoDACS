@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '../generated/prisma/client.js';
 import * as turf from '@turf/turf';
 import { prisma } from '../db.js';
 import { CircuitBreaker, NonRetryableError } from '../utils/circuit-breaker.js';

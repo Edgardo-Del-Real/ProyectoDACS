@@ -8,9 +8,9 @@ cultivos, sigue las cotizaciones de mercado, simula la rentabilidad del ciclo y 
 en PDF.
 
 > **Este repositorio es un MONOREPO** con **npm workspaces**. Contiene la SPA (`apps/frontend`), el
-> BFF (`apps/bff`), el primer servicio interno extraído (`services/mercado`: precios, tipo de cambio
-> y simulación) y los tipos compartidos (`packages/contratos`). El resto del dominio sigue en el BFF
-> como monolito; el plan de extracción está en [`docs/microservicios.md`](./docs/microservicios.md).
+> BFF (`apps/bff`), dos servicios internos extraídos (`services/mercado`: precios, tipo de cambio y
+> simulación; `services/agro`: clima, rotación, recomendación y alertas) y los tipos compartidos
+> (`packages/contratos`). Parcelas y usuarios siguen en el BFF; el plan de extracción está en [`docs/microservicios.md`](./docs/microservicios.md).
 
 ## Documentación
 
@@ -33,18 +33,21 @@ apps/
   bff/             Fastify 5 + Prisma 7 (única API del frontend)
 services/
   mercado/         servicio interno: precios, tipo de cambio y simulación (solo lo llama el BFF)
+  agro/            servicio interno: clima, rotación, recomendación y worker de alertas con email
 packages/
   contratos/       tipos compartidos BFF ↔ servicios (solo .d.ts)
 docs/              documentación del proyecto
 infra/keycloak/    realm de desarrollo importado por Keycloak
 odd/tasks/         fichas de trabajo por rama/tarea
 .github/workflows/ CI de GitHub Actions
-docker-compose.yml PostgreSQL/PostGIS, Keycloak (+ servicios mercado, bff y frontend)
+docker-compose.yml PostgreSQL/PostGIS, Keycloak (+ servicios mercado, agro, bff y frontend)
 package.json       raíz de npm workspaces
 ```
 
-`services/mercado` es dueño de las tablas `Precio` y `ParametroEconomico`, pero las migraciones
-siguen en `apps/bff/prisma/migrations`: el servicio solo genera su cliente de Prisma.
+`services/mercado` es dueño de `Precio` y `ParametroEconomico`; `services/agro`, de `PronosticoClima`,
+`Alerta`, `Cultivo` y `ReglaRotacion` (y lee `Parcela` y `Usuario` en modo solo lectura hasta que se
+extraiga `parcelas + usuarios`). Las migraciones siguen en `apps/bff/prisma/migrations`: los servicios
+solo generan su cliente de Prisma.
 
 ## Requisitos
 
@@ -75,11 +78,11 @@ Cada aplicación carga su propio archivo; **no hay un `.env` único en la raíz*
 | Aplicación | Archivo | Variables |
 | ---------- | ------- | --------- |
 | Frontend | `apps/frontend/.env.local` | `VITE_APP_NAME`<br>`VITE_API_URL`<br>`VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM`, `VITE_KEYCLOAK_CLIENT_ID` (opcionales) |
-| BFF | `apps/bff/.env` | `PORT`, `HOST`, `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `NODE_ENV`<br>`KEYCLOAK_URL`, `KEYCLOAK_INTERNAL_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, `AUTH_ALLOW_LOCAL_JWT` (opcionales)<br>`MERCADO_SERVICE_URL` (por defecto `http://localhost:8082`) |
+| BFF | `apps/bff/.env` | `PORT`, `HOST`, `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `NODE_ENV`<br>`KEYCLOAK_URL`, `KEYCLOAK_INTERNAL_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, `AUTH_ALLOW_LOCAL_JWT` (opcionales)<br>`MERCADO_SERVICE_URL` (por defecto `http://localhost:8082`), `AGRO_SERVICE_URL` (por defecto `http://localhost:8083`) |
 | Servicio mercado | `services/mercado/.env` | `PORT` (8082), `HOST`, `DATABASE_URL`<br>`TIPO_CAMBIO_BCRA_URL`, `TIPO_CAMBIO_FALLBACK_ARS` |
+| Servicio agro | `services/agro/.env` | `PORT` (8083), `HOST`, `DATABASE_URL`, `MERCADO_SERVICE_URL`<br>`ALERTA_UMBRAL_HELADA_C`, `ALERTA_UMBRAL_SEQUIA_MM`, `ALERTAS_WORKER_INTERVAL_MS`<br>`SMTP_SERVICE`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` |
 
-Hay un ejemplo versionado en cada workspace: `apps/frontend/.env.example` y
-`apps/bff/.env.example`.
+Hay un `.env.example` versionado en cada workspace.
 
 Dos reglas que ya causaron problemas:
 
@@ -129,7 +132,7 @@ npm run db:seed --workspace @proyectodacs/bff
 
 ### 5. Levantar las aplicaciones
 
-En **tres terminales distintas** desde la raíz:
+En **cuatro terminales distintas** desde la raíz:
 
 ```bash
 # Terminal 1 — frontend
@@ -141,10 +144,16 @@ npm run dev --workspace @proyectodacs/bff         # http://localhost:8080
 # Terminal 3 — servicio mercado (generar su cliente de Prisma la primera vez)
 npm run prisma:generate --workspace @proyectodacs/mercado
 npm run dev --workspace @proyectodacs/mercado     # http://localhost:8082
+
+# Terminal 4 — servicio agro (también genera su cliente la primera vez)
+npm run prisma:generate --workspace @proyectodacs/agro
+npm run dev --workspace @proyectodacs/agro        # http://localhost:8083
 ```
 
 Sin el servicio mercado, `/api/mercado` y `/api/parcelas/:id/simulacion` responden **502**, la
-recomendación se calcula sin precios de mercado y el informe PDF no se puede generar.
+recomendación se calcula sin precios de mercado y el informe PDF no se puede generar. Sin el servicio
+agro, clima, rotación, recomendación, alertas y simulación responden **502** y el informe PDF responde
+**500**. El worker de alertas corre dentro de `services/agro`.
 
 `npm run dev` en la raíz arranca **solo el frontend**. El BFF no se inicia con ese comando.
 
@@ -223,12 +232,14 @@ npm run build --workspace @proyectodacs/bff
 
 | Workspace | Runner | Volumen |
 | --------- | ------ | ------- |
-| `apps/bff` | Runner nativo de Node (`node --import tsx --test`) | **129 tests** en **34 suites** |
+| `apps/bff` | Runner nativo de Node (`node --import tsx --test`) | **102 tests** en **17 suites** (incluye los contract tests) |
 | `services/mercado` | Runner nativo de Node (`node --import tsx --test`) | **62 tests** en **16 suites** |
+| `services/agro` | Runner nativo de Node (`node --import tsx --test`) | **68 tests** en **21 suites** |
 | `apps/frontend` | **Vitest 5** + Testing Library + jsdom | **29 tests** en **7 archivos** (unitarios + integración) |
 
-La CI (`.github/workflows/ci.yml`) corre los tres: los jobs `bff` y `mercado` ejecutan lint, build,
-tests y `prisma validate`; el job `frontend` ejecuta lint, build y tests. El workflow se dispara en `push` a
+La CI (`.github/workflows/ci.yml`) corre los cuatro: los jobs `bff`, `mercado` y `agro` ejecutan lint,
+build, tests y `prisma validate` (el job `bff` genera antes los clientes de Prisma de los servicios,
+porque los contract tests los levantan en proceso); el job `frontend` ejecuta lint, build y tests. El workflow se dispara en `push` a
 `main`, en pull requests y de forma manual. **No hay tests end-to-end de navegador**: la cobertura es
 de unitarios e integración.
 
@@ -263,9 +274,9 @@ solo valida lint, build, tests y el schema de Prisma.
 
 ### Implementado
 
-- ✅ Monorepo con npm workspaces (`apps/frontend`, `apps/bff`, `services/mercado`, `packages/contratos`).
-- ✅ Primer microservicio extraído: `services/mercado` (paso 2 del plan), sin puerto publicado fuera
-  de Docker y con el contrato público de `/api` congelado por tests.
+- ✅ Monorepo con npm workspaces (`apps/frontend`, `apps/bff`, `services/mercado`, `services/agro`, `packages/contratos`).
+- ✅ Microservicios extraídos: `services/mercado` y `services/agro` (pasos 2 y 3 del plan), sin puerto
+  publicado fuera de Docker y con el contrato público de `/api` congelado por tests.
 - ✅ **Todas las historias de usuario, US-01 a US-11**, incluida la fase 2: simulación de
   rentabilidad (US-10) e informe en PDF (US-11).
 - ✅ Alta de parcela dibujada en el mapa, cálculo de superficie y CRUD completo.
@@ -276,12 +287,12 @@ solo valida lint, build, tests y el schema de Prisma.
 - ✅ Dashboard con datos reales e historial de campañas.
 - ✅ Swagger UI, endpoints `health`/`ready` y CORS con whitelist.
 - ✅ `docker-compose.yml` con PostgreSQL/PostGIS y Keycloak (RabbitMQ retirado en KAN-24).
-- ✅ Tests en todos los workspaces y CI en GitHub Actions con jobs `bff`, `mercado` y `frontend`.
+- ✅ Tests en todos los workspaces y CI en GitHub Actions con jobs `bff`, `mercado`, `agro` y `frontend`.
 
 ### Deuda pendiente
 
-- ⬜ **Separación en microservicios:** solo `mercado` está extraído; faltan `agro` y
-  `parcelas + usuarios`, y mover `Precio` a su propio schema. El estado y el plan de extracción están
+- ⬜ **Separación en microservicios:** `mercado` y `agro` están extraídos; falta
+  `parcelas + usuarios`, y mover las tablas de cada servicio a su propio schema. El estado y el plan de extracción están
   en [`docs/microservicios.md`](./docs/microservicios.md).
 - ⬜ **Deploy:** no existe workflow de deploy, entorno de producción ni hosting. Opciones, faltantes
   y checklist de release en [`docs/deploy.md`](./docs/deploy.md).
