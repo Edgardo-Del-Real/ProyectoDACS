@@ -89,16 +89,11 @@ Cada aplicación carga su propio archivo; **no hay un `.env` único en la raíz*
 
 Hay un `.env.example` versionado en cada workspace.
 
-Dos reglas que ya causaron problemas:
+Notas de configuración:
 
-1. **`VITE_API_URL` no debe terminar en `/api`.** El cliente HTTP arma la URL como
-   `${VITE_API_URL}${path}` y cada llamada pasa un path que empieza con `/api/...`. Si la base
-   incluye `/api`, las rutas quedan duplicadas.
-2. **En modo híbrido, `DATABASE_URL` apunta a `localhost:<DB_PORT>`**, no al hostname `db` de
-   Compose. El BFF no arranca sin `DATABASE_URL` y `JWT_SECRET`.
-
-> El script `dev` del BFF usa `tsx watch --env-file-if-exists=.env`: ni `tsx` ni Node cargan el
-> `.env` de forma implícita, así que el archivo tiene que estar en `apps/bff/.env`.
+1. **`VITE_API_URL` no debe terminar en `/api`:** el cliente HTTP arma las rutas como `${VITE_API_URL}/api/...`.
+2. **En modo híbrido**, `DATABASE_URL` en los microservicios (`parcelas`, `mercado` y `agro`) apunta a `localhost:<DB_PORT>`, no al hostname `db` de Compose. El BFF no utiliza `DATABASE_URL` en runtime (solo se requiere para correr `db:deploy` y `db:seed`).
+3. Los scripts `dev` usan `tsx watch --env-file-if-exists=.env`, por lo que cada workspace lee su propio archivo `.env` local.
 
 ### 3. Levantar la infraestructura
 
