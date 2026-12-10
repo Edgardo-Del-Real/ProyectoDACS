@@ -1,8 +1,9 @@
 # Microservicios — estado y plan de extracción
 
-> **Actualización 2026-12-09:** los pasos 1 a 4 están hechos. Existen `packages/contratos`,
-> `services/mercado`, `services/agro` y `services/parcelas`. El BFF valida y firma tokens, chequea
-> roles y compone los reportes. La §1
+> **Actualización 2026-12-09:** los pasos 1 a 5 están hechos. Existen `packages/contratos`,
+> `services/mercado`, `services/agro` y `services/parcelas`. El BFF opera como capa pura de
+> composición, validación de tokens y roles (sin conexión directa a PostgreSQL en runtime; `/ready`
+> consulta el estado de los 3 microservicios internos por HTTP). La §1
 > describe el punto de partida (2026-12-08) y se conserva como referencia.
 >
 > Documento de trabajo. Verificado el 2026-12-08 sobre `main`. Este documento
@@ -170,9 +171,15 @@ El orden prioriza bajo acoplamiento y capacidad de revertir. **Es una propuesta,
 
 ### Paso 5 — BFF como composición
 
-- **Alcance:** el BFF deja de tener lógica de dominio; solo compone, autentica y aplica CORS.
+- **Alcance:** el BFF deja de tener lógica de dominio y conexión directa a PostgreSQL; solo compone, autentica y aplica CORS.
 - **Salida:** RNF-04, RNF-11 y RNF-12 defendibles; `/api` sigue igual para el frontend.
 - **Riesgo:** medio; el riesgo real estuvo en los pasos anteriores.
+- **Estado: hecho.** `apps/bff/src/routes/health.ts` dejó de consultar Prisma (`SELECT 1`) y ahora
+  verifica `/ready` de `parcelas`, `mercado` y `agro` por HTTP en paralelo (respondiendo `200`
+  cuando los tres están `up` o `503` con detalle por servicio si alguno está degradado). En
+  `docker-compose.yml`, el contenedor `bff` ya no recibe `DATABASE_URL` ni depende de `db`
+  directamente. `apps/bff/prisma/` y `src/db.ts` se conservan temporalmente solo para correr
+  migraciones y `db:seed` hasta separar los schemas por servicio.
 
 ## 6. Qué no puede cambiar
 
@@ -227,5 +234,6 @@ una parte, el corte natural es **pasos 1 y 2**: dejan un servicio real y el patr
 
 **Estado:** los cinco puntos están hechos. Los tests de mercado y simulación se movieron con el
 código: hoy son 129 en el BFF (incluidos los contract tests), 62 en el servicio y 29 en el frontend.
-Después se hicieron el paso 3 (`agro`) y el paso 4 (`parcelas + usuarios`), ver §5. Quedan: mover
-las tablas de cada servicio a su propio schema (con backup) y el paso 5 (BFF solo como composición).
+Después se hicieron el paso 3 (`agro`), el paso 4 (`parcelas + usuarios`) y el paso 5 (BFF puro sin
+acceso a PostgreSQL en runtime), ver §5. Solo queda pendiente mover las tablas de cada servicio a
+su propio schema de PostgreSQL (con backup).
