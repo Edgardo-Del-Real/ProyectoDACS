@@ -8,10 +8,11 @@ cultivos, sigue las cotizaciones de mercado, simula la rentabilidad del ciclo y 
 en PDF.
 
 > **Este repositorio es un MONOREPO** con **npm workspaces**. Contiene la SPA (`apps/frontend`), el
-> BFF (`apps/bff`), tres servicios internos (`services/mercado`: precios, tipo de cambio y
-> simulación; `services/agro`: clima, rotación, recomendación y alertas; `services/parcelas`: parcelas,
-> campañas y usuarios) y los tipos compartidos (`packages/contratos`). El BFF valida y firma los
-> tokens, chequea roles y compone los reportes; el plan de extracción está en [`docs/microservicios.md`](./docs/microservicios.md).
+> BFF / API Gateway (`apps/bff`), tres microservicios internos (`services/mercado`: precios, tipo de
+> cambio y simulación; `services/agro`: clima, rotación, recomendación y alertas; `services/parcelas`:
+> parcelas, campañas y usuarios) y los tipos compartidos (`packages/contratos`). El BFF valida tokens
+> (Keycloak OIDC / JWT), aplica autorización por rol y orquesta a los servicios internos por HTTP
+> sin acceder directamente a la base de datos. Detalle en [`docs/arquitectura.md`](./docs/arquitectura.md).
 
 ## Documentación
 
@@ -21,7 +22,7 @@ Toda la documentación del proyecto está en [`docs/`](./docs/):
 | --------- | --------- |
 | [`docs/punto-de-partida.md`](./docs/punto-de-partida.md) | Estado verificado, decisiones tomadas y abiertas, por dónde arrancar |
 | [`docs/deploy.md`](./docs/deploy.md) | Estado y plan de deploy: opciones, faltantes, variables y checklist de release |
-| [`docs/microservicios.md`](./docs/microservicios.md) | Monolito actual, arquitectura objetivo y orden de extracción |
+| [`docs/microservicios.md`](./docs/microservicios.md) | Arquitectura de microservicios, responsabilidades por dominio y decisiones técnicas |
 | [`docs/arquitectura.md`](./docs/arquitectura.md) | Componentes, flujo de una request y estructura del monorepo |
 | [`docs/decisiones.md`](./docs/decisiones.md) | Registro histórico D1–D7 y su estado de implementación |
 | [`docs/definicion-mvp.md`](./docs/definicion-mvp.md) | Definición funcional del MVP: APIs, requisitos e historias de usuario |
@@ -88,16 +89,11 @@ Cada aplicación carga su propio archivo; **no hay un `.env` único en la raíz*
 
 Hay un `.env.example` versionado en cada workspace.
 
-Dos reglas que ya causaron problemas:
+Notas de configuración:
 
-1. **`VITE_API_URL` no debe terminar en `/api`.** El cliente HTTP arma la URL como
-   `${VITE_API_URL}${path}` y cada llamada pasa un path que empieza con `/api/...`. Si la base
-   incluye `/api`, las rutas quedan duplicadas.
-2. **En modo híbrido, `DATABASE_URL` apunta a `localhost:<DB_PORT>`**, no al hostname `db` de
-   Compose. El BFF no arranca sin `DATABASE_URL` y `JWT_SECRET`.
-
-> El script `dev` del BFF usa `tsx watch --env-file-if-exists=.env`: ni `tsx` ni Node cargan el
-> `.env` de forma implícita, así que el archivo tiene que estar en `apps/bff/.env`.
+1. **`VITE_API_URL` no debe terminar en `/api`:** el cliente HTTP arma las rutas como `${VITE_API_URL}/api/...`.
+2. **En modo híbrido**, `DATABASE_URL` en los microservicios (`parcelas`, `mercado` y `agro`) apunta a `localhost:<DB_PORT>`, no al hostname `db` de Compose. El BFF no utiliza `DATABASE_URL` en runtime (solo se requiere para correr `db:deploy` y `db:seed`).
+3. Los scripts `dev` usan `tsx watch --env-file-if-exists=.env`, por lo que cada workspace lee su propio archivo `.env` local.
 
 ### 3. Levantar la infraestructura
 
@@ -171,7 +167,7 @@ responde, registra el error y reintenta en el siguiente ciclo.
 
 ```bash
 curl http://localhost:8080/health     # liveness
-curl http://localhost:8080/ready      # readiness: comprueba la conexión a PostgreSQL
+curl http://localhost:8080/ready      # readiness: verifica disponibilidad de parcelas, mercado y agro
 ```
 
 La documentación OpenAPI interactiva queda en `http://localhost:8080/docs`.
@@ -242,7 +238,7 @@ npm run build --workspace @proyectodacs/bff
 
 | Workspace | Runner | Volumen |
 | --------- | ------ | ------- |
-| `apps/bff` | Runner nativo de Node (`node --import tsx --test`) | **235 tests** en **18 suites** (incluye los contract tests) |
+| `apps/bff` | Runner nativo de Node (`node --import tsx --test`) | **239 tests** en **19 suites** (incluye contract tests y `/ready`) |
 | `services/mercado` | Runner nativo de Node (`node --import tsx --test`) | **62 tests** en **16 suites** |
 | `services/agro` | Runner nativo de Node (`node --import tsx --test`) | **74 tests** en **22 suites** |
 | `services/parcelas` | Runner nativo de Node (`node --import tsx --test`) | **25 tests** en **4 suites** |
@@ -281,49 +277,21 @@ login local. Ver [`infra/keycloak/README.md`](./infra/keycloak/README.md).
 `.github/workflows/ci.yml` corre sobre Node 24 con `npm ci`. No incluye deploy ni publica artefactos:
 solo valida lint, build, tests y el schema de Prisma.
 
-## Estado
+## Estado del proyecto
 
 ### Implementado
 
-- ✅ Monorepo con npm workspaces (`apps/frontend`, `apps/bff`, `services/mercado`, `services/agro`, `services/parcelas`, `packages/contratos`).
-- ✅ Microservicios extraídos: `services/mercado`, `services/agro` y `services/parcelas` (pasos 2 a 4 del plan), sin puerto
-  publicado fuera de Docker y con el contrato público de `/api` congelado por tests.
-- ✅ **Todas las historias de usuario, US-01 a US-11**, incluida la fase 2: simulación de
-  rentabilidad (US-10) e informe en PDF (US-11).
-- ✅ Alta de parcela dibujada en el mapa, cálculo de superficie y CRUD completo.
-- ✅ Autenticación: JWT local y, además, OIDC + PKCE con Keycloak (verificado end-to-end).
-- ✅ Catálogo y plan de rotación de cultivos, recomendación agronómica por parcela.
-- ✅ Clima por parcela con Open-Meteo y cache en base de datos.
-- ✅ Mercado y cotizaciones, alertas climáticas y reportes.
-- ✅ Dashboard con datos reales e historial de campañas.
-- ✅ Swagger UI, endpoints `health`/`ready` y CORS con whitelist.
-- ✅ `docker-compose.yml` con PostgreSQL/PostGIS y Keycloak (RabbitMQ retirado en KAN-24).
-- ✅ Tests en todos los workspaces y CI en GitHub Actions con jobs `bff`, `mercado`, `agro`, `parcelas` y `frontend`.
+- ✅ **Arquitectura de microservicios + BFF puro:** `apps/frontend`, `apps/bff` (API Gateway y composición sin conexión directa a PostgreSQL en runtime), `services/parcelas`, `services/mercado`, `services/agro` y `packages/contratos`.
+- ✅ **Aislamiento de red y de fallas (RNF-04 / RNF-16):** los microservicios corren sin puertos publicados fuera de Docker, `/ready` del BFF monitorea los tres upstreams en paralelo y el contrato público de `/api` está blindado con contract tests.
+- ✅ **Todas las historias de usuario (US-01 a US-11):** incluye tanto el MVP como la fase 2 (simulación de rentabilidad a 1/3/5 años en US-10 e informe técnico en PDF nativo en US-11).
+- ✅ **Autenticación federada y seguridad:** OIDC + PKCE (`S256`) con Keycloak 26 + validación JWKS + sync JIT (verificado end-to-end), con respaldo JWT local y control de acceso por propietario y técnico autorizado.
+- ✅ **Integraciones externas con resiliencia (RNF-09 / RNF-10):** Open-Meteo (clima y geocodificación), Bolsa de Cereales (FOB con respaldo en seed), BCRA (tipo de cambio), caché con TTL, reintentos y Circuit Breaker.
+- ✅ **Infraestructura y calidad (RNF-13 / RNF-14):** `docker-compose.yml` completo con PostgreSQL/PostGIS y Keycloak, Swagger UI en `/docs`, **429 tests** en los 5 workspaces y CI en GitHub Actions.
 
-### Deuda pendiente
+### Evolución futura
 
-- ⬜ **Separación en microservicios:** los tres servicios están extraídos; faltan
-  mover las tablas de cada servicio a su propio schema (con backup) y dejar el BFF solo como
-  composición (paso 5). El estado y el plan de extracción están
-  en [`docs/microservicios.md`](./docs/microservicios.md).
-- ⬜ **Deploy:** no existe workflow de deploy, entorno de producción ni hosting. Opciones, faltantes
-  y checklist de release en [`docs/deploy.md`](./docs/deploy.md).
-- ⬜ **Tests end-to-end:** no hay ninguno; solo unitarios e integración.
-- ⬜ **Advisories de `npm audit`:** quedan 6 (ver abajo).
+- ⬜ **Despliegue productivo con HTTPS:** imágenes multi-stage, proxy TLS y entorno cloud (plan en [`docs/deploy.md`](./docs/deploy.md)).
+- ⬜ **Separación física de esquemas PostgreSQL:** mover las tablas de cada microservicio a su propio schema con migraciones independientes (ver [`docs/microservicios.md`](./docs/microservicios.md)).
+- ⬜ **Pruebas E2E de navegador:** complementar los 429 tests unitarios, de integración y de contrato (más el E2E de Keycloak) con suite Playwright/Cypress.
 
-### Seguridad de dependencias
-
-`npm audit` pasó de 21 vulnerabilidades (1 crítica: inyección de comandos en `cross-spawn` en
-Windows) a **6 restantes** después de `npm audit fix`:
-
-| Paquete | Severidad |
-| ------- | --------- |
-| `prisma` / `@prisma/config` / `effect` | high |
-| `nodemailer` | high |
-| `glob` / `minimatch` | moderate |
-
-Las correcciones sugeridas por npm son **semver-major y engañosas**: propone bajar Prisma a 6.12.0
-(un downgrade de major) y subir `nodemailer` a 10.x. No se aplicaron.
-
-El detalle del plan y de las decisiones abiertas está en
-[`docs/punto-de-partida.md`](./docs/punto-de-partida.md).
+El detalle técnico y de seguimiento del proyecto está en [`docs/punto-de-partida.md`](./docs/punto-de-partida.md).

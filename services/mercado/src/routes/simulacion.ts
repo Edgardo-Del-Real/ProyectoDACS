@@ -11,6 +11,7 @@ import { prisma } from '../db.js';
 import {
   FUENTE_BOLSA,
   ejecutarSincronizacionCompartida,
+  esCotizacionStale,
   normalizarCultivoMercado,
 } from '../services/mercado.js';
 import {
@@ -78,13 +79,17 @@ async function asegurarPreciosBolsaActualizados(logger: FastifyBaseLogger): Prom
   try {
     const ultimoSincronizado = await prisma.precio.findFirst({
       where: { fuente: FUENTE_BOLSA },
-      orderBy: { createdAt: 'desc' },
-      select: { createdAt: true },
+      orderBy: [{ fecha: 'desc' }, { createdAt: 'desc' }],
+      select: { createdAt: true, fecha: true },
     });
+
+    const yaTieneCierreVigente =
+      ultimoSincronizado?.fecha != null && !esCotizacionStale(ultimoSincronizado.fecha);
 
     const necesitaRefresco =
       !ultimoSincronizado ||
-      Date.now() - ultimoSincronizado.createdAt.getTime() > TTL_SYNC_BOLSA_MS;
+      (!yaTieneCierreVigente &&
+        Date.now() - ultimoSincronizado.createdAt.getTime() > TTL_SYNC_BOLSA_MS);
 
     if (!necesitaRefresco) return [];
 

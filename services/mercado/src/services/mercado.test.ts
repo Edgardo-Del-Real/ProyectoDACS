@@ -378,6 +378,44 @@ describe('obtenerCotizacionesMercado', () => {
     }
   });
 
+  it('no vuelve a scrapear ni marca stale si ya existe el cierre vigente de hoy aunque hayan pasado más de 6 horas', async () => {
+    const precio = prisma.precio as unknown as MockablePrecio;
+    const originalFindFirst = precio.findFirst;
+    const originalFindMany = precio.findMany;
+
+    const hoy = new Date();
+    hoy.setUTCHours(0, 0, 0, 0);
+    const hace12Horas = new Date(Date.now() - 12 * 60 * 60 * 1000);
+
+    try {
+      precio.findFirst = async () => ({
+        createdAt: hace12Horas,
+        fecha: hoy,
+      });
+
+      precio.findMany = async () => [
+        {
+          id: '1',
+          cultivo: 'Soja',
+          posicion: 'DISPONIBLE',
+          fecha: hoy,
+          fuente: 'Bolsa de Cereales de Buenos Aires (FOB Ley 21.453)',
+          valor: 468,
+          moneda: 'USD',
+          createdAt: hace12Horas,
+        },
+      ];
+
+      const res = await obtenerCotizacionesMercado('Soja');
+      assert.equal(res.stale, false);
+      assert.deepEqual(res.advertencias, []);
+      assert.equal(res.spotActual, 468);
+    } finally {
+      precio.findFirst = originalFindFirst;
+      precio.findMany = originalFindMany;
+    }
+  });
+
   it('reutiliza la misma promesa en curso para sincronizaciones concurrentes (Bloqueante 2)', async () => {
     let llamadasAProveedor = 0;
     const mockProveedor = async () => {

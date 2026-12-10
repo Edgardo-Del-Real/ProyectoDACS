@@ -13,6 +13,10 @@ export async function setupSwagger(app: FastifyInstance): Promise<void> {
       },
       servers: [
         {
+          url: '/',
+          description: 'Origen actual (HTTPS / Proxy)',
+        },
+        {
           url: 'http://localhost:8080',
           description: 'Entorno de Desarrollo Local',
         },

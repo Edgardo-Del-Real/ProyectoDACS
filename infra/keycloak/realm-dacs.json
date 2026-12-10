@@ -45,15 +45,17 @@
       "baseUrl": "http://localhost:5173",
       "redirectUris": [
         "http://localhost:5173/*",
-        "http://127.0.0.1:5173/*"
+        "http://127.0.0.1:5173/*",
+        "https://dacs2026.com/*"
       ],
       "webOrigins": [
         "http://localhost:5173",
-        "http://127.0.0.1:5173"
+        "http://127.0.0.1:5173",
+        "https://dacs2026.com"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:5173/*##http://127.0.0.1:5173/*"
+        "post.logout.redirect.uris": "http://localhost:5173/*##http://127.0.0.1:5173/*##https://dacs2026.com/*"
       },
       "defaultClientScopes": [
         "basic",
@@ -118,6 +120,24 @@
       ],
       "realmRoles": [
         "TECNICO"
+      ]
+    },
+    {
+      "username": "gonvasch@gmail.com",
+      "email": "gonvasch@gmail.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Gonzalo",
+      "lastName": "Productor",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "12345678",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "AGRICULTOR"
       ]
     }
   ]

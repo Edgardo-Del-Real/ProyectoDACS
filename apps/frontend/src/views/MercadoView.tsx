@@ -50,6 +50,13 @@ export const MercadoView: React.FC = () => {
     }
   }, []);
 
+  const actualizarTodo = useCallback(async () => {
+    await Promise.all([
+      cargarMercado(cultivoSeleccionado),
+      cargarTendencia(cultivoSeleccionado, posicionGrafico, diasGrafico),
+    ]);
+  }, [cargarMercado, cargarTendencia, cultivoSeleccionado, posicionGrafico, diasGrafico]);
+
   // Cotizaciones al montar y al cambiar de grano.
   useEffect(() => {
     // Sincronización con la API al montar y al cambiar de cultivo.
@@ -209,12 +216,12 @@ export const MercadoView: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => void cargarMercado(cultivoSeleccionado)}
-            disabled={cargandoCotizaciones}
+            onClick={() => void actualizarTodo()}
+            disabled={cargandoCotizaciones || cargandoTendencia}
             className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition flex items-center gap-2"
           >
-            <span className={cargandoCotizaciones ? 'animate-spin' : ''}>🔄</span>
-            {cargandoCotizaciones ? 'Actualizando...' : 'Actualizar'}
+            <span className={cargandoCotizaciones || cargandoTendencia ? 'animate-spin' : ''}>🔄</span>
+            {cargandoCotizaciones || cargandoTendencia ? 'Actualizando...' : 'Actualizar'}
           </button>
         </div>
       </div>

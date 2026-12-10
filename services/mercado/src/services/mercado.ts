@@ -170,18 +170,24 @@ export async function obtenerCotizacionesMercado(
   const cultivo = normalizarCultivoMercado(cultivoInput);
   const advertencias: string[] = [];
 
-  // Verificamos antigüedad de la última sincronización general para refresco lazy (Bloqueante 2)
+  // Verificamos antigüedad de la última sincronización general para refresco lazy (Bloqueante 2).
+  // Como la Bolsa de Cereales publica un cierre diario, si ya tenemos el cierre vigente
+  // (hoy o último día hábil dentro de tolerancia) no hace falta volver a scrapear cada 6 h.
   let syncFallo = false;
   try {
     const ultimoSincronizado = await prisma.precio.findFirst({
       where: { fuente: FUENTE_BOLSA },
-      orderBy: { createdAt: 'desc' },
-      select: { createdAt: true },
+      orderBy: [{ fecha: 'desc' }, { createdAt: 'desc' }],
+      select: { createdAt: true, fecha: true },
     });
+
+    const yaTieneCierreVigente =
+      ultimoSincronizado?.fecha != null && !esCotizacionStale(ultimoSincronizado.fecha);
 
     const necesitaRefresco =
       !ultimoSincronizado ||
-      Date.now() - ultimoSincronizado.createdAt.getTime() > TTL_REFRESCO_MS;
+      (!yaTieneCierreVigente &&
+        Date.now() - ultimoSincronizado.createdAt.getTime() > TTL_REFRESCO_MS);
 
     if (necesitaRefresco) {
       const res = await ejecutarSincronizacionCompartida();

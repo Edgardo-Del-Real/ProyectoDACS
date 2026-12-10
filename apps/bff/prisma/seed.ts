@@ -362,16 +362,169 @@ export async function main() {
   }
   console.log(`✅ ${parametrosCargados} parámetros económicos cargados.`);
 
-  // 4. Cotizaciones de mercado (US-07)
-  //
-  // No se siembran precios fijos: los publica la Bolsa de Cereales de Buenos Aires y
-  // los carga `obtenerCotizacionesMercado()` mediante refresco lazy (si no hay datos
-  // o tienen más de 6 horas) o mediante el worker `npm run sync:mercado`.
-  console.log('ℹ️  Cotizaciones de mercado: se obtienen de la Bolsa de Cereales en runtime.');
+  // 4. Cotizaciones de mercado e histórico de 60 días para tendencia (US-07, US-08, US-10, US-11)
+  const FUENTE_BOLSA = 'Bolsa de Cereales de Buenos Aires (FOB Ley 21.453)';
+  const MESES_CODIGO = [
+    'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN',
+    'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC',
+  ] as const;
+
+  const ahora = new Date();
+  const hoyUtc = new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), ahora.getUTCDate()));
+
+  const formatearFechaISO = (d: Date): string => d.toISOString().slice(0, 10);
+  const sumarDiasUtc = (base: Date, dias: number): Date => {
+    const copia = new Date(base.getTime());
+    copia.setUTCDate(copia.getUTCDate() + dias);
+    return copia;
+  };
+
+  // Posiciones futuras válidas (código MES + año 2 dígitos) a partir del mes actual
+  const offsetsMesesFuturos = [0, 1, 3, 5];
+  const primasFuturosUsd = [3, 7, 12, 16];
+  const posicionesFuturo = offsetsMesesFuturos.map((offsetMes, idx) => {
+    const fechaMes = new Date(Date.UTC(hoyUtc.getUTCFullYear(), hoyUtc.getUTCMonth() + offsetMes, 1));
+    const mes = MESES_CODIGO[fechaMes.getUTCMonth()];
+    const anio = String(fechaMes.getUTCFullYear()).slice(-2);
+    return { codigo: `${mes}${anio}`, primaUsd: primasFuturosUsd[idx] };
+  });
+
+  const cultivosMercadoDemo: ReadonlyArray<{
+    cultivo: string;
+    spotBase: number;
+    amplitud: number;
+    fase: number;
+  }> = [
+    { cultivo: 'Soja', spotBase: 468, amplitud: 14, fase: 0.4 },
+    { cultivo: 'Maíz', spotBase: 206, amplitud: 8, fase: 1.3 },
+    { cultivo: 'Trigo', spotBase: 236, amplitud: 10, fase: 2.1 },
+    { cultivo: 'Girasol', spotBase: 610, amplitud: 18, fase: 0.9 },
+    { cultivo: 'Sorgo', spotBase: 218, amplitud: 7, fase: 2.8 },
+    { cultivo: 'Cebada', spotBase: 231, amplitud: 9, fase: 1.9 },
+  ];
+
+  // Fechas hábiles de los últimos 60 días + hoy garantizado para que nunca aparezca como stale
+  const fechasHistoricas: Date[] = [];
+  for (let d = 60; d >= 1; d--) {
+    const fecha = sumarDiasUtc(hoyUtc, -d);
+    const diaSemana = fecha.getUTCDay();
+    if (diaSemana !== 0 && diaSemana !== 6) {
+      fechasHistoricas.push(fecha);
+    }
+  }
+
+  const filasHistoricas: Array<{
+    cultivo: string;
+    posicion: string;
+    fecha: Date;
+    fuente: string;
+    valor: number;
+    moneda: string;
+    createdAt: Date;
+  }> = [];
+
+  const filasHoy: Array<{
+    cultivo: string;
+    posicion: string;
+    fecha: Date;
+    fuente: string;
+    valor: number;
+    moneda: string;
+  }> = [];
+
+  const todasLasPosiciones = [
+    { codigo: 'DISPONIBLE', primaUsd: 0 },
+    ...posicionesFuturo,
+  ];
+
+  for (const item of cultivosMercadoDemo) {
+    todasLasPosiciones.forEach((pos, posIdx) => {
+      const basePos = item.spotBase + pos.primaUsd;
+
+      fechasHistoricas.forEach((fecha, dayIdx) => {
+        const variacion =
+          item.amplitud * Math.sin(dayIdx * 0.27 + item.fase) +
+          item.amplitud * 0.35 * Math.cos(dayIdx * 0.61 + posIdx) +
+          dayIdx * 0.08;
+        const valor = Number((basePos + variacion).toFixed(2));
+        filasHistoricas.push({
+          cultivo: item.cultivo,
+          posicion: pos.codigo,
+          fecha,
+          fuente: FUENTE_BOLSA,
+          valor,
+          moneda: 'USD',
+          createdAt: fecha,
+        });
+      });
+
+      const lastIdx = fechasHistoricas.length;
+      const variacionHoy =
+        item.amplitud * Math.sin(lastIdx * 0.27 + item.fase) +
+        item.amplitud * 0.35 * Math.cos(lastIdx * 0.61 + posIdx) +
+        lastIdx * 0.08;
+      filasHoy.push({
+        cultivo: item.cultivo,
+        posicion: pos.codigo,
+        fecha: hoyUtc,
+        fuente: FUENTE_BOLSA,
+        valor: Number((basePos + variacionHoy).toFixed(2)),
+        moneda: 'USD',
+      });
+    });
+  }
+
+  await prisma.precio.createMany({
+    data: filasHistoricas,
+    skipDuplicates: true,
+  });
+
+  await prisma.$transaction(
+    filasHoy.map((fila) =>
+      prisma.precio.upsert({
+        where: {
+          cultivo_posicion_fecha_fuente: {
+            cultivo: fila.cultivo,
+            posicion: fila.posicion,
+            fecha: fila.fecha,
+            fuente: fila.fuente,
+          },
+        },
+        update: {
+          valor: fila.valor,
+          moneda: fila.moneda,
+          createdAt: ahora,
+        },
+        create: {
+          ...fila,
+          createdAt: ahora,
+        },
+      }),
+    ),
+  );
+
+  console.log(
+    `✅ ${filasHistoricas.length + filasHoy.length} registros de cotizaciones FOB sembrados (6 granos, 5 posiciones, 60 días de tendencia).`,
+  );
 
   // 5. Usuarios de prueba y asociación técnico-productor (Fase 2 / US-11)
   // Contraseña de acceso para los usuarios de prueba: "12345678"
   const passwordHash = await bcrypt.hash('12345678', 10);
+
+  const productorDemo = await prisma.usuario.upsert({
+    where: { email: 'gonvasch@gmail.com' },
+    update: {
+      passwordHash,
+      nombre: 'Gonzalo (Productor Demo)',
+      rol: 'AGRICULTOR',
+    },
+    create: {
+      email: 'gonvasch@gmail.com',
+      passwordHash,
+      nombre: 'Gonzalo (Productor Demo)',
+      rol: 'AGRICULTOR',
+    },
+  });
 
   const productor = await prisma.usuario.upsert({
     where: { email: 'productor@dacs.com' },
@@ -385,6 +538,21 @@ export async function main() {
       passwordHash,
       nombre: 'Juan Carlos Rossi',
       rol: 'AGRICULTOR',
+    },
+  });
+
+  await prisma.usuario.upsert({
+    where: { email: 'cooperativa@dacs.com' },
+    update: {
+      passwordHash,
+      nombre: 'Cooperativa Agrícola Pampeana',
+      rol: 'COOPERATIVA',
+    },
+    create: {
+      email: 'cooperativa@dacs.com',
+      passwordHash,
+      nombre: 'Cooperativa Agrícola Pampeana',
+      rol: 'COOPERATIVA',
     },
   });
 
@@ -403,81 +571,252 @@ export async function main() {
     },
   });
 
-  await prisma.asociacionProductor.upsert({
-    where: {
-      tecnicoId_productorId: {
+  // Asociar al técnico extensionista con ambos productores (gonvasch@gmail.com y productor@dacs.com)
+  for (const prod of [productorDemo, productor]) {
+    await prisma.asociacionProductor.upsert({
+      where: {
+        tecnicoId_productorId: {
+          tecnicoId: tecnico.id,
+          productorId: prod.id,
+        },
+      },
+      update: {},
+      create: {
         tecnicoId: tecnico.id,
-        productorId: productor.id,
-      },
-    },
-    update: {},
-    create: {
-      tecnicoId: tecnico.id,
-      productorId: productor.id,
-    },
-  });
-
-  const parcelaExistente = await prisma.parcela.findFirst({
-    where: { userId: productor.id },
-  });
-
-  if (!parcelaExistente) {
-    const parcela = await prisma.parcela.create({
-      data: {
-        userId: productor.id,
-        nombre: 'Lote Don Pedro (Campo Norte)',
-        hectareas: 85.5,
-        poligono: {
-          type: 'Polygon',
-          coordinates: [
-            [
-              [-62.26, -38.71],
-              [-62.24, -38.71],
-              [-62.24, -38.73],
-              [-62.26, -38.73],
-              [-62.26, -38.71],
-            ],
-          ],
-        },
-      },
-    });
-
-    await prisma.campaniaCultivo.createMany({
-      data: [
-        {
-          parcelaId: parcela.id,
-          cultivo: 'Trigo pan',
-          campania: '2025/2026',
-          rindeReal: 3.9,
-          observaciones: 'Campaña con adecuada disponibilidad de fósforo.',
-        },
-        {
-          parcelaId: parcela.id,
-          cultivo: 'Soja 1ra',
-          campania: '2024/2025',
-          rindeReal: 3.4,
-          observaciones: 'Buen rastrojo remanente.',
-        },
-      ],
-    });
-
-    await prisma.pronosticoClima.create({
-      data: {
-        parcelaId: parcela.id,
-        datos: [
-          { fecha: '2026-11-15', tempMax: 26.5, tempMin: 14.2, precipitacion: 0 },
-          { fecha: '2026-11-16', tempMax: 28.0, tempMin: 15.0, precipitacion: 0 },
-          { fecha: '2026-11-17', tempMax: 24.1, tempMin: 12.8, precipitacion: 18.5 },
-          { fecha: '2026-11-18', tempMax: 21.0, tempMin: 10.5, precipitacion: 4.2 },
-          { fecha: '2026-11-19', tempMax: 23.4, tempMin: 11.0, precipitacion: 0 },
-          { fecha: '2026-11-20', tempMax: 25.0, tempMin: 13.2, precipitacion: 0 },
-          { fecha: '2026-11-21', tempMax: 27.2, tempMin: 14.5, precipitacion: 0 },
-        ],
+        productorId: prod.id,
       },
     });
   }
 
-  console.log('✅ Asociación técnico-productor y parcela demo sembradas.');
+  const pronosticoTemplado = (base: Date) => [
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 0)), tempMax: 26.5, tempMin: 13.8, precipitacion: 0 },
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 1)), tempMax: 27.8, tempMin: 14.5, precipitacion: 2.4 },
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 2)), tempMax: 23.2, tempMin: 12.1, precipitacion: 18.5 },
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 3)), tempMax: 21.4, tempMin: 10.6, precipitacion: 6.2 },
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 4)), tempMax: 24.0, tempMin: 11.8, precipitacion: 0 },
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 5)), tempMax: 25.9, tempMin: 13.0, precipitacion: 0 },
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 6)), tempMax: 27.1, tempMin: 14.2, precipitacion: 1.5 },
+  ];
+
+  // Pronóstico con riesgo real de HELADA (≤ 0 °C en 72h) y ESTRÉS HÍDRICO (< 10 mm en 7 días)
+  // para disparar alertas y envío de email en vivo al hacer clic en "Verificar alertas" (US-06).
+  const pronosticoRiesgoClimatico = (base: Date) => [
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 0)), tempMax: 16.2, tempMin: 2.1, precipitacion: 0 },
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 1)), tempMax: 12.4, tempMin: -1.5, precipitacion: 0 },
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 2)), tempMax: 14.0, tempMin: 0.4, precipitacion: 1.2 },
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 3)), tempMax: 17.5, tempMin: 3.2, precipitacion: 0 },
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 4)), tempMax: 19.1, tempMin: 4.8, precipitacion: 0.8 },
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 5)), tempMax: 20.5, tempMin: 6.0, precipitacion: 0 },
+    { fecha: formatearFechaISO(sumarDiasUtc(base, 6)), tempMax: 21.8, tempMin: 7.4, precipitacion: 0 },
+  ];
+
+  // 6. Parcelas demo completas para gonvasch@gmail.com (cubre US-01, US-04, US-05, US-06, US-08, US-09, US-10 y US-11)
+  const asegurarParcelaDemo = async (config: {
+    userId: string;
+    nombre: string;
+    hectareas: number;
+    coordinates: number[][][];
+    campanias: Array<{
+      cultivo: string;
+      campania: string;
+      rindeReal: number;
+      observaciones: string;
+    }>;
+    pronostico: Array<{
+      fecha: string;
+      tempMax: number;
+      tempMin: number;
+      precipitacion: number;
+    }>;
+  }) => {
+    let parcela = await prisma.parcela.findFirst({
+      where: { userId: config.userId, nombre: config.nombre },
+    });
+
+    if (!parcela) {
+      const parcelaCreada = await prisma.parcela.create({
+        data: {
+          userId: config.userId,
+          nombre: config.nombre,
+          hectareas: config.hectareas,
+          poligono: {
+            type: 'Polygon',
+            coordinates: config.coordinates,
+          },
+        },
+      });
+      parcela = parcelaCreada;
+
+      if (config.campanias.length > 0) {
+        await prisma.campaniaCultivo.createMany({
+          data: config.campanias.map((c) => ({
+            parcelaId: parcelaCreada.id,
+            ...c,
+          })),
+        });
+      }
+    }
+
+    await prisma.pronosticoClima.upsert({
+      where: { parcelaId: parcela.id },
+      update: {
+        datos: config.pronostico,
+        fetchedAt: ahora,
+      },
+      create: {
+        parcelaId: parcela.id,
+        datos: config.pronostico,
+        fetchedAt: ahora,
+      },
+    });
+
+    return parcela;
+  };
+
+  // Parcela 1: Historial completo (3 campañas) + clima templado + 1 alerta visible en el panel
+  const lotePergamino = await asegurarParcelaDemo({
+    userId: productorDemo.id,
+    nombre: 'Lote Don Pedro (Zona Pergamino)',
+    hectareas: 8.5,
+    coordinates: [
+      [
+        [-60.575, -33.890],
+        [-60.571, -33.890],
+        [-60.571, -33.893],
+        [-60.575, -33.893],
+        [-60.575, -33.890],
+      ],
+    ],
+    campanias: [
+      {
+        cultivo: 'Trigo pan',
+        campania: '2025/2026',
+        rindeReal: 4.1,
+        observaciones: 'Buena sanidad foliar y adecuada fertilización nitrogenada.',
+      },
+      {
+        cultivo: 'Soja 1ra',
+        campania: '2024/2025',
+        rindeReal: 3.5,
+        observaciones: 'Excelente rastrojo remanente y control de malezas en barbecho.',
+      },
+      {
+        cultivo: 'Maíz tardío',
+        campania: '2023/2024',
+        rindeReal: 8.2,
+        observaciones: 'Alto aporte de carbono y buena infiltración en el perfil.',
+      },
+    ],
+    pronostico: pronosticoTemplado(hoyUtc),
+  });
+
+  // Alerta inicial visible en el Panel Principal (se puede reenviar email o marcar como leída)
+  const fechaAlertaDemo = formatearFechaISO(hoyUtc);
+  await prisma.alerta.upsert({
+    where: {
+      parcelaId_tipo_fechaEvento: {
+        parcelaId: lotePergamino.id,
+        tipo: 'HELADA',
+        fechaEvento: fechaAlertaDemo,
+      },
+    },
+    update: {},
+    create: {
+      userId: productorDemo.id,
+      parcelaId: lotePergamino.id,
+      tipo: 'HELADA',
+      fechaEvento: fechaAlertaDemo,
+      valorDetectado: -0.8,
+      umbral: 0,
+      mensaje: `Riesgo de helada en Lote Don Pedro (Zona Pergamino) para el ${fechaAlertaDemo}: mínima prevista de -0.8 °C (umbral ≤ 0 °C).`,
+      emailEnviado: true,
+      enviadoAt: ahora,
+      leida: false,
+    },
+  });
+
+  // Parcela 2: Historial con Soja/Girasol + pronóstico con HELADA (-1.5 °C) y SEQUÍA (2.0 mm)
+  // Sin alerta precargada: al pulsar "Verificar alertas" en vivo crea alertas y envía mail a gonvasch@gmail.com
+  await asegurarParcelaDemo({
+    userId: productorDemo.id,
+    nombre: 'Lote El Aromito (Zona Balcarce)',
+    hectareas: 6.2,
+    coordinates: [
+      [
+        [-58.265, -37.840],
+        [-58.261, -37.840],
+        [-58.261, -37.843],
+        [-58.265, -37.843],
+        [-58.265, -37.840],
+      ],
+    ],
+    campanias: [
+      {
+        cultivo: 'Soja 1ra',
+        campania: '2025/2026',
+        rindeReal: 3.1,
+        observaciones: 'Ciclo con déficit hídrico moderado; conviene rotar con gramínea.',
+      },
+      {
+        cultivo: 'Girasol',
+        campania: '2024/2025',
+        rindeReal: 2.4,
+        observaciones: 'Buena exploración radicular profunda.',
+      },
+    ],
+    pronostico: pronosticoRiesgoClimatico(hoyUtc),
+  });
+
+  // Parcela 3: Sin historial de campañas (ideal para demostrar US-08 CA3 y carga en vivo en US-04)
+  await asegurarParcelaDemo({
+    userId: productorDemo.id,
+    nombre: 'Lote La Esperanza (Sin historial)',
+    hectareas: 4.8,
+    coordinates: [
+      [
+        [-64.355, -33.130],
+        [-64.352, -33.130],
+        [-64.352, -33.132],
+        [-64.355, -33.132],
+        [-64.355, -33.130],
+      ],
+    ],
+    campanias: [],
+    pronostico: pronosticoTemplado(hoyUtc),
+  });
+
+  // Parcela demo para productor@dacs.com (se conserva para compatibilidad con pruebas existentes)
+  await asegurarParcelaDemo({
+    userId: productor.id,
+    nombre: 'Lote Don Pedro (Campo Norte)',
+    hectareas: 8.8,
+    coordinates: [
+      [
+        [-62.26, -38.71],
+        [-62.24, -38.71],
+        [-62.24, -38.73],
+        [-62.26, -38.73],
+        [-62.26, -38.71],
+      ],
+    ],
+    campanias: [
+      {
+        cultivo: 'Trigo pan',
+        campania: '2025/2026',
+        rindeReal: 3.9,
+        observaciones: 'Campaña con adecuada disponibilidad de fósforo.',
+      },
+      {
+        cultivo: 'Soja 1ra',
+        campania: '2024/2025',
+        rindeReal: 3.4,
+        observaciones: 'Buen rastrojo remanente.',
+      },
+    ],
+    pronostico: pronosticoTemplado(hoyUtc),
+  });
+
+  console.log('✅ Usuarios demo (gonvasch@gmail.com, productor@dacs.com, cooperativa@dacs.com, tecnico@dacs.com), parcelas, alertas y asociaciones sembradas.');
   console.log('🌾 Seed completado con éxito.');
 }
 

@@ -374,10 +374,17 @@ async function descargarConCurl(url: string): Promise<string> {
     );
     return stdout;
   } catch (error) {
+    const detalle = error instanceof Error ? error.message : String(error);
+    console.warn(`[bolsa-cereales] No se pudo descargar ${url}: ${detalle}`);
+
+    if (detalle.includes('403') || detalle.includes('503')) {
+      throw new BolsaCerealesError(
+        'La Bolsa de Cereales bloqueó temporalmente la consulta automatizada (HTTP 403). Se muestran las últimas cotizaciones de referencia guardadas.',
+      );
+    }
+
     throw new BolsaCerealesError(
-      `curl no pudo descargar ${url}. Si el contenedor no tiene curl, instalalo o corré el sync desde otro entorno. Detalle: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      'No se pudo conectar con la Bolsa de Cereales en este momento. Se muestran las últimas cotizaciones guardadas.',
     );
   }
 }
