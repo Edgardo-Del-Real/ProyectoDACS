@@ -2,6 +2,20 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 
+interface OpenMeteoGeoResult {
+  id: number;
+  name: string;
+  latitude: number;
+  longitude: number;
+  admin1?: string;
+  admin2?: string;
+  country?: string;
+}
+
+interface OpenMeteoGeoResponse {
+  results?: OpenMeteoGeoResult[];
+}
+
 interface GeorefLocalidad {
   id: string;
   nombre: string;
@@ -13,6 +27,71 @@ interface GeorefLocalidad {
 
 interface GeorefResponse {
   localidades: GeorefLocalidad[];
+}
+
+async function buscarConOpenMeteo(
+  termino: string,
+  signal: AbortSignal,
+): Promise<LocalidadItem[]> {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
+    termino,
+  )}&count=6&language=es&format=json&countryCode=AR`;
+
+  const res = await fetch(url, { signal });
+  if (!res.ok) {
+    throw new Error(`Open-Meteo Geocoding HTTP ${res.status}`);
+  }
+
+  const data: OpenMeteoGeoResponse = await res.json();
+  return (data.results ?? [])
+    .filter(
+      (item) => typeof item.latitude === 'number' && typeof item.longitude === 'number',
+    )
+    .map((item) => {
+      const partesDetalle = [item.admin2 || null, item.admin1 || null].filter(Boolean);
+      return {
+        id: `om-${item.id}`,
+        nombre: item.name,
+        detalle: partesDetalle.join(', ') || item.country || 'Argentina',
+        lat: item.latitude,
+        lon: item.longitude,
+      };
+    });
+}
+
+async function buscarConGeoref(
+  termino: string,
+  signal: AbortSignal,
+): Promise<LocalidadItem[]> {
+  const url = `https://apis.datos.gob.ar/georef/api/localidades?nombre=${encodeURIComponent(
+    termino,
+  )}&max=6&aplanar=true`;
+
+  const res = await fetch(url, { signal });
+  if (!res.ok) {
+    throw new Error(`Georef HTTP ${res.status}`);
+  }
+
+  const data: GeorefResponse = await res.json();
+  return (data.localidades ?? [])
+    .filter(
+      (item) =>
+        typeof item.centroide_lat === 'number' && typeof item.centroide_lon === 'number',
+    )
+    .map((item) => {
+      const partesDetalle = [
+        item.departamento_nombre ? `Dto. ${item.departamento_nombre}` : null,
+        item.provincia_nombre || null,
+      ].filter(Boolean);
+
+      return {
+        id: `gr-${item.id}`,
+        nombre: item.nombre,
+        detalle: partesDetalle.join(', ') || 'Argentina',
+        lat: item.centroide_lat,
+        lon: item.centroide_lon,
+      };
+    });
 }
 
 export interface LocalidadItem {
@@ -78,7 +157,7 @@ export const BuscadorLocalidades: React.FC = () => {
     }
   };
 
-  // Búsqueda con debounce hacia la API Georef Argentina (IGN / datos.gob.ar)
+  // Búsqueda con debounce: usa Open-Meteo Geocoding (rápido, sin CORS) con fallback a Georef Argentina
   useEffect(() => {
     if (omitirBusquedaRef.current) {
       omitirBusquedaRef.current = false;
@@ -96,45 +175,21 @@ export const BuscadorLocalidades: React.FC = () => {
       setCargando(true);
       setError(null);
       try {
-        const url = `https://apis.datos.gob.ar/georef/api/localidades?nombre=${encodeURIComponent(
-          termino,
-        )}&max=6&aplanar=true`;
-
-        const res = await fetch(url, {
-          signal: abortController.signal,
-        });
-
-        if (!res.ok) {
-          throw new Error('Servicio de geocodificación no disponible');
+        let parseados: LocalidadItem[];
+        try {
+          parseados = await buscarConOpenMeteo(termino, abortController.signal);
+        } catch (primaryErr) {
+          if ((primaryErr as Error).name === 'AbortError') throw primaryErr;
+          parseados = await buscarConGeoref(termino, abortController.signal);
         }
-
-        const data: GeorefResponse = await res.json();
-        const parseados: LocalidadItem[] = (data.localidades ?? [])
-          .filter(
-            (item) =>
-              typeof item.centroide_lat === 'number' &&
-              typeof item.centroide_lon === 'number',
-          )
-          .map((item) => {
-            const partesDetalle = [
-              item.departamento_nombre ? `Dto. ${item.departamento_nombre}` : null,
-              item.provincia_nombre || null,
-            ].filter(Boolean);
-
-            return {
-              id: item.id,
-              nombre: item.nombre,
-              detalle: partesDetalle.join(', ') || 'Argentina',
-              lat: item.centroide_lat,
-              lon: item.centroide_lon,
-            };
-          });
 
         setResultados(parseados);
         setAbierto(true);
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
+          setResultados([]);
           setError('No se pudo buscar la localidad.');
+          setAbierto(true);
         }
       } finally {
         setCargando(false);
@@ -222,6 +277,12 @@ export const BuscadorLocalidades: React.FC = () => {
             type="text"
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && resultados.length > 0) {
+                e.preventDefault();
+                seleccionarLocalidad(resultados[0]);
+              }
+            }}
             onFocus={() => {
               if (resultados.length > 0) setAbierto(true);
             }}
