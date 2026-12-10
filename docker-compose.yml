@@ -124,7 +124,6 @@ services:
     environment:
       PORT: "8080"
       HOST: "0.0.0.0"
-      DATABASE_URL: "postgres://dacs:dacs@db:5432/dacs"
       JWT_SECRET: "${JWT_SECRET:-dev-only-jwt-secret-change-me}"
       KEYCLOAK_URL: "${KEYCLOAK_URL:-http://localhost:8081}"
       KEYCLOAK_INTERNAL_URL: "http://keycloak:8080"
@@ -135,8 +134,6 @@ services:
       PARCELAS_SERVICE_URL: "http://parcelas:8084"
     command: sh -c "npm install --no-audit --no-fund && npm run dev --workspace @proyectodacs/bff"
     depends_on:
-      db:
-        condition: service_healthy
       mercado:
         condition: service_healthy
       agro:
