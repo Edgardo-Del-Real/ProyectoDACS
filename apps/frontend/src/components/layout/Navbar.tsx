@@ -11,7 +11,6 @@ export const Navbar: React.FC = () => {
     { name: 'Inicio', path: '/' },
     { name: 'Panel / Parcelas', path: '/panel', protected: true },
     { name: 'Mercado', path: '/mercado', protected: true },
-    { name: 'Clima', path: '/clima', protected: true },
   ];
 
   const isActive = (path: string) => location.pathname === path;
