@@ -362,12 +362,123 @@ export async function main() {
   }
   console.log(`✅ ${parametrosCargados} parámetros económicos cargados.`);
 
-  // 4. Cotizaciones de mercado (US-07)
+  // 4. Cotizaciones iniciales de respaldo (US-07 CA 2 / RNF-09)
   //
-  // No se siembran precios fijos: los publica la Bolsa de Cereales de Buenos Aires y
-  // los carga `obtenerCotizacionesMercado()` mediante refresco lazy (si no hay datos
-  // o tienen más de 6 horas) o mediante el worker `npm run sync:mercado`.
-  console.log('ℹ️  Cotizaciones de mercado: se obtienen de la Bolsa de Cereales en runtime.');
+  // Solo se cargan si la tabla Precio está vacía, para garantizar que la pantalla de Mercado
+  // y el gráfico de tendencia tengan últimos valores guardados si la Bolsa de Cereales no
+  // responde (ej. bloqueo 403 o caída). Cuando la Bolsa responde, `obtenerCotizacionesMercado()`
+  // sincroniza y antepone las cotizaciones oficiales reales.
+  const preciosExistentes = await prisma.precio.count();
+  if (preciosExistentes === 0) {
+    const fuenteRespaldo = 'Referencia inicial de respaldo (FOB)';
+    const seriesBase: Array<{
+      cultivo: string;
+      spot: number;
+      futuros: Array<{ posicion: string; delta: number }>;
+    }> = [
+      {
+        cultivo: 'Soja',
+        spot: 395,
+        futuros: [
+          { posicion: 'MAY27', delta: 8 },
+          { posicion: 'JUL27', delta: 14 },
+          { posicion: 'NOV27', delta: 19 },
+        ],
+      },
+      {
+        cultivo: 'Maíz',
+        spot: 205,
+        futuros: [
+          { posicion: 'ABR27', delta: -4 },
+          { posicion: 'JUL27', delta: 3 },
+          { posicion: 'DIC27', delta: 9 },
+        ],
+      },
+      {
+        cultivo: 'Trigo',
+        spot: 235,
+        futuros: [
+          { posicion: 'ENE27', delta: 5 },
+          { posicion: 'MAR27', delta: 11 },
+          { posicion: 'JUL27', delta: 16 },
+        ],
+      },
+      {
+        cultivo: 'Girasol',
+        spot: 430,
+        futuros: [
+          { posicion: 'MAR27', delta: 6 },
+          { posicion: 'MAY27', delta: 10 },
+        ],
+      },
+      {
+        cultivo: 'Sorgo',
+        spot: 185,
+        futuros: [
+          { posicion: 'MAY27', delta: 4 },
+          { posicion: 'JUL27', delta: 7 },
+        ],
+      },
+      {
+        cultivo: 'Cebada',
+        spot: 225,
+        futuros: [
+          { posicion: 'ENE27', delta: 4 },
+          { posicion: 'MAR27', delta: 9 },
+        ],
+      },
+    ];
+
+    const diasOffsets = [10, 7, 5, 3, 1];
+    const ajustesHistoricos = [-9, -5, -2, 3, 0];
+    const hoyUtc = new Date();
+    hoyUtc.setUTCHours(0, 0, 0, 0);
+
+    const filasPrecio: Array<{
+      cultivo: string;
+      posicion: string;
+      fecha: Date;
+      fuente: string;
+      valor: number;
+      moneda: string;
+    }> = [];
+
+    for (const serie of seriesBase) {
+      for (let i = 0; i < diasOffsets.length; i++) {
+        const fecha = new Date(hoyUtc);
+        fecha.setUTCDate(fecha.getUTCDate() - diasOffsets[i]);
+        const ajuste = ajustesHistoricos[i];
+
+        filasPrecio.push({
+          cultivo: serie.cultivo,
+          posicion: 'DISPONIBLE',
+          fecha,
+          fuente: fuenteRespaldo,
+          valor: serie.spot + ajuste,
+          moneda: 'USD',
+        });
+
+        for (const fut of serie.futuros) {
+          filasPrecio.push({
+            cultivo: serie.cultivo,
+            posicion: fut.posicion,
+            fecha,
+            fuente: fuenteRespaldo,
+            valor: serie.spot + fut.delta + ajuste,
+            moneda: 'USD',
+          });
+        }
+      }
+    }
+
+    await prisma.precio.createMany({
+      data: filasPrecio,
+      skipDuplicates: true,
+    });
+    console.log(`✅ ${filasPrecio.length} cotizaciones iniciales de respaldo cargadas.`);
+  } else {
+    console.log(`ℹ️  Cotizaciones de mercado: ya existen ${preciosExistentes} registros en BD.`);
+  }
 
   // 5. Usuarios de prueba y asociación técnico-productor (Fase 2 / US-11)
   // Contraseña de acceso para los usuarios de prueba: "12345678"
