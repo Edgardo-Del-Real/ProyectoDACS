@@ -82,6 +82,11 @@ services:
   # Internal agro service (clima, rotación, recomendación, alertas worker + email). No host port:
   # only the BFF reaches it at http://agro:8083. It waits for mercado (it reads market prices from
   # it, and mercado runs the shared `npm install` first).
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+
   agro:
     image: node:24
     working_dir: /app
@@ -96,6 +101,10 @@ services:
       DATABASE_URL: "postgres://dacs:dacs@db:5432/dacs"
       MERCADO_SERVICE_URL: "http://mercado:8082"
       PARCELAS_SERVICE_URL: "http://parcelas:8084"
+      SMTP_HOST: "${SMTP_HOST:-mailpit}"
+      SMTP_PORT: "${SMTP_PORT:-1025}"
+      SMTP_SECURE: "${SMTP_SECURE:-false}"
+      SMTP_FROM: "${SMTP_FROM:-ProyectoDACS Alertas <alertas@proyectodacs.local>}"
     command: sh -c "npm run prisma:generate --workspace @proyectodacs/agro && npm run dev --workspace @proyectodacs/agro"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:8083/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
